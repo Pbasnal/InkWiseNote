@@ -22,6 +22,15 @@ dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test:2.3.10")
 }
 
+// Ensure desktop uses the same Compose runtime versions as the rest of the project.
+// Without this, classloading can fail with LinkageError / NoSuchMethodError.
+configurations.all {
+    resolutionStrategy {
+        force("androidx.compose.runtime:runtime:1.10.2")
+        force("androidx.compose.runtime:runtime-saveable:1.10.2")
+    }
+}
+
 // Phase 8.2: Packaging – run :desktopApp:run to run; :desktopApp:packageDistribution or createDistributable for installers
 compose.desktop {
     application {
