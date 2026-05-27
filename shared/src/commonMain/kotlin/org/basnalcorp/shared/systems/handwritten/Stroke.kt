@@ -1,8 +1,7 @@
 package org.basnalcorp.shared.systems.handwritten
 
 /**
- * A single point in a stroke: logical coordinates, pressure, and timestamp.
- * All coordinates and dimensions are in the canvas logical coordinate system.
+ * A single point in a stroke: canvas pixel coordinates, pressure, and timestamp.
  */
 data class StrokePoint(
     val x: Float,
@@ -12,7 +11,7 @@ data class StrokePoint(
 )
 
 /**
- * A single stroke: color (ARGB), width in logical units, and ordered points.
+ * A single stroke: color (ARGB), width in pixels, and ordered points.
  */
 data class Stroke(
     val color: Long,

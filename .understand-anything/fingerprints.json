@@ -1,0 +1,3467 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "e1c001ce9eef933f15311aca9684d12157443236",
+  "generatedAt": "2026-05-27T15:39:27.388Z",
+  "files": {
+    ".kotlin/metadata/kotlinTransformedMetadataLibraries/org.jetbrains.kotlin-kotlin-stdlib-2.3.10-commonMain-1ooqQQ.klib": {
+      "filePath": ".kotlin/metadata/kotlinTransformedMetadataLibraries/org.jetbrains.kotlin-kotlin-stdlib-2.3.10-commonMain-1ooqQQ.klib",
+      "contentHash": "b7b5d01604462923e5b8f5df8695b1531fce7a97cdf791b5a31eb9edf6cb66dd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 623,
+      "hasStructuralAnalysis": false
+    },
+    ".kotlin/metadata/kotlinTransformedMetadataLibraries/org.jetbrains.kotlin-kotlin-test-2.3.10-annotationsCommonMain-XnM9dw.klib": {
+      "filePath": ".kotlin/metadata/kotlinTransformedMetadataLibraries/org.jetbrains.kotlin-kotlin-test-2.3.10-annotationsCommonMain-XnM9dw.klib",
+      "contentHash": "8045e1192e4bb34e1901f0cbd7bf837f10bd7042186b2b9537eff75ce9df7e6c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
+    },
+    ".kotlin/metadata/kotlinTransformedMetadataLibraries/org.jetbrains.kotlin-kotlin-test-2.3.10-assertionsCommonMain-XnM9dw.klib": {
+      "filePath": ".kotlin/metadata/kotlinTransformedMetadataLibraries/org.jetbrains.kotlin-kotlin-test-2.3.10-assertionsCommonMain-XnM9dw.klib",
+      "contentHash": "1e3d2238c828450f165eb79a31726231e2ea583f84ab3785a28444a2878e66aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    ".tool-versions": {
+      "filePath": ".tool-versions",
+      "contentHash": "7b40424907da5bbcc8f599f011f525e001579efab260900fa99e434fe1bf8df3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "Results:": {
+      "filePath": "Results:",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/ComposeHostActivityTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/ComposeHostActivityTest.kt",
+      "contentHash": "faf012a2d924bf086314fb88e847ffa5c55a2d4b966cfc2872e679f4dbe6bc13",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/ExampleInstrumentedTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/ExampleInstrumentedTest.kt",
+      "contentHash": "424f4f2bf1c99f33d756c0f522c7120c01ae27b26b20796595005d5c3605f406",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/activities/SmartNotebookActivityTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/activities/SmartNotebookActivityTest.kt",
+      "contentHash": "290ed730908075447cd2106c898a5600cc132b16f87d0454f3a78ac3205a893c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 147,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/edgecases/SmartHomeRecentNotebooksEdgeCasesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/edgecases/SmartHomeRecentNotebooksEdgeCasesTest.kt",
+      "contentHash": "eeb12b784cf80b355edb4f735ed1e7be0c0bf0ef96ec93e30f3b6c9e390c73b9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/edgecases/SmartHomeStandingQueriesEdgeCasesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/edgecases/SmartHomeStandingQueriesEdgeCasesTest.kt",
+      "contentHash": "4b7e4a49d2a75e5e4b84281bf5b06aff192f6516fe59775d76a75a64fa79b3cc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/edgecases/SmartHomeToolbarDrawerEdgeCasesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/edgecases/SmartHomeToolbarDrawerEdgeCasesTest.kt",
+      "contentHash": "6fe1049e6d0a1bf61fb67e1a79371ab774e0c54d68771fb558f4f15dac97edd3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 59,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeDataUserStoriesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeDataUserStoriesTest.kt",
+      "contentHash": "34557f36d288d70009faa2058ed3ac433c5e20adabea05549d7c447a2cc8774e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 56,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeDrawerUserStoriesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeDrawerUserStoriesTest.kt",
+      "contentHash": "e235f5933e1637d3926a4ae14683136e59280c52ccc9717206ef82c84210777b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 89,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeRecentNotebooksEmptyTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeRecentNotebooksEmptyTest.kt",
+      "contentHash": "613d5877ea9e7f79294e3769a4234e54b8cbf51993c845356bb66b0afa950dbc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeRecentNotebooksWithDataTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeRecentNotebooksWithDataTest.kt",
+      "contentHash": "d18ad256c5d6e54252c27e6aaac285bb855803fe3d5adea895b55cf33b81300c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeStandingQueriesUserStoriesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeStandingQueriesUserStoriesTest.kt",
+      "contentHash": "cc686a2ddc141ac45906fcf16d197c4980cc8a203e158d50f4611681d5dc325b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 121,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeToolbarUserStoriesTest.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/userstories/SmartHomeToolbarUserStoriesTest.kt",
+      "contentHash": "50564dbd7c9ec49d22795939da996dbff513955a7b82cbe782bc43901a566833",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 97,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeDrawerHelper.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeDrawerHelper.kt",
+      "contentHash": "4ac70b8d99bed955a42f82ad723b3535032be2a5470346c81148512e5e155b45",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeRecyclerViewHelper.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeRecyclerViewHelper.kt",
+      "contentHash": "63626b67f2b7672dffeb45d555adaa61492a578251fd10f869462c2396383e92",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeSeedDataUtils.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeSeedDataUtils.kt",
+      "contentHash": "1b041c11270ab17319b784585b794edc96d024627b25cf8e65576a05cb1df126",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 145,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeTestLauncher.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeTestLauncher.kt",
+      "contentHash": "4902f75f5478c840f2052953b4b1f602869db44a90a7585e6bd31848ff14d3c9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeViewMatchers.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/modules/smarthome/utils/SmartHomeViewMatchers.kt",
+      "contentHash": "4a2d9c9907bdb0d9b575ecee226498082aaafc9a6812f09953cc7510dc9df7e2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 49,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/testutils/HandwritingStrokeHelper.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/testutils/HandwritingStrokeHelper.kt",
+      "contentHash": "199f5a15588586dd51dc33f6f3fbf7fb5f432e16e06b5c821571abf643d3a712",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 250,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/androidTest/java/com/originb/inkwisenote2/utils/DrawingTestUtils.kt": {
+      "filePath": "androidApp/src/androidTest/java/com/originb/inkwisenote2/utils/DrawingTestUtils.kt",
+      "contentHash": "b36f9158770ecf73b8aca1da99e1fdb84b0349b8a51c9a1e1d0abd05081c871a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 165,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/AppMainActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/AppMainActivity.kt",
+      "contentHash": "063ea38ec4b688fe067d72cf3c42fc3e9532851f93c43df47067d6d246837d87",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/AppModules.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/AppModules.kt",
+      "contentHash": "acbca0d56e134a60ce84e7bc9af07890b5535ebeba0e5019f15ee9ae7e2c5980",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 106,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/ComposeHostActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/ComposeHostActivity.kt",
+      "contentHash": "de4c825a9df9d2cd96346c574937ebd72bbf2666f7c9c9da95e157ac99ec3582",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 125,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/InkWiseApplication.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/InkWiseApplication.kt",
+      "contentHash": "cbeefdf814a06a7a78b3fdf966161932c09a7c1d0c75826b09968c19ebb28fd6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 77,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/KoinWorkManagerHelper.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/KoinWorkManagerHelper.kt",
+      "contentHash": "add05eb8dd6607e48639b55cfaddb408d8a2c0adb2f700aef3d8df246f680961",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/BitmapFileIoUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/BitmapFileIoUtils.kt",
+      "contentHash": "68582d8023ffb70c2ab8e7bbf9d2b9785582092e7e86d19a860523db6a611e3a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 125,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/BitmapScale.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/BitmapScale.kt",
+      "contentHash": "8b71a9e28e9156e288277696e98ebca8be35d5d3bb8338042d21dd341b3741bd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/ByteSerializer.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/ByteSerializer.kt",
+      "contentHash": "e4ea1576fd39f4e38f6cbf0780d5502f849d41c7c1f5e5fcad7789c53438caf8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/BytesFileIoUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/BytesFileIoUtils.kt",
+      "contentHash": "422b0eeb23b39d7794dfd2ba9e00b8322258fa454b89c90f0c679d9c7a69a0aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/DateTimeUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/DateTimeUtils.kt",
+      "contentHash": "462333d97379d0c24c21b41da03730f92828071e724ef3f88d4486b8ed9f9118",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/HashUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/HashUtils.kt",
+      "contentHash": "4a254baeaffda011eb4378ce0a2c450432d26e1a699f07c41db0feed2199b9bc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/ListUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/ListUtils.kt",
+      "contentHash": "5bcb4f6ee5bd41f56e063b8cdf48ac73a2034e385e323f50054729277f1f560e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/Logger.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/Logger.kt",
+      "contentHash": "03478c30f7818f358add30bda1eb4eef5927bf29689e212e03f9329603fb2dc9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/MapsUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/MapsUtils.kt",
+      "contentHash": "e4c9ae5e3e086c2e200cf14299fbc368fb0d65bafba421c883787244d1d1b7b4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 45,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/NotesDatabase.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/NotesDatabase.kt",
+      "contentHash": "d5e69ac533b389f55543712e3f6e7bf75b1072c1f56521b3026dafbfab0c452c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/NotifUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/NotifUtils.kt",
+      "contentHash": "9064d3ca2815373448a60a062adacfdfd1e331dffef78e5c4f385f5b7f164e86",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/Routing.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/Routing.kt",
+      "contentHash": "e497460701832fb1ead03f5d348a410ce81bb731decad2f046a5afdcadde857f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 143,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/ScreenUtils.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/ScreenUtils.kt",
+      "contentHash": "a2600e359b2858305925428b2b7d4aeb969bf807b1cbfd974609a195c80435f0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/Strings.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/Strings.kt",
+      "contentHash": "b1361bf21c4243ae3e9586304090bd382686d5211b14ed0629b4954586bfd614",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 75,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNoteEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNoteEntity.kt",
+      "contentHash": "f1869f4068f16e00981b1d5cad668bdfc9f2adbee2851c1d0b3b76022efc91b6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNotebookEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNotebookEntity.kt",
+      "contentHash": "f0184b924e116d19f7b1f7c42c5fe9a3c74cc3cc5815cb61f78ae0d0cf72fa21",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNotebooksDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNotebooksDao.kt",
+      "contentHash": "89f625405b9b661b5813a451076e732b67d8bcf949e067e3d33cd03789843774",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNotesDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/common/chronicle/ChronicleNotesDao.kt",
+      "contentHash": "5bd810717f6bbd461e33ea6dd97d8956f3c852218d2d460bdb887157ee726fce",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/compose/HandwrittenNoteContentAndroid.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/compose/HandwrittenNoteContentAndroid.kt",
+      "contentHash": "d37664fd7ccac173270df0e0c3f401eb34ed6d64ad99cfbf28622d1856cc6740",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 127,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/AppConfig.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/AppConfig.kt",
+      "contentHash": "0ede23e50b5c5f44e48b77cf6699b1ebc10b040f64ff43e35b55c56162fd906e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/AppSecrets.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/AppSecrets.kt",
+      "contentHash": "87a201a597e3cf416de715720a3361b79d1ee9940e3d0d3a62cbfe14e5121289",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/AppState.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/AppState.kt",
+      "contentHash": "ad00a8b61d5366d29cef2add5b0d78ed3b1ac27697cadee38505f235975ec4d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/CanvasSize.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/CanvasSize.kt",
+      "contentHash": "9319d24012e0b6d14cd75426b1f50a194f065b4a22493173c10971a04f76b080",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/ConfigKeys.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/ConfigKeys.kt",
+      "contentHash": "9251596461242107a185a0cc6fe584059d789a918b17484bcb41552d491c4ce4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/ConfigReader.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/ConfigReader.kt",
+      "contentHash": "5605c6689547dbd0bb371015c44350c048d6181f582214cec98565cb5801112f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 97,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/config/Feature.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/config/Feature.kt",
+      "contentHash": "0b0353267d35b2f8e17d5bae3a43b6342b48e8ba43e3690dad24ef13dffe7d9b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/di/SharedActualsModule.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/di/SharedActualsModule.kt",
+      "contentHash": "380aa60b92f877183eac7224ec671f43aa5274a02a5fe17b7f701c8208efd7da",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Either.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Either.kt",
+      "contentHash": "8fe35eb37b20f9bc59241e39100e4452a84bbde155fcb6521ed54dd603e946f1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Function.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Function.kt",
+      "contentHash": "f8381bd83093626b5521cf93f10d17342b2a10e934bc7c467f7b2a2ad84e28b5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Function2.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Function2.kt",
+      "contentHash": "0deaebb7510b7e530711bd4a7fa400e969c77682bf2ad2881571ea639fa492ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Try.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/functionalUtils/Try.kt",
+      "contentHash": "ea13d03732c1411a61ab0789c5169a31dae949252630c413bb5c3e049ae08272",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 45,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/AdminActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/AdminActivity.kt",
+      "contentHash": "4d2f4502a118a7713f6877d1b17ed94f917b96cfe4d5e3aff7976a01810321aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 212,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/AdminUiState.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/AdminUiState.kt",
+      "contentHash": "dcf250c5b8652175d70dba8effd966da38dfc84a3128f2dd99d8a41f8092a606",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/AdminViewModel.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/AdminViewModel.kt",
+      "contentHash": "77a9e85305b34d12cede65d4abfce24a9d6853a9c4197bba86507016b0b42709",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/NoteExtractedTextEntry.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/NoteExtractedTextEntry.kt",
+      "contentHash": "48427b58baa46cdb42aabeb7cdaab6059962ed8faef5717d93de51f9302fdf33",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/TermFrequencyEntry.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/admin/TermFrequencyEntry.kt",
+      "contentHash": "ed2a75f1474822b75883ad54d53aff1f13b6374105643fbec1bb89648a797bc8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/backgroundjobs/BackgroundOps.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/backgroundjobs/BackgroundOps.kt",
+      "contentHash": "1de387ed3eec686614c3af5e0b3c2179e30de0fcf0d6d73b428ba3b6ed8d74a7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 83,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/backgroundjobs/Events.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/backgroundjobs/Events.kt",
+      "contentHash": "8f96ec367e11cb72e8d113ddfcde9351b7e4c3bf26c8e55944f181c06157a783",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/backgroundjobs/WorkManagerBus.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/backgroundjobs/WorkManagerBus.kt",
+      "contentHash": "0749dc90a88cea42edfa7a25e1595e126ea4e0d13fa9a6fbe12d93a792c3fa8c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/chronicle/ChronicleTestActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/chronicle/ChronicleTestActivity.kt",
+      "contentHash": "ff8659b992049e5c1cfe0d0c76913174cc1187589bb2e0431151b85e84085692",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 95,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/HandwrittenNoteEventListener.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/HandwrittenNoteEventListener.kt",
+      "contentHash": "d13a3f75a88caa36589784f0bca0685ef15403b359040d134189fed59a445616",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/PageBackgroundType.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/PageBackgroundType.kt",
+      "contentHash": "bfcfb7ae87a23fbf4a274a25de54ee192155b637bd57b4e2d764d455aeb1f762",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/RuledPageBackground.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/RuledPageBackground.kt",
+      "contentHash": "9958ac2bde3362de600570d3233caf36b05b655986fb9f26242e4caa47193c5c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 64,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNoteEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNoteEntity.kt",
+      "contentHash": "9ef1bad91122d9ee99078a931695ec73a806bc120509f37103abcc3ea5892983",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 53,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNoteRepository.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNoteRepository.kt",
+      "contentHash": "8c8ecc817ae4c35349b19b8a1f898ebf0b8f87ab236b2e77962035fc34e864df",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 314,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNoteWithImage.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNoteWithImage.kt",
+      "contentHash": "ef350bc936961cce88960f842e685c45b099f66467e5f5dbd26b2477abcffea6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNotesDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/HandwrittenNotesDao.kt",
+      "contentHash": "3dbc93c7335411dff40e485ac484deadba6c3871e4b9ce38286fa2ffbda196cd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/NoteFileStorage.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/NoteFileStorage.kt",
+      "contentHash": "720f3400d13be1144c2cf9f92edeaa20a59509f4d27f00720615e6218d3fd996",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 85,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/PageTemplate.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/PageTemplate.kt",
+      "contentHash": "7b6c3a3649faa38cf22423bced3a96fec83fd1a36515a6dedf3a83e4110ab2b9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/Stroke.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/Stroke.kt",
+      "contentHash": "4902985571437e136e959a0f941487f6992cc08a9e8432ec1edb3ff7fbfc358f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 41,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/StrokePoint.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/data/StrokePoint.kt",
+      "contentHash": "040e9f0cb9b976e1dcf02e8a6fb2c1a1784a013ad904531b1dc9ece4a920ffa2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/ui/DrawingView.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/ui/DrawingView.kt",
+      "contentHash": "58d96acc9fc980a97d85148ac712f48fbf495fe8ab7f63aad26b1f8a822865b6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 393,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/ui/ThumbnailGenerator.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/ui/ThumbnailGenerator.kt",
+      "contentHash": "fa6fa06b197e591f132c4b2bbdfbf3768061c16310810f9ab0a4cd45b4b9555c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 275,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/ui/WriteablePath.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/handwrittennotes/ui/WriteablePath.kt",
+      "contentHash": "7fea2952d9c395faaeedc84bcc057abf2783db9f37a699524dcd6584420e920a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/NoteRelationEventListener.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/NoteRelationEventListener.kt",
+      "contentHash": "4927d16160c8dee8f845a57e3a3e532a95f1588a7969176f4af106ad8de8d7eb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 40,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/DocumentNode.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/DocumentNode.kt",
+      "contentHash": "b1ba5ec41ce562099be4586e9e252e48e39e1c363ba9972f3618eec6049dc562",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/NoteRelation.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/NoteRelation.kt",
+      "contentHash": "b585ddb2f6952ef13dac7c301ceaf95a31f7599feb35d787ad2f18e0327a3c89",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 62,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/NoteRelationDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/NoteRelationDao.kt",
+      "contentHash": "1d26fe8f9ef635b9e142b49866e0f489ae17f5245b67b3fa5fabab2c5558e8c5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/RelatedNotesUiState.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/RelatedNotesUiState.kt",
+      "contentHash": "68bc58e1b1f3ef63070eb141b2466af07bf01afae2adfe9e749649a40694e052",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/TermNode.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/TermNode.kt",
+      "contentHash": "9fa6334a59b06ee118082270387ccc138706223a26efce8644e8e20cdb55747b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/TextProcessingJobStatus.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/TextProcessingJobStatus.kt",
+      "contentHash": "b37383c182328111236404eaf72343a2ce38af23dda33814cf7e5a7dadf012a3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/TextProcessingStage.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/data/TextProcessingStage.kt",
+      "contentHash": "987f796d090a55e157c2d642dfa21746a59541cf4cd30c0f99664a2f7cd27dfa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/service/NoteTfIdfLogic1.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/service/NoteTfIdfLogic1.kt",
+      "contentHash": "24d1058ad4ba3107fb205214f9fcff99ff2042e9067c955e613c17bffdc2fd02",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 167,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/worker/NoteRelationWorker.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/worker/NoteRelationWorker.kt",
+      "contentHash": "c2bb094a57e5fd884241f247c2f7b4d4441e5c1dc9a9347e823ca7dea449d4d5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 127,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/worker/TextProcessingWorker.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/noterelation/worker/TextProcessingWorker.kt",
+      "contentHash": "eb1255eb6b6cc86c81991e22b5309348e4cd9940289e8e30c9109b336da6c36d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 171,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/notesearch/NoteSearchActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/notesearch/NoteSearchActivity.kt",
+      "contentHash": "64a1dbea0489a33da0395a44e62c1b7873c06f50e62e1a0066b834305478cb6d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/notesearch/NoteSearchViewModel.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/notesearch/NoteSearchViewModel.kt",
+      "contentHash": "380811a61b8bff576e84bae3ce1d4c86671d98658582553d966264715def83d6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 51,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/AzureOcrResult.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/AzureOcrResult.kt",
+      "contentHash": "2ef634c2ebbb46e51bc98e5dd6a6bc6127f1e51ab8ab51d5a80152b56712b785",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Line.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Line.kt",
+      "contentHash": "ec7c19f911251e80928688824fab15d6513acb63c255a48be34550bcde9a1c36",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Metadata.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Metadata.kt",
+      "contentHash": "4473013724ab4f2c04a0c0be70b0adb8bc70bab4919afa7c0f7a5da651981a6b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteOcrText.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteOcrText.kt",
+      "contentHash": "09ff2601baba6d21917f3737f01a1dc3a4a692f6c0fd6e2588d55d17103c9f24",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteOcrTextsDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteOcrTextsDao.kt",
+      "contentHash": "b5810120fe3c0830e7410884c2a9ac1533622425d77dcce66650bb6a97f28ce6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteTermFrequency.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteTermFrequency.kt",
+      "contentHash": "83b562dedded15c339e807a8e794b6d2b023e0314c37b6c63ce346243cc23cc1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteTermFrequencyDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/NoteTermFrequencyDao.kt",
+      "contentHash": "f65d4ca27bdfff07ebce3aaf772ace0aa2829e8cf2c22c5d8063958a5c3eb112",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/OcrService.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/OcrService.kt",
+      "contentHash": "cef4b256729e6bc71564e168a51889655e72e90d944ad0f2eb5626d61f128f38",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 108,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Page.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Page.kt",
+      "contentHash": "708326656c57b86ac8d6d3b94cd1448885554f16cc1de980b6016178697d8e08",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/ReadResult.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/ReadResult.kt",
+      "contentHash": "dae15c2b81a7f0b9ba5f908c41fdb627eb117b4c2ebffbfa6ba66718771b58e4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Span.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Span.kt",
+      "contentHash": "9bbf64ae535381a28bb5cc247db6424cfd7ab45e54bc87b8aad26bdc4f0bdf80",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Style.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Style.kt",
+      "contentHash": "4596b8360ef3ee6def9b2d2731bdce3d4b08057505af546c4af786c73bb21cba",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/TermOccurrence.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/TermOccurrence.kt",
+      "contentHash": "db5419870692630a86d5b740cd2ee1e9650b0091936d7dff36fa283ed00792a8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Word.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/data/Word.kt",
+      "contentHash": "fc9e94278da24090515cdaed9e6363f324da2346f199e04cfc5bf7168401d65a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/worker/NoteOcrEventListener.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/worker/NoteOcrEventListener.kt",
+      "contentHash": "aae3f956eeab293d18da593fbe244bce3679bae5735d955921a1ac4670a3bf75",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/worker/TextParsingWorker.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/ocr/worker/TextParsingWorker.kt",
+      "contentHash": "be4cdb9b7d5836e8aaefba9496e15f473ce8407da9b691359248216bd64cccf7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 450,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/data/QueriesDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/data/QueriesDao.kt",
+      "contentHash": "ae2543e40bba08a4bfb951666d716778fa86985a4e96c8e0ceb58d1eaf0c9f2f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/data/QueryEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/data/QueryEntity.kt",
+      "contentHash": "aeb88e0cbb720409109e290731fec3ffd93d056033eb574110667183e48df71e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/data/QueryRepository.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/data/QueryRepository.kt",
+      "contentHash": "73d57dbd133935424784d0dadb7bcfda8722ae4834b360d1c44c215715edcf24",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryCreationActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryCreationActivity.kt",
+      "contentHash": "b64a439fc3e520d81feb262c85281457404e64e641e972730bb353248ba33b1a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 166,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryListAdapter.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryListAdapter.kt",
+      "contentHash": "929f81cde6dcb0fdb080d4401228bf66407fce08f8906f6f3d93671ff0906697",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 123,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryResultsActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryResultsActivity.kt",
+      "contentHash": "6f9eb8e594e291c4478991a7d85dde659ff2cb8e20084b127f412b2662e722b2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 154,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryResultsViewModel.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryResultsViewModel.kt",
+      "contentHash": "1e233ba3cfdfd50b31e3de2d83fd3c07dcbb218fc44b4b94cb00b379eb17799f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 51,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryViewModel.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryViewModel.kt",
+      "contentHash": "7698f9c33548f1ad9cc713931174d2a0688fc0f9496ee2f6232163e0a2edce39",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 140,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryWordAdapter.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/queries/ui/QueryWordAdapter.kt",
+      "contentHash": "7250b609852e98eb2c3798ed8bb1fe10c2d10cddb5ba189a6d4aab97babae53d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/AtomicNotesDomain.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/AtomicNotesDomain.kt",
+      "contentHash": "aa5139925c53d8baf5f4181de080cb12b83cc7264b8f71669ec3fbc57a7d7a00",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/NoteRelationRepository.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/NoteRelationRepository.kt",
+      "contentHash": "d022125d4921e725a663772d8c08d88e3fd55563e2e28f8cf26354ade597697f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/SmartNotebook.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/SmartNotebook.kt",
+      "contentHash": "7a2e98f6e88b9bf17169b681a5fa94bde388938b45874289d5401266daa34d72",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 74,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/SmartNotebookRepository.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/repositories/SmartNotebookRepository.kt",
+      "contentHash": "9de3c167d6507d169812358baff0e1e629ecc844ea362f3f51c0b91c5e7dc0d9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 319,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/NotesAdapter.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/NotesAdapter.kt",
+      "contentHash": "9f998a655c38eed1509eef576bddf50ff22ba191e2aa6c080dfa5d75e018868d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/QueriedNotesLogic.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/QueriedNotesLogic.kt",
+      "contentHash": "c0477ec832c0e99f45e7cec6097a8f25eec06b6aa93a8315e4a3a326d20b5a41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 83,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/QueryNoteResult.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/QueryNoteResult.kt",
+      "contentHash": "c6ad802d54915d7a7e0f74277df6727984cbfcd1789819f2b52e6d0abf93b27a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/QueryResultsAdapter.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/QueryResultsAdapter.kt",
+      "contentHash": "1a6d93c50e13995e4d2362257545abbc093e943288f497920cdcc4c6c0a47c84",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 124,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/SmartHomeActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/SmartHomeActivity.kt",
+      "contentHash": "57807e8cc9fe0b4c534e1ea707081e839c9e2201d8c4540e7e2e9633eb7c8163",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 248,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/SmartHomePageViewModel.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smarthome/SmartHomePageViewModel.kt",
+      "contentHash": "11073b1c8cac0e6b4d48694df91e8c1ade1ea870f347a8b061455f0df2bf241e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 255,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/SmartNotebookEventListener.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/SmartNotebookEventListener.kt",
+      "contentHash": "bb26488282eba22e7ca24a5c2750e1084daec0a2569ca75eeea881cca46f18ab",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/AtomicNoteEntitiesDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/AtomicNoteEntitiesDao.kt",
+      "contentHash": "5ef37490d7b3a62dd33eb7661cabbd24894cf8baf53b1350c0603789a34338ca",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/AtomicNoteEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/AtomicNoteEntity.kt",
+      "contentHash": "66237cbb86422df3446c33748f6a7f9f4db85f0c933ae43850b4147c680297ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/NoteHolderData.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/NoteHolderData.kt",
+      "contentHash": "d17a8344821540f5998af017988c4a439aab72610b10af352a1af2f5fae97e85",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/NoteType.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/NoteType.kt",
+      "contentHash": "82c1e2c72712af12b47e336f9ade4af113a5d7d7ba88df91a82663f1b11b12ef",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/NotebookNavigationData.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/NotebookNavigationData.kt",
+      "contentHash": "ea1f3afbc654dd6e432e4f8c6908f155d545a9caaf6f7b96e4c851ec0c4fa1ee",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBookEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBookEntity.kt",
+      "contentHash": "ea1df07faee0fb752eadf39f012a6fa1159b4a33241da39fccb137288046790f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBookPage.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBookPage.kt",
+      "contentHash": "05df8bfb872d9d6c917ce895bc26258f7cd28cd026be3ffc05c249f110090126",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBookPagesDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBookPagesDao.kt",
+      "contentHash": "0dbfd15654ae3fcbb05495e4b9e69b0d15aa8e741757057dc8b8e4f329bff8d3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBooksDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartBooksDao.kt",
+      "contentHash": "c79fb35a91fda86d8b08ffa363946aa18ef2375ecdc1e297e48482b6dab0ba98",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartNotebookUpdateType.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/data/SmartNotebookUpdateType.kt",
+      "contentHash": "65f218d6376f2937d687923dd02bbd4e23a229d20426d6d4ed450de8a056ceca",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/FragmentViewHolder.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/FragmentViewHolder.kt",
+      "contentHash": "71dc9b50c866fc72fd6bef0b9af7d7c8efefcdfaf1b9b02155e71a128f2f8e76",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 115,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/GridNoteCardHolder.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/GridNoteCardHolder.kt",
+      "contentHash": "70615ac97c23197444c203a99c3477bfbe4157cfa4df5c5a65f3e81c706365b2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 227,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/HandwrittenNoteFragment.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/HandwrittenNoteFragment.kt",
+      "contentHash": "d9ab1447d188e94841f923c178a72623bf90745990cc41824f0c31bc5c2e3a9f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 203,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/InitNoteFragment.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/InitNoteFragment.kt",
+      "contentHash": "9af2c8968c5c772a66a811374990adce3895b1321e114a9419669c0fd8cfb3d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 63,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/NonScrollableRecyclerView.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/NonScrollableRecyclerView.kt",
+      "contentHash": "4bf69b43b6775d4f2959f48078af45c840a10d0085253c29bae0ef279d47f209",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/NoteDebugDialog.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/NoteDebugDialog.kt",
+      "contentHash": "dff874bb24962c9217afd6a51c7e00686f09b412c992bda3a02eaf4d1147cb01",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 302,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/NoteFragment.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/NoteFragment.kt",
+      "contentHash": "ce3dc7463723c76b8311d57585a13a6c3eabdcd2816c06b2a638af3c44bbcf3a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNoteGridAdapter.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNoteGridAdapter.kt",
+      "contentHash": "edd66f542083609f6374bf4cc701e8252ccde70e011de4f65f92f5c816b5a9b1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 181,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookActivity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookActivity.kt",
+      "contentHash": "36afe0baa1f721381e8f76ee981b8236cf9dc6640ae9d39ecc6baa931b04fe8b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 649,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookAdapter.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookAdapter.kt",
+      "contentHash": "11cd36bcd50520f079ad493a4112da74a5b284213bf6ef6c23f3708bc44c6a02",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 145,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookPageScrollLayout.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookPageScrollLayout.kt",
+      "contentHash": "c299a1dcfdc5ac306fbf902e9656f0ff4c9734ed7ed0f8d5e4be1e5ddba39525",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookScrollListener.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/SmartNotebookScrollListener.kt",
+      "contentHash": "2442434a2b9fb028e5cb9cd355a3b0a93c00c7173b1901c695a866b4d0985008",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/TextNoteFragment.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/TextNoteFragment.kt",
+      "contentHash": "379b19294ab322d2adfd02ba073f00b700c551aa18cf4706aa1024ad1eb7a7a5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 129,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/activitystates/ISmartNotebookActivityState.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/activitystates/ISmartNotebookActivityState.kt",
+      "contentHash": "903ff6dd895b3ca2a108474f514628246168be3bbb1f7cc24d6af1f5403301a1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/activitystates/IStateManager.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/ui/activitystates/IStateManager.kt",
+      "contentHash": "faa48f48d8e69bce986b4af3cba7ab84cc2c485dc647bc2be0735cc757e7815e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/viewmodels/SmartNotebookViewModel.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/smartnotes/viewmodels/SmartNotebookViewModel.kt",
+      "contentHash": "918164e57eb5608d7477e447265a67b99abadaa8f6c60f62a4e42e94f743cf19",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 496,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/textnote/TextNoteListener.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/textnote/TextNoteListener.kt",
+      "contentHash": "2df866c83c8ae748923d917e027771b1eb1cf3bbcf04b5e7a8cd4d536c9b4d73",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 59,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/textnote/data/TextNoteEntity.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/textnote/data/TextNoteEntity.kt",
+      "contentHash": "f931260c7b20585724f5de8bde85696851d92a04b14c3780d586ba10b74600b3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 55,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/java/com/originb/inkwisenote2/modules/textnote/data/TextNotesDao.kt": {
+      "filePath": "androidApp/src/main/java/com/originb/inkwisenote2/modules/textnote/data/TextNotesDao.kt",
+      "contentHash": "657fa23c7592cb7afe673d51459903d14998ccf62e77cb99b8875405f8165e1d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-hdpi/ic_launcher.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-hdpi/ic_launcher.webp",
+      "contentHash": "cd7c79b42736c3a125052194a44ac61e71014412c4ab46b46dde6106380d60a5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-hdpi/ic_launcher_round.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
+      "contentHash": "1d6430f8afad81f4f2289906ebb818376a2af6a33b24cee754c84ea66b9df1d4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-mdpi/ic_launcher.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-mdpi/ic_launcher.webp",
+      "contentHash": "b8e9f262d70e1f44370bd914e16c5fa6472d98e5b37b67e19319b3d56a956352",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-mdpi/ic_launcher_round.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
+      "contentHash": "8c79ff7b9a5878c91a1bd8386e98f9bad8dd411808364d05ba81be2a23eecd15",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-xhdpi/ic_launcher.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-xhdpi/ic_launcher.webp",
+      "contentHash": "b97ffe2af001a60a27bed22c6bc16c369465bbd62bf2f7d5574eb376aca116c5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-xhdpi/ic_launcher_round.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
+      "contentHash": "8db2bba728276835d67c6d50dc3c48ae8040583f0f687dd78f6787d1ee922f2d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-xxhdpi/ic_launcher.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
+      "contentHash": "dab7348a3756ff531cdaed105804affbc50a12121408c137da2c5d3f296f359b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
+      "contentHash": "e70dee4785ea66f8715a42dad8d4a476e491a33e059d6d735ac38224b0798271",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "contentHash": "eb92aeb0a3039e2e693ee185d5ceebb3e9f4cebaf1d0e1159fad883ae8dc29b8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp": {
+      "filePath": "androidApp/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+      "contentHash": "319de08d6bcb0ef1faef4f50a1e732af76d999ac0dcc767312ce57a0a9722d8b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/test/java/com/originb/inkwisenote2/io/sql/NoteTermFrequencyDaoTest.kt": {
+      "filePath": "androidApp/src/test/java/com/originb/inkwisenote2/io/sql/NoteTermFrequencyDaoTest.kt",
+      "contentHash": "26da7bb98c309888e750e67921479f285f35f9cf8d82a67f3c8a79e6a78a80a7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 164,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/test/java/com/originb/inkwisenote2/io/sql/NoteTextDaoTest.kt": {
+      "filePath": "androidApp/src/test/java/com/originb/inkwisenote2/io/sql/NoteTextDaoTest.kt",
+      "contentHash": "9b6f74ecddd4a381598a4b544090b18c9094e39854a98b3a23ca53a3f367ed76",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 102,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/test/java/com/originb/inkwisenote2/modules/BackgroundOpsTest.kt": {
+      "filePath": "androidApp/src/test/java/com/originb/inkwisenote2/modules/BackgroundOpsTest.kt",
+      "contentHash": "5934d361de638908aa3e40da515bd9920604f99e4b9c6b20628da5d1ae247071",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "androidApp/src/test/java/com/originb/inkwisenote2/modules/tfidf/NoteTfIdfLogicTest.kt": {
+      "filePath": "androidApp/src/test/java/com/originb/inkwisenote2/modules/tfidf/NoteTfIdfLogicTest.kt",
+      "contentHash": "c00a6d6e29e42df9819d84816c59c47af9e579b95865fc9343eb9be170c9ccb3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 156,
+      "hasStructuralAnalysis": false
+    },
+    "desktopApp/src/main/kotlin/com/originb/inkwisenote2/desktop/DesktopActualsModule.kt": {
+      "filePath": "desktopApp/src/main/kotlin/com/originb/inkwisenote2/desktop/DesktopActualsModule.kt",
+      "contentHash": "ce9d6ee9ba6e4bd9761216dac4bcf4d0564eb3f8410d851cb79cdfbb2849ed7e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": false
+    },
+    "desktopApp/src/main/kotlin/com/originb/inkwisenote2/desktop/Main.kt": {
+      "filePath": "desktopApp/src/main/kotlin/com/originb/inkwisenote2/desktop/Main.kt",
+      "contentHash": "469ddb0b83760e122e9cd98784260a0976c0778802bafa7b8f43925d2153e593",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 83,
+      "hasStructuralAnalysis": false
+    },
+    "desktopApp/src/test/kotlin/com/originb/inkwisenote2/desktop/SharedUiTest.kt": {
+      "filePath": "desktopApp/src/test/kotlin/com/originb/inkwisenote2/desktop/SharedUiTest.kt",
+      "contentHash": "59c588f2b5a8e2ced868541830f02f3a752ec4acde46a9bf0a0f76b2503ba9e8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "fastlane/Fastfile": {
+      "filePath": "fastlane/Fastfile",
+      "contentHash": "6e22a7ba75d731cca397812cd8faa578e957ff5d70ef6ca1716336c8f347afa5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "gradle/wrapper/gradle-wrapper.jar": {
+      "filePath": "gradle/wrapper/gradle-wrapper.jar",
+      "contentHash": "4c4c38c57bae81e0570b21e72fcadc23b04ba1284454db63cbe1271fdfbc9d79",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 349,
+      "hasStructuralAnalysis": false
+    },
+    "gradlew": {
+      "filePath": "gradlew",
+      "contentHash": "63135287117a1e6d12c84580f1f49c61d1ba02218ecd28660605e97f976e7d65",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 186,
+      "hasStructuralAnalysis": false
+    },
+    "gradlew-jdk21": {
+      "filePath": "gradlew-jdk21",
+      "contentHash": "4329404d17c95b39ea3664d36eecebd1a70427cce94684d2b02c3b9c7769aede",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "inkwise_note2.jks.base64": {
+      "filePath": "inkwise_note2.jks.base64",
+      "contentHash": "8d638fce267893d071fd65e3ea0d9e6a8089cd4dd1637a89cb06e7241f22c526",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidDeviceTest/kotlin/org/basnalcorp/shared/ExampleInstrumentedTest.kt": {
+      "filePath": "shared/src/androidDeviceTest/kotlin/org/basnalcorp/shared/ExampleInstrumentedTest.kt",
+      "contentHash": "b8e90f98b80ac2f1abf9f5c0b140df2d26037548610b6a1b6f318f800607a759",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidHostTest/kotlin/org/basnalcorp/shared/ExampleUnitTest.kt": {
+      "filePath": "shared/src/androidHostTest/kotlin/org/basnalcorp/shared/ExampleUnitTest.kt",
+      "contentHash": "9f3848bca5eadd81e0c8e87df7a8d9bc40283ff9aef26c82abebdfb96a10196c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/AppSecrets.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/AppSecrets.android.kt",
+      "contentHash": "085e9e7efce85a4babfccefc20c75fc329527ea7b5d119437c584f90515a2a70",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/AppStorage.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/AppStorage.android.kt",
+      "contentHash": "565974159d1496aba2d66ff281f7a5d2cc32ca998bc77d9b4c4ff4fda30c312a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.android.kt",
+      "contentHash": "aa442ca503cb119fe5f6abd44ec7269d8a62c2ef3f264e701876ffe26029f120",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/DatabaseDriver.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/DatabaseDriver.android.kt",
+      "contentHash": "85b2f50ec8dabfbbeaceb1b6b2a601c5997a19d5bd97b74291bc1279702c2c7c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/FileSystem.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/FileSystem.android.kt",
+      "contentHash": "2f43a9831d29f9114a6d9c4c7cca6bb00d7302b1e89a2582e91be79c126c742a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 77,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/Platform.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/Platform.android.kt",
+      "contentHash": "eb3e4df44c623a5235b45ea88b67928b3983db337484f47d2503172947ff3714",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/PlatformLogger.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/PlatformLogger.android.kt",
+      "contentHash": "b6f79a2a90c95459369677fddc6d9f606b64ffb8391285f40b3b6eb3391e2b68",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.android.kt",
+      "contentHash": "7275e064334448c35e26ba0b5a95a7cace3358eb3316b91927b769c718c835e6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/recognition/RecognitionFactory.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/recognition/RecognitionFactory.android.kt",
+      "contentHash": "a8f259c9736b6cc495fa7af890045249e4b1a63979160ecc1e15d2359c20e94d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.android.kt",
+      "contentHash": "73311f475f0b5579eb9c02fe1fa092762225dd0a7d4a8e7c89a0ba44a98504be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 190,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.android.kt",
+      "contentHash": "f8eb1331131829a193db0de40cc9f1ea58cffa489fc95e6b6ff6976efd4f198b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/androidMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.android.kt": {
+      "filePath": "shared/src/androidMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.android.kt",
+      "contentHash": "6da40361f04b90f268f59dfd34061eaa6f336522bf216b97a276fe32e7ede0c1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/AppSecrets.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/AppSecrets.kt",
+      "contentHash": "a2c3ab9b0535c4da9df1087d3de8b15e94097d1a063b64c04f57182f4d0ce49f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/AppStorage.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/AppStorage.kt",
+      "contentHash": "2440fd54cd59cfca0e9ecc8534406ee6f4bdbf8e974f9b73833be0cf52ca7303",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.kt",
+      "contentHash": "205e217a7fa66eec5c82ea14ded98a3b7cec9cddefd6a3fcc57002b8cd6e303a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/DatabaseDriver.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/DatabaseDriver.kt",
+      "contentHash": "e6e45c0a612b13df83b53f60f662374d7d334c264a770c9c689a45efddd0242d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/FileSystem.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/FileSystem.kt",
+      "contentHash": "0c535a0e0351aa2d552b9dcdb5bb10da8b6bb1698f4498c9717bd7e406f4130d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 67,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/Platform.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/Platform.kt",
+      "contentHash": "64fe82e4d16ead2692f2c91baae526a49518255e63af9fca7363becc6fb71cfc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/PlatformLogger.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/PlatformLogger.kt",
+      "contentHash": "b5a9f74b1ab9363c60cf0f631246ec622acdf8b031613303a1be93069552557a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/AtomicNotesRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/AtomicNotesRepository.kt",
+      "contentHash": "510151efcba7959dd79a579c503b2da72176fedd8edf0c035e8fc850655dad0e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/NoteTermFrequencyRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/NoteTermFrequencyRepository.kt",
+      "contentHash": "da7fdce150a0093909ab8a27a7fab9efd6ad9d0361270bf45d608fcb2d2967b3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/QueryRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/QueryRepository.kt",
+      "contentHash": "97e206d5c5fb6d54e92f3e186c704ab68cebb6a95d3d404dd9d3561d830ed8c4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/SmartBookPagesRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/SmartBookPagesRepository.kt",
+      "contentHash": "7676efbe480410a7322cdfd4cdbba885ec83b808c519b1dad972092d0d9e87b7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/SmartBooksRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/SmartBooksRepository.kt",
+      "contentHash": "08a953ca648a5cf3c242fc1061463fc0605b2861b1f4c158bba63ce2b68a29bf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/SmartNotebookRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/SmartNotebookRepository.kt",
+      "contentHash": "bb86105e243450ec67b20c25107e8a0def66f745ee769a1615caeb7398298cef",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/TextNotesRepository.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/TextNotesRepository.kt",
+      "contentHash": "5f6f943130f9c3f6e599cc429e2b03105ddf4c2cb39d849ab9323731010245bf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/AtomicNotesRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/AtomicNotesRepositoryImpl.kt",
+      "contentHash": "52d45ad298d4e7588a3c1385450914c69e624bdf10e671eef97c09cb8377640e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/NoteTermFrequencyRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/NoteTermFrequencyRepositoryImpl.kt",
+      "contentHash": "b16fc13e2c99bae3f5506f398a99eee1dd89dc34a397535b2ddf4bbd40809811",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/QueryRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/QueryRepositoryImpl.kt",
+      "contentHash": "6f787f85311b20a4408b305871ad587d01edeac897448f7d8edbc92667a99ef7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/SmartBookPagesRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/SmartBookPagesRepositoryImpl.kt",
+      "contentHash": "7a52c0e01220f4b4ddd1e1fdab306b49715aa433d3e2bbb96422892f2a5f761c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/SmartBooksRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/SmartBooksRepositoryImpl.kt",
+      "contentHash": "628b0784c07ef421c4e15669b5ea18ff12f2f95b57fd38a8085dd9e3e1ef63f0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/SmartNotebookRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/SmartNotebookRepositoryImpl.kt",
+      "contentHash": "9963ce8c69d4efc0d6cdfe26e37a9f4c655b4b5e0dd8838f06743d26ce697dab",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 170,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/TextNotesRepositoryImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/data/repository/impl/TextNotesRepositoryImpl.kt",
+      "contentHash": "319328eb148205fbe241df1eb4ecf70dcbb34a0541fa00898fbb54b0b5f82601",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.kt",
+      "contentHash": "0922a0598dcf586d43cc2347dc25ddeb37cfb04a69be1588e426494758d0843b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/di/SharedKoinModule.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/di/SharedKoinModule.kt",
+      "contentHash": "5441039859fade6521c6063dab9e0d72f759ab997eaa24323707f17e6e018d09",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 59,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/AtomicNote.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/AtomicNote.kt",
+      "contentHash": "d8c84345c3e781094b4b50550d450ae67980db810adbfbd979713d21ad572cf0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/HandwrittenNote.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/HandwrittenNote.kt",
+      "contentHash": "aae87d0243a3d5bf0bd44b1e50794f1a149b7a7f27f3daad501d2c6669fd6f16",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/NoteOcrText.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/NoteOcrText.kt",
+      "contentHash": "bea6846d5055204f98be1273d5213d19de7cc7d5f3c1d62711e15f379e9a668b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/NoteRelation.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/NoteRelation.kt",
+      "contentHash": "ba0fa0b905285c576003ff17849c4fe11fb0247e9c72929fada8e8fd31b21746",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/NoteTermFrequency.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/NoteTermFrequency.kt",
+      "contentHash": "79889333e8c85d78a68320fb17181d3354166827883098482cfbcec17d4b0dbb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/Query.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/Query.kt",
+      "contentHash": "65e80e3851ae9b827d81d10114e420cd2a00fa81e5fc511afcd7c7244d7532e2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/SmartBook.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/SmartBook.kt",
+      "contentHash": "1be6160d10a0907ca4849c3a33a4416a4d5a29b69b1cf2a6daadc85e17a2dd07",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/SmartBookPage.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/SmartBookPage.kt",
+      "contentHash": "033926a7baa5bbe3ca21d3f1edbb5700a1cb721520b0f10585dd158ef2529b26",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/SmartNotebook.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/SmartNotebook.kt",
+      "contentHash": "79110cd15148ca9c09e5192a44544fd8c50d703e23c7d81e018cdaa08fde85b4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/TextNote.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/domain/TextNote.kt",
+      "contentHash": "aed49c4d3be5bfa50fad45d836df4716ec377fcc9eb28e0b9b8f6b1a4a37b10b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/DigitalInkRecognition.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/DigitalInkRecognition.kt",
+      "contentHash": "7575447d9ce31bac11444dff8bee6aeeb13c5a2ca5626580d79c7d91a562c2e0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/ImageOcrService.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/ImageOcrService.kt",
+      "contentHash": "6e0ef341adde14ead90c183703f3d4b0ecde19d7e066fcb4739d32c74f3dae58",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/InkStroke.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/InkStroke.kt",
+      "contentHash": "2424fd88f18caa3da0dd25fb281990cdb8f48e47fdce312c242f2b3b2232be29",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/NoOpRecognition.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/recognition/NoOpRecognition.kt",
+      "contentHash": "64e95ee191e658064c6963e116dd7bdeca93fa0ee0e3228db79e0e5f8978f026",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/FileExplorerStateHolder.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/FileExplorerStateHolder.kt",
+      "contentHash": "4ec107981fe602d8bef8f771c48b4c2867d7787d4a4811a7d58b4a1f84224cb7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/NoteDetailStateHolder.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/NoteDetailStateHolder.kt",
+      "contentHash": "b0ec6f4e0798314f57e793cab429425c90f37c5a38c4acdf3aa0e542b1a9bc78",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 129,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/NotebookListStateHolder.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/NotebookListStateHolder.kt",
+      "contentHash": "78f35c811bebc5dab1dff3d9c3e5371d630ba9aa72770ab816814ceb9b984b4d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/QueryListStateHolder.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/QueryListStateHolder.kt",
+      "contentHash": "2b340d7241eb62237dcf531ca6989fd19a259732ed361b497ec225d40d33e119",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/RelatedNotesStateHolder.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/RelatedNotesStateHolder.kt",
+      "contentHash": "dc257f1770b9ed5b0e92e375e3f8b2a4b06dcc035548cd49489b9eff53b712d0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 55,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/SmartNotebookStateHolder.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/state/SmartNotebookStateHolder.kt",
+      "contentHash": "47bed84933a9c0087cc392dfb54f5c4b46ee714cbeb98bb055c1c3698480a75e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 103,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCommand.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCommand.kt",
+      "contentHash": "68f8b18abe5f60f05064ee95a77b30df63673373b812ba4f0c8d0fff0e9521f2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 82,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCommandResult.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCommandResult.kt",
+      "contentHash": "135cfcefa6a0c823f065fe65de3b59a9d9deb1d3bedf6e46bae9869d136852a2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCore.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCore.kt",
+      "contentHash": "c906c30c78b9fd53a6c35afa227b1dea8e3458a29d1a82ca2cc2313b2926183f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 586,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCoreDb.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleCoreDb.kt",
+      "contentHash": "cc195b112b285371cb101c9a690d8fd142e3fdeb4c646b9e728a1746e1f95d58",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleEvent.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleEvent.kt",
+      "contentHash": "19940f567e27386bbcccf6f480440b03f816ab374eb0ad901f89e6a1fc41c845",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleFileSystem.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleFileSystem.kt",
+      "contentHash": "87f2d1b04f4ec427d7844d7805388dfba7684e564b81afa0f3f4fceda31b79c5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 65,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleTypes.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/ChronicleTypes.kt",
+      "contentHash": "b426712a0c19313fc129a3257fd37f8d87027e00357cf785405c33f3c162c801",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/Frontmatter.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/Frontmatter.kt",
+      "contentHash": "13af4286dd08322f84b7fd3ca563fd10ac8d10828cb37fddc5c19a3f7067f8f4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/SyncStatus.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/SyncStatus.kt",
+      "contentHash": "5506c139eaae5825febbb7280cbea9e743a44d397c503795b4f840d0ca0358ca",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/impl/ChronicleCoreDbImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/impl/ChronicleCoreDbImpl.kt",
+      "contentHash": "204b118068f9cf2f6c97f90214fa2b4090b0fc722513903774f246170ca7f697",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 92,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/impl/ChronicleFileSystemImpl.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/chroniclecore/impl/ChronicleFileSystemImpl.kt",
+      "contentHash": "0d79acba203d0d5c4466d291a8a27a996db8ed59e67df562989731778c9171f6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingContract.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingContract.kt",
+      "contentHash": "f24bf1817c6f5123afe570e91ee6dd1a362358325594d0c97140bb776d579b39",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.kt",
+      "contentHash": "ec3b804e80db0024db6e2438699af6b7d2ddfea0521ac303d7dcdf2ccc824a92",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/HandwrittenConfig.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/HandwrittenConfig.kt",
+      "contentHash": "505351c7a8e8e73d586794593971a72fbf2ed251d5197cbae64461b9affce6da",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/HandwrittenNoteSaved.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/HandwrittenNoteSaved.kt",
+      "contentHash": "f4d534d46ee4822fbe5257c368474cd9962911e8e628ce25f5557056eff5cfc4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/Stroke.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/Stroke.kt",
+      "contentHash": "f650fbdbd8521efd3177965bb6d7c05fbca77a206455c23a0ff41954f9717fda",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/StrokeJson.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/StrokeJson.kt",
+      "contentHash": "86d66842ace5a238bee9233830ceeb10d493d480400f83a92a32212e8226cebc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 194,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/StrokeStorage.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/StrokeStorage.kt",
+      "contentHash": "235fe4fa33e301d3a1093594e66ad0c98b421bc719f218bb1607d11b21f84300",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/StrokesBlock.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/handwritten/StrokesBlock.kt",
+      "contentHash": "09aeaa03213cbe710bd47e6608bc3425501d7f1a21a509f68e7327e365886cfb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 53,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownBodyRenderer.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownBodyRenderer.kt",
+      "contentHash": "68b834c07ad633e6c8d80e0ff0e04865e76e4217b2b0c023f8fe63e24e27b0b9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownNoteContent.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownNoteContent.kt",
+      "contentHash": "bfff123d42298a59de02167d2355166997929384a357d4730a48a7a1bb06cb40",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownNoteSystem.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownNoteSystem.kt",
+      "contentHash": "89574e3d84041a3181a20ed7bd6e637d0de51b3d49808e84f611a4e4044db27b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 52,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.kt",
+      "contentHash": "a6ee350f353261dbb4afb5796f553a56b1614139597c56d3ec4f89e9b8ae0e27",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/tfidf/NoteTfIdfLogic.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/tfidf/NoteTfIdfLogic.kt",
+      "contentHash": "3b2133c332295d2d56e921781cdf2cf680654a1d009bb79518e0f72ba8622aac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 89,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.kt",
+      "contentHash": "c3a1e4d585553b8508b5400cdde8a068ccb59d97b5eaaa9b0ea35306f45047f0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/LayoutContext.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/LayoutContext.kt",
+      "contentHash": "05fcbddbdf27f419ae5f991a78c4b2577dc014ade9d4a63be693b6f3563f6bba",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/Platform.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/Platform.kt",
+      "contentHash": "cbea50268841367226e36cf42292d69abf1a818859c914ea3b39bf8439ead3ea",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/PlatformActions.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/PlatformActions.kt",
+      "contentHash": "6be233c95245ddde8545e74dac50d26a30597a19c5572afaa7311965a75461f7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/ScreenContract.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/ScreenContract.kt",
+      "contentHash": "ded7a95afe5e51dec024b8294e6420503313a573f7f00de04c1ab5943177ae84",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/WindowSizeClass.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/WindowSizeClass.kt",
+      "contentHash": "08d58d43b12f11683ed3aee0ed0e6f4d5520726160268493e02209c7dd6edc13",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignButtons.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignButtons.kt",
+      "contentHash": "efe95adf2d8ef3be7d67fbfe26be28850022ccd621f3118ac4a024be84d45555",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 101,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignCard.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignCard.kt",
+      "contentHash": "81f435d2c90843004af1d9f71ae0f35036fcf2a47dff5a3533d63f6672ee9520",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 60,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignChip.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignChip.kt",
+      "contentHash": "61a245bbf867b8591b05b40e94ba549169f1b143b03228ab5cb18d7e5c36ba81",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignListItem.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignListItem.kt",
+      "contentHash": "1748a6c09d9f47c8af6f84cb4c5666191c250b5b144fa1d1d8832183d210b139",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignTextField.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignTextField.kt",
+      "contentHash": "ebef9a42d410bbf2713403df2b865fd9bfb0e03976660ed266b8f8af5032382c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 64,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignTopAppBar.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/component/DesignTopAppBar.kt",
+      "contentHash": "8d2b5704af9a177e47840ce0f9f996cb484a45f310f78c3ce7932f004c8be066",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/nav/RootNavGraph.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/nav/RootNavGraph.kt",
+      "contentHash": "3416aad23befe4a71b0f4d17ac551bb2e97a340cd5e32e639c8413b659493929",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 162,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/nav/Route.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/nav/Route.kt",
+      "contentHash": "ca1fa9a4c284bc17ae31fbc19177e22d33a027fa746e17a9d1c5d62417e25b27",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 71,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/ChronicleHandwrittenNoteScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/ChronicleHandwrittenNoteScreen.kt",
+      "contentHash": "2b719ddf2173dc62e02365bd43810f569ac968d31e41e9741a8b172f10d577a2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 192,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/ChronicleNoteDetailScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/ChronicleNoteDetailScreen.kt",
+      "contentHash": "71dd8ba441296148b0ccc5dd9ea7d0ec9b75235d7d0dfb06087b03ee9a7f0caf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 226,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/ChronicleTestScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/ChronicleTestScreen.kt",
+      "contentHash": "cdcce474a9acc58246fbc5e5a296ccf96469e37e7fa6b3e8a7cc3715cf10441c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 109,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/FileExplorerScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/FileExplorerScreen.kt",
+      "contentHash": "a7abae31357805089ed49b7adcb9a7bc4a7dd1dc143efc59c9d94f737e5d9f53",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 172,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/InitNoteScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/InitNoteScreen.kt",
+      "contentHash": "791f909866b70f5be75a13549cb81e3f011f16564040a6f625394e4c48bd092e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 644,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/NoteDetailScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/NoteDetailScreen.kt",
+      "contentHash": "d639d6a48ef6caf9c7416b3623e9136ec99366f1c373d2cd264e4167d26cf7af",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 255,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/NotebookListScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/NotebookListScreen.kt",
+      "contentHash": "842940e16106a190d846c9fe49c21e6b5ef6435d9aa98901cbae349788328d4c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 391,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/QueryListScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/QueryListScreen.kt",
+      "contentHash": "30653c0a9157f58c64b9959297ff7564ac462592591de57cdd6de9319ec09d63",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 123,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/QueryResultsScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/QueryResultsScreen.kt",
+      "contentHash": "da7c52a8c7cd8cbc5ccf9fda764e4390d9be9c0bb2829dfc3a6827fdb68ff075",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 61,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/RelatedNotesScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/RelatedNotesScreen.kt",
+      "contentHash": "f463f0192a8a8c8a47014e94e47eb0aa83205370a0fe040ba0d2fef08dc3ee6c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 143,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/SearchScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/SearchScreen.kt",
+      "contentHash": "484ef736dcde759b13a2ee2a39863ff3964bb8e4f895c99b5a18cfcec1a4cba2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/SmartNotebookScreen.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/SmartNotebookScreen.kt",
+      "contentHash": "735fbe4bf3de53570ed849d96a11380640f08e4cc3a9db9e50a2a2b533b2f735",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 274,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/StubScreens.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/screen/StubScreens.kt",
+      "contentHash": "0dfd63106bdecd67c85778d7e405db1c60ffa4112ff7aa333be2851063d8c10d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 63,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/theme/DesignTokens.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/theme/DesignTokens.kt",
+      "contentHash": "8639b95357d2fc52e4247b2d0791a66aea1eeb4b1cffa9a6d3caa9c479edc87e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 106,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/theme/InkwiseTypography.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/theme/InkwiseTypography.kt",
+      "contentHash": "28ec179e08600fa943d510190d7999755faac526b02a02e2f69abb6c2847336f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 100,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/theme/ThemeRegistry.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/ui/theme/ThemeRegistry.kt",
+      "contentHash": "a78267b1c9a0f696ecbaaa9fffdddc70070d7d34403f1710ae2350fde713ec73",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 87,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/DateTimeUtils.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/DateTimeUtils.kt",
+      "contentHash": "546755a84b5bb268693546f81dff98f11c39bce77c99efe3d94bb0ea5b0bfb37",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Either.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Either.kt",
+      "contentHash": "2fa911e5015233bb03f47f3414de7e88c912885e09ed0d5e0aace0d542b9564b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Function.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Function.kt",
+      "contentHash": "b41d0b3b7ae4710392b9bda2e3996e9e9934eccc907d46a978de116cd03e08fb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Function2.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Function2.kt",
+      "contentHash": "82d0ed360aed18a36852bf310135bf010aabd5e984b33f485594ded296a8aae7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/ListUtils.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/ListUtils.kt",
+      "contentHash": "add15264f57e1c4e829c3e62e184756ada9dea2cacaf4c5578560f837e584f20",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/MapsUtils.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/MapsUtils.kt",
+      "contentHash": "d501907425b9aecc0040afb45ce617dd72f39b73342bd50c87d1073990e3aec6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Strings.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Strings.kt",
+      "contentHash": "8cd0ace5add90f57a45f1e86818b730f09c094505e531dec459c186aeda8a323",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 45,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Try.kt": {
+      "filePath": "shared/src/commonMain/kotlin/org/basnalcorp/shared/util/Try.kt",
+      "contentHash": "1aa0e7a3267e03bdde38b274ec8641d270b182df925ef702ab0be41079137129",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 41,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/AtomicNoteEntities.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/AtomicNoteEntities.sq",
+      "contentHash": "f94ad6c7e7d78be78c1bd691688f85435c95620d550c7a11065496c7a33dfb16",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/ChronicleNotebooks.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/ChronicleNotebooks.sq",
+      "contentHash": "ab114af33a51d79f02e4402cccb3538d53a73c725bef8b8c034e6695a5d6f3d3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/ChronicleNotes.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/ChronicleNotes.sq",
+      "contentHash": "55fbb477e5dec837e602d5c72848379be6fd0e74e0dccbf50c15947d9cc020c3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/HandwrittenNotes.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/HandwrittenNotes.sq",
+      "contentHash": "9fb344548f79ec1774c466b7489d23038e22b0fad88e4c332a5b8b9324dca8ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/LastInsertRowId.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/LastInsertRowId.sq",
+      "contentHash": "b33837c28dbaf720b806aaacb4b98c62ecc9f8d82838d6f25e959f068e06088a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/NoteRelation.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/NoteRelation.sq",
+      "contentHash": "5079a001dd3529f4fe8f52fe5092a36cc66b84aa3e0bec46315fdb72a878b7f6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/NoteTermFrequency.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/NoteTermFrequency.sq",
+      "contentHash": "bc0e4ed1c37ec5702b361fce8d155a0f73d305e086cf55297bcb1e27cd4df0b1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/NoteText.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/NoteText.sq",
+      "contentHash": "867f82172348bc7a2a764ff9749e8eb43f615d32e131300c7bd13d6d5933b25c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/Queries.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/Queries.sq",
+      "contentHash": "76050c82390304a0c400d1eac299d858e6cfd5bcaa44594faab8b86744f796be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/SmartBookPages.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/SmartBookPages.sq",
+      "contentHash": "cb93090aafd60fb6ba181dc99dde58976886b517637198044bfc48d59aef4405",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/SmartBooks.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/SmartBooks.sq",
+      "contentHash": "2e807224c419cedbcaf7602fec9c32bf1d599d95b8e00be308509b23371519f4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/TextNotes.sq": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/TextNotes.sq",
+      "contentHash": "f4a64c03cdc91747aca34580e31c2fb94a91e6b6b98d2a68332c2d26e0860a58",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/migrations/1.sqm": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/migrations/1.sqm",
+      "contentHash": "2b51a1347d774ad6d1cc193fc48acc25ac0fa68b8cb667c10806298a2989e1c1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/migrations/2.sqm": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/migrations/2.sqm",
+      "contentHash": "1fb9c908cf5fb4c1dba61cb68a3ce5bb3d62226057976e296accd71e2378c7a8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/migrations/3.sqm": {
+      "filePath": "shared/src/commonMain/sqldelight/org/basnalcorp/shared/db/migrations/3.sqm",
+      "contentHash": "9aec0b0939becc3c150f898a31f80bb91e28edb8945f7f5b21566af2803d9449",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonTest/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownNoteContentTest.kt": {
+      "filePath": "shared/src/commonTest/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownNoteContentTest.kt",
+      "contentHash": "09111ee0af4de9d2140152940f5ff9db98c74b3b17b18b385b14327f2a2f1fb9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 45,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonTest/kotlin/org/basnalcorp/shared/util/ListUtilsTest.kt": {
+      "filePath": "shared/src/commonTest/kotlin/org/basnalcorp/shared/util/ListUtilsTest.kt",
+      "contentHash": "ad053d4b34fad75be79e911ae91623c9adebc605f1dc076391d6e420c255e2d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 41,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonTest/kotlin/org/basnalcorp/shared/util/MapsUtilsTest.kt": {
+      "filePath": "shared/src/commonTest/kotlin/org/basnalcorp/shared/util/MapsUtilsTest.kt",
+      "contentHash": "f207769eed1200d2422e4a6392b4aae8f04d93f5fddb1d307f10d6bf41ce18c9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/commonTest/kotlin/org/basnalcorp/shared/util/StringsTest.kt": {
+      "filePath": "shared/src/commonTest/kotlin/org/basnalcorp/shared/util/StringsTest.kt",
+      "contentHash": "8262e5779d747d2da305a7a219dab23d0068c3e35bf018af0a1b874cf66320f1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 65,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/AppSecrets.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/AppSecrets.ios.kt",
+      "contentHash": "82339d25eb0bbccad35a56a1cc267d78419957b9c5f3a4388af1c03ad071734f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/AppStorage.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/AppStorage.ios.kt",
+      "contentHash": "607ccaf306e93176ee76e42222db66fa1abb7a871316a7c21f50df1e2dad2df2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.ios.kt",
+      "contentHash": "d9201ce3e13e00fb6b0940878727044d56577de7f8de6f54917d6db36d9818d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/DatabaseDriver.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/DatabaseDriver.ios.kt",
+      "contentHash": "c10e60454aedf9eb25700eab62b6cf0dfecba43bcb35dd3621ddf1589908ce20",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/FileSystem.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/FileSystem.ios.kt",
+      "contentHash": "c1081b856fd4450d23335c6463241907bdd61e3a042018048b1098ec7878acdb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/Platform.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/Platform.ios.kt",
+      "contentHash": "1c939e64e2f8c2e1266ca6e90a688a62838dbd35529c0a72981b42e73b2e1a0f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/PlatformLogger.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/PlatformLogger.ios.kt",
+      "contentHash": "548ebaaf666a2ffd0542baa3a862d9bb24f85fbb822c93402b1964c8cbe051c4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.ios.kt",
+      "contentHash": "ff5090b99ebca76b5217caac4198a7a0c81c218cc19b1a0e83e57e1ae1dcc18c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/recognition/RecognitionFactory.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/recognition/RecognitionFactory.ios.kt",
+      "contentHash": "aca840f47d4be92448aebb0a3849cf11106de71b42c7ada3c8137417c2c2d4f5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.ios.kt",
+      "contentHash": "24963ff37507081ce8e0eaeedd9a8fbef096a86200e9c2923efa580e1a1641b9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.ios.kt",
+      "contentHash": "9d398ae4046cd5b3040c95ddbd9548047b6b9c004f3877245d754edd3bf984e6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/iosMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.ios.kt": {
+      "filePath": "shared/src/iosMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.ios.kt",
+      "contentHash": "55434a1b033bfae6c1cce41b8538e0313e9e3e17b0b36a4656e82a2944dc63b5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/AppSecrets.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/AppSecrets.jvm.kt",
+      "contentHash": "2f55c1caed3a66a709a11cc172798fcb5ef0e8e53654cd00149179e238ab32c4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/AppStorage.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/AppStorage.jvm.kt",
+      "contentHash": "df643d770dc33c06d2bcd7b4d0a3f4d81e7f1b5840b085cc86ec9ef3e55b154e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/BackgroundScheduler.jvm.kt",
+      "contentHash": "d9201ce3e13e00fb6b0940878727044d56577de7f8de6f54917d6db36d9818d7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/DatabaseDriver.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/DatabaseDriver.jvm.kt",
+      "contentHash": "7179ede41bf59cca8d94bde5c9dde80c118f41049483bb75c68612b97938277c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/FileSystem.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/FileSystem.jvm.kt",
+      "contentHash": "2f43a9831d29f9114a6d9c4c7cca6bb00d7302b1e89a2582e91be79c126c742a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 77,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/PathUtils.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/PathUtils.jvm.kt",
+      "contentHash": "a605f25ea1b5fc18014ddb793a1db92beccbc7657e626a6bb3582d1764bb47c8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/Platform.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/Platform.jvm.kt",
+      "contentHash": "2c7e3bb5a599a39a9a3bb29b2e0762be455a12d44deffac9bdf20389889a8247",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/PlatformLogger.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/PlatformLogger.jvm.kt",
+      "contentHash": "c824b02c8e6123b6ca09e9a6a575bb7902a20fb6e3888be4fa9ebc5dd97d0233",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/debug/DebugCompose.jvm.kt",
+      "contentHash": "adaf03ccb22300b8008a1b5df04adb6adc0345c27b79f01b732f73175ecc8c18",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/recognition/RecognitionFactory.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/recognition/RecognitionFactory.jvm.kt",
+      "contentHash": "aca840f47d4be92448aebb0a3849cf11106de71b42c7ada3c8137417c2c2d4f5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/systems/handwritten/DrawingSurface.jvm.kt",
+      "contentHash": "5b4203a48c6f6c2e8fba45e0f90e68aff9c75057878e38d348cff3ec213b265b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 189,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/systems/markdownnote/MarkdownPreview.jvm.kt",
+      "contentHash": "9d398ae4046cd5b3040c95ddbd9548047b6b9c004f3877245d754edd3bf984e6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "shared/src/jvmMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.jvm.kt": {
+      "filePath": "shared/src/jvmMain/kotlin/org/basnalcorp/shared/ui/DrawingSupport.jvm.kt",
+      "contentHash": "55434a1b033bfae6c1cce41b8538e0313e9e3e17b0b36a4656e82a2944dc63b5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

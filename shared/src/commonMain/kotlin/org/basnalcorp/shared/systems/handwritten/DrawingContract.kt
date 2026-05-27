@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 enum class DrawingTool { Pen, Eraser }
 
 /**
- * Pen appearance: color (ARGB as Long) and stroke width in logical units.
+ * Pen appearance: color (ARGB as Long) and stroke width in pixels.
  */
 /** Converts ARGB long to Compose Color. */
 fun Long.toComposeColor(): Color = Color(
