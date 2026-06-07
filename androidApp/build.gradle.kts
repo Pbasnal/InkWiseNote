@@ -31,7 +31,7 @@ android {
 
     configurations.all {
         resolutionStrategy {
-            force("org.projectlombok:lombok:1.18.30")
+            force("org.projectlombok:lombok:1.18.38")
             force("io.insert-koin:koin-core:3.5.6")
             // Force one Compose runtime so compiler-generated APIs (shouldExecute, getCurrentCompositeKeyHashCode) exist
             force("androidx.compose.runtime:runtime:1.10.2")
@@ -98,11 +98,12 @@ dependencies {
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.cardview:cardview:1.0.0")
-    implementation("org.projectlombok:lombok:1.18.30")
+    implementation("org.projectlombok:lombok:1.18.38")
     implementation("com.rmtheis:tess-two:9.1.0")
     implementation("com.google.code.gson:gson:2.10")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.13.3")
     implementation("androidx.work:work-runtime:2.9.0")
+    implementation("app.cash.sqldelight:android-driver:2.0.2")
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
     implementation("io.noties.markwon:core:4.6.2")
@@ -138,8 +139,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
-    kapt("org.projectlombok:lombok:1.18.30")
-    compileOnly("org.projectlombok:lombok:1.18.30")
+    kapt("org.projectlombok:lombok:1.18.38")
+    compileOnly("org.projectlombok:lombok:1.18.38")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     kapt("androidx.room:room-compiler:2.8.4")

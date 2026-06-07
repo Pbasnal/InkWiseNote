@@ -1,8 +1,10 @@
 package org.basnalcorp.shared
 
+import org.basnalcorp.shared.bootstrap.BootstrapHolder
+
 actual class AppSecrets actual constructor() {
     actual val visionApiKey: String
-        get() = System.getenv("VISION_API_KEY") ?: ""
+        get() = BootstrapHolder.requireConfig().secrets.visionApiKey
     actual val visionApiEndpoint: String
-        get() = System.getenv("VISION_API_ENDPOINT") ?: ""
+        get() = BootstrapHolder.requireConfig().secrets.visionApiEndpoint
 }

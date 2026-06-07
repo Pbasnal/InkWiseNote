@@ -11,12 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import org.basnalcorp.shared.state.FileExplorerStateHolder
-import org.basnalcorp.shared.state.NoteDetailStateHolder
-import org.basnalcorp.shared.state.NotebookListStateHolder
-import org.basnalcorp.shared.state.QueryListStateHolder
-import org.basnalcorp.shared.state.RelatedNotesStateHolder
-import org.basnalcorp.shared.state.SmartNotebookStateHolder
+import org.basnalcorp.shared.bootstrap.AppShellDependencies
+import org.basnalcorp.shared.config.PlatformWorkScheduler
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.Platform
 import org.basnalcorp.shared.ui.nav.Route
@@ -25,10 +21,6 @@ import com.originb.inkwisenote2.common.ComposeRouteExtras
 import com.originb.inkwisenote2.compose.HandwrittenNoteContentAndroid
 import org.basnalcorp.shared.ui.theme.ThemeId
 import org.basnalcorp.shared.ui.windowSizeClassFromWidth
-import org.basnalcorp.shared.appStorageRoot
-import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
-import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
-import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.koin.java.KoinJavaComponent.get
 
 /**
@@ -39,16 +31,8 @@ class ComposeHostActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val notebookListStateHolder = get<NotebookListStateHolder>(NotebookListStateHolder::class.java)
-        val queryListStateHolder = get<QueryListStateHolder>(QueryListStateHolder::class.java)
-        val smartNotebookStateHolder = get<SmartNotebookStateHolder>(SmartNotebookStateHolder::class.java)
-        val noteDetailStateHolder = get<NoteDetailStateHolder>(NoteDetailStateHolder::class.java)
-        val fileExplorerStateHolder = get<FileExplorerStateHolder>(FileExplorerStateHolder::class.java)
-        val relatedNotesStateHolder = get<RelatedNotesStateHolder>(RelatedNotesStateHolder::class.java)
-        val chronicleCore = get<ChronicleCore>(ChronicleCore::class.java)
-        val chronicleFileSystem = get<ChronicleFileSystem>(ChronicleFileSystem::class.java)
-        val markdownNoteSystem = get<MarkdownNoteSystem>(MarkdownNoteSystem::class.java)
-        val notesRoot = appStorageRoot() + "/notes"
+        val shell = get<AppShellDependencies>(AppShellDependencies::class.java)
+        val workScheduler = get<PlatformWorkScheduler>(PlatformWorkScheduler::class.java)
         val initialStack = intentToRouteStack(intent)
         setContent {
             val androidContext = LocalContext.current
@@ -69,12 +53,12 @@ class ComposeHostActivity : ComponentActivity() {
                     onNavigate = { backStack = backStack + it },
                     onBack = { if (backStack.size > 1) backStack = backStack.dropLast(1) },
                     themeId = themeId,
-                    notebookListStateHolder = notebookListStateHolder,
-                    queryListStateHolder = queryListStateHolder,
-                    smartNotebookStateHolder = smartNotebookStateHolder,
-                    noteDetailStateHolder = noteDetailStateHolder,
-                    fileExplorerStateHolder = fileExplorerStateHolder,
-                    relatedNotesStateHolder = relatedNotesStateHolder,
+                    notebookListStateHolder = shell.notebookListStateHolder,
+                    queryListStateHolder = shell.queryListStateHolder,
+                    smartNotebookStateHolder = shell.smartNotebookStateHolder,
+                    noteDetailStateHolder = shell.noteDetailStateHolder,
+                    fileExplorerStateHolder = shell.fileExplorerStateHolder,
+                    relatedNotesStateHolder = shell.relatedNotesStateHolder,
                     onThemeToggle = { themeId = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light },
                     onShowToast = { msg -> Toast.makeText(androidContext, msg, Toast.LENGTH_SHORT).show() },
                     handwrittenNoteContent = { modifier, atomicNote, bookId ->
@@ -84,10 +68,11 @@ class ComposeHostActivity : ComponentActivity() {
                             bookId = bookId
                         )
                     },
-                    chronicleCore = chronicleCore,
-                    markdownNoteSystem = markdownNoteSystem,
-                    chronicleFileSystem = chronicleFileSystem,
-                    notesRoot = notesRoot
+                    chronicleCore = shell.chronicleCore,
+                    markdownNoteSystem = shell.markdownNoteSystem,
+                    chronicleFileSystem = shell.chronicleFileSystem,
+                    notesRoot = shell.notesRoot,
+                    onHandwrittenNoteSaved = { workScheduler.scheduleHandwrittenOcr(it) }
                 )
             }
         }

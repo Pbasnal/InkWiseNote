@@ -14,23 +14,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.originb.inkwisenote2.R
-import com.originb.inkwisenote2.config.ConfigReader
-import com.originb.inkwisenote2.modules.handwrittennotes.PageBackgroundType
 import com.originb.inkwisenote2.modules.handwrittennotes.data.HandwrittenNoteRepository
 import com.originb.inkwisenote2.modules.handwrittennotes.data.PageTemplate
 import com.originb.inkwisenote2.modules.handwrittennotes.ui.DrawingView
-import com.originb.inkwisenote2.modules.smartnotes.data.AtomicNoteEntitiesDao
 import com.originb.inkwisenote2.modules.smartnotes.data.AtomicNoteEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.basnalcorp.shared.config.InkWiseAppConfig
 import org.basnalcorp.shared.domain.AtomicNote
 import org.koin.java.KoinJavaComponent.get
 
 /**
- * Platform-specific handwritten note content for Android: syncs shared [AtomicNote] to Room,
- * embeds legacy [DrawingView] via [AndroidView], loads strokes and page template on appear,
- * saves bitmap/strokes/template on dispose.
+ * Platform-specific handwritten note content for legacy SQLDelight notebooks.
+ * Embeds [DrawingView] via [AndroidView]; persists strokes via file I/O through [HandwrittenNoteRepository].
  */
 @Composable
 fun HandwrittenNoteContentAndroid(
@@ -40,8 +37,8 @@ fun HandwrittenNoteContentAndroid(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val appConfig = remember { get<InkWiseAppConfig>(InkWiseAppConfig::class.java) }
     val handwrittenNoteRepository = remember { get<HandwrittenNoteRepository>(HandwrittenNoteRepository::class.java) }
-    val atomicNoteEntitiesDao = remember { get<AtomicNoteEntitiesDao>(AtomicNoteEntitiesDao::class.java) }
 
     val entity = remember(note.noteId) {
         AtomicNoteEntity().apply {
@@ -53,10 +50,6 @@ fun HandwrittenNoteContentAndroid(
             createdTimeMillis = note.createdTimeMillis
             lastModifiedTimeMillis = note.lastModifiedTimeMillis
         }
-    }
-
-    LaunchedEffect(note.noteId) {
-        atomicNoteEntitiesDao.insertAtomicNote(entity)
     }
 
     var drawingViewRef by remember { mutableStateOf<DrawingView?>(null) }
@@ -93,10 +86,12 @@ fun HandwrittenNoteContentAndroid(
                 pageTemplate = it.get()
             }
             if (pageTemplate == null) {
-                pageTemplate = ConfigReader.fromContext(context).getAppConfig()
-                    .getPageTemplates()
-                    ?.get(PageBackgroundType.BASIC_RULED_PAGE_TEMPLATE.name)
-                pageTemplate?.let { handwrittenNoteRepository.saveHandwrittenNotePageTemplate(entity, it) }
+                pageTemplate = PageTemplate().apply {
+                    lineSpacing = appConfig.ruledPageLineSpacing()
+                    lineColor = appConfig.ruledPageLineColor()
+                    lineWidth = appConfig.ruledPageLineWidth()
+                }
+                handwrittenNoteRepository.saveHandwrittenNotePageTemplate(entity, pageTemplate)
             }
             withContext(Dispatchers.Main) {
                 if (strokes.isNotEmpty()) view.setStrokes(strokes)

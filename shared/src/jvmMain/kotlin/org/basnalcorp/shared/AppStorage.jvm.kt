@@ -1,6 +1,5 @@
 package org.basnalcorp.shared
 
-import java.io.File
+import org.basnalcorp.shared.bootstrap.BootstrapHolder
 
-actual fun appStorageRoot(): String =
-    File(System.getProperty("user.home"), ".inkwisenote").absolutePath
+actual fun appStorageRoot(): String = BootstrapHolder.requireConfig().storageRoot

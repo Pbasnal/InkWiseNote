@@ -6,10 +6,8 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
-import com.originb.inkwisenote2.config.CanvasSize
-import com.originb.inkwisenote2.config.ConfigReader
-import com.originb.inkwisenote2.config.ConfigReader.Companion.fromContext
-import com.originb.inkwisenote2.config.ConfigReader.Companion.getInstance
+import org.basnalcorp.shared.config.InkWiseAppConfig
+import org.koin.java.KoinJavaComponent.get
 import com.originb.inkwisenote2.modules.handwrittennotes.RuledPageBackground
 import com.originb.inkwisenote2.modules.handwrittennotes.data.PageTemplate
 import com.originb.inkwisenote2.modules.handwrittennotes.data.Stroke
@@ -56,12 +54,10 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     private var eraserSize = 30f
     private val eraserPaint: Paint
 
-    private val configReader: ConfigReader?
-    private val canvasSize: CanvasSize?
+    private val appConfig: InkWiseAppConfig
 
     init {
-        configReader = getInstance()
-        canvasSize = configReader.getAppConfig().getCanvasSizes().get(0)
+        appConfig = get(InkWiseAppConfig::class.java)
 
         // Initialize paint with pencil-like properties
         paint = Paint()
@@ -100,8 +96,8 @@ class DrawingView(context: Context, attrs: AttributeSet?) : View(context, attrs)
 
         userDrwaingCanvas = Canvas(userDrawingBitmap)
         ruledPageBackground = RuledPageBackground(
-            getContext(), fromContext(context),
-            1000, 1000
+            getContext(), appConfig,
+            appConfig.canvasWidth(), appConfig.canvasHeight()
         )
 
         pageTemplateBitmap = ruledPageBackground.drawTemplate()

@@ -3,8 +3,8 @@ package com.originb.inkwisenote2.modules.handwrittennotes.data
 import java.io.Serializable
 
 class PageTemplate : Serializable {
-    val templateId: Long = 0
-    val lineSpacing: Int = 0
-    val lineColor: String? = null
-    val lineWidth: Int = 0
+    var templateId: Long = 0
+    var lineSpacing: Int = 0
+    var lineColor: String? = null
+    var lineWidth: Int = 0
 }

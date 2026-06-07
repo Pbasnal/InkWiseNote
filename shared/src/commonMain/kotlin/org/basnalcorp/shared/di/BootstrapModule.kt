@@ -1,0 +1,37 @@
+package org.basnalcorp.shared.di
+
+import org.basnalcorp.shared.bootstrap.AppShellDependencies
+import org.basnalcorp.shared.bootstrap.BootstrapConfig
+import org.basnalcorp.shared.state.FileExplorerStateHolder
+import org.basnalcorp.shared.state.NoteDetailStateHolder
+import org.basnalcorp.shared.state.NotebookListStateHolder
+import org.basnalcorp.shared.state.QueryListStateHolder
+import org.basnalcorp.shared.state.RelatedNotesStateHolder
+import org.basnalcorp.shared.state.SmartNotebookStateHolder
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
+import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+fun bootstrapModule(config: BootstrapConfig): Module = module {
+    single { config }
+}
+
+fun appShellModule(): Module = module {
+    single {
+        val config = get<BootstrapConfig>()
+        AppShellDependencies(
+            notebookListStateHolder = get(),
+            queryListStateHolder = get(),
+            smartNotebookStateHolder = get(),
+            noteDetailStateHolder = get(),
+            fileExplorerStateHolder = get(),
+            relatedNotesStateHolder = get(),
+            chronicleCore = get(),
+            chronicleFileSystem = get(),
+            markdownNoteSystem = get(),
+            notesRoot = config.notesRoot,
+        )
+    }
+}

@@ -25,14 +25,8 @@ class ConfigReader private constructor(context: Context) {
             inputStream.close()
 
             if (isFeatureEnabled(Feature.AZURE_OCR)) {
-                var appSecrets: AppSecrets = AppSecrets.loadFromEnv()
-                if (!appSecrets.isAzureOcrEnabled) {
-                    inputStream = context.resources.openRawResource(R.raw.app)
-                    AppSecrets.loadFromInputStream(inputStream).let { appSecrets = it }
-                }
-                appConfig.appSecrets = appSecrets
+                appConfig.appSecrets = AppSecrets.loadFromEnv()
             }
-            inputStream.close()
         } catch (e: Exception) {
             appConfig = AppConfig.createDefault()
             e.printStackTrace()

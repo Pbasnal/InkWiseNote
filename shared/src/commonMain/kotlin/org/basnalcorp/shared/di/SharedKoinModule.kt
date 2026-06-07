@@ -49,7 +49,7 @@ fun sharedModule(): Module = module {
         )
     }.bind<SmartNotebookRepository>()
     singleOf(::NoteTfIdfLogic)
-    single { NotebookListStateHolder(get(), try { get<ChronicleCore>() } catch (_: Exception) { null }) }
+    single { NotebookListStateHolder(get(), get<ChronicleCore>()) }
     singleOf(::QueryListStateHolder)
     singleOf(::SmartNotebookStateHolder)
     singleOf(::NoteDetailStateHolder)
