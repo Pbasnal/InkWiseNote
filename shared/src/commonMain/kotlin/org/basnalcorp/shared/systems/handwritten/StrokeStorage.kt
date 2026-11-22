@@ -3,7 +3,7 @@ package org.basnalcorp.shared.systems.handwritten
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 
 /**
- * Stroke file I/O and content hash. Uses [ChronicleFileSystem] for read/write so the
+ * Stroke file I/O and content hash. Uses [com.originb.inkwisenote2.coresystems.chroniclecore.ChronicleFileSystem] for read/write so the
  * drawing system stays testable and format lives in one place.
  */
 object StrokeStorage {

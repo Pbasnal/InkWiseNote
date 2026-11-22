@@ -1,0 +1,10 @@
+{
+    "description": "Capture handwritten notes on a clean digital canvas while instantly accessing related content through a contextual sidebar for enhanced productivity.",
+    "robots": {
+      "index": false
+    },
+    "accessibility": {
+      "addBypassLinks": false,
+      "ignoreReducedMotion": false
+    }
+  }

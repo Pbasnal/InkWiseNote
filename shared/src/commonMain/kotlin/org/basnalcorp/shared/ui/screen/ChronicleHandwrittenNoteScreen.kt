@@ -11,34 +11,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
-import org.basnalcorp.shared.systems.handwritten.HandwrittenConfig
+import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
-import org.basnalcorp.shared.systems.handwritten.PenConfig
-import org.basnalcorp.shared.systems.handwritten.parseStrokesBlock
-import org.basnalcorp.shared.systems.handwritten.setStrokesBlockInBody
-import org.basnalcorp.shared.systems.handwritten.Stroke
-import org.basnalcorp.shared.systems.handwritten.StrokeStorage
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.nav.Route
-
-private const val AUTOSAVE_DEBOUNCE_MS = 500L
-private const val STROKES_FILENAME_SUFFIX = ".strokes.json"
 
 @Composable
 fun ChronicleHandwrittenNoteScreen(
@@ -54,138 +41,122 @@ fun ChronicleHandwrittenNoteScreen(
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
-    var title by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
-    var expectedLastModified by remember { mutableStateOf(0L) }
-    var loaded by remember { mutableStateOf(false) }
-    val strokes = remember { mutableStateListOf<Stroke>() }
-    var lastSavedHash by remember { mutableStateOf("") }
-    var currentTool by remember { mutableStateOf(DrawingTool.Pen) }
-    val config = remember { HandwrittenConfig.default() }
-    var penConfig by remember {
-        mutableStateOf(PenConfig(config.defaultColor, config.defaultThickness))
+
+    // 1. Retain pure Kotlin controller across recompositions
+    val controller = remember(notebookId, noteId, chronicleCore, chronicleFileSystem, notesRoot) {
+        HandwrittenNoteController(
+            notebookId = notebookId,
+            noteId = noteId,
+            chronicleCore = chronicleCore,
+            chronicleFileSystem = chronicleFileSystem,
+            notesRoot = notesRoot,
+            scope = scope,
+            onShowToast = onShowToast,
+            onHandwrittenNoteSaved = onHandwrittenNoteSaved
+        )
     }
 
-    val strokesFilePath = remember(notebookId, noteId, notesRoot) {
-        if (notesRoot.isNullOrBlank()) null else "$notesRoot/$notebookId/$noteId$STROKES_FILENAME_SUFFIX"
+    // 2. Lifecycle triggers delegated to controller
+    LaunchedEffect(controller) {
+        controller.loadNote()
     }
 
-    LaunchedEffect(notebookId, noteId, chronicleCore) {
-        if (chronicleCore == null || chronicleFileSystem == null || notesRoot.isNullOrBlank()) return@LaunchedEffect
-        val note = chronicleCore.getNote(notebookId, noteId) ?: run {
-            loaded = true
-            return@LaunchedEffect
-        }
-        title = note.title
-        body = note.body
-        expectedLastModified = note.lastModified
-        val pathFromBody = parseStrokesBlock(note.body)
-        val path = strokesFilePath ?: run {
-            loaded = true
-            return@LaunchedEffect
-        }
-        if (!chronicleFileSystem.exists(path)) {
-            StrokeStorage.saveStrokes(chronicleFileSystem, path, emptyList())
-        }
-        val list = StrokeStorage.loadStrokes(chronicleFileSystem, path)
-        strokes.clear()
-        strokes.addAll(list)
-        lastSavedHash = StrokeStorage.strokesHash(list)
-        loaded = true
+    DisposableEffect(controller) {
+        onDispose { controller.flushOnDispose() }
     }
 
-    fun saveStrokesAndNote(isAutosave: Boolean) {
-        if (chronicleCore == null || chronicleFileSystem == null || strokesFilePath == null || expectedLastModified == 0L) return
-        val newHash = StrokeStorage.strokesHash(strokes)
-        if (newHash == lastSavedHash) return
-        scope.launch {
-            StrokeStorage.saveStrokes(chronicleFileSystem, strokesFilePath, strokes)
-            val newBody = setStrokesBlockInBody(body, "$noteId$STROKES_FILENAME_SUFFIX")
-            when (val r = chronicleCore.updateNote(
-                noteId = noteId,
-                notebookId = notebookId,
-                updatedTitle = title,
-                updatedBody = newBody,
-                expectedLastModified = expectedLastModified,
-                preserveUnknownKeys = mapOf("note_type" to "handwritten")
-            )) {
-                is ChronicleCommandResult.Success -> {
-                    expectedLastModified = r.value.lastModified
-                    body = newBody
-                    lastSavedHash = newHash
-                    onHandwrittenNoteSaved?.invoke(HandwrittenNoteSaved(noteId, notebookId, isAutosave))
-                    if (!isAutosave) onShowToast?.invoke("Saved")
-                }
-                is ChronicleCommandResult.Failure ->
-                    onShowToast?.invoke("Save failed: ${r.message}")
-                is ChronicleCommandResult.FailButRetry ->
-                    onShowToast?.invoke("Conflict: ${r.message}")
-            }
-        }
-    }
-
-    LaunchedEffect(strokes.toList()) {
-        if (!loaded || chronicleCore == null) return@LaunchedEffect
-        delay(AUTOSAVE_DEBOUNCE_MS)
-        saveStrokesAndNote(isAutosave = true)
-    }
-
-    DisposableEffect(notebookId, noteId) {
-        onDispose {
-            if (StrokeStorage.strokesHash(strokes) != lastSavedHash) {
-                saveStrokesAndNote(isAutosave = false)
-            }
-        }
-    }
-
+    // 3. UI Layout (Scaffold never re-runs when title, tool, or strokes change!)
     Scaffold(
         topBar = {
-            DesignTopAppBar(
-                title = title.ifBlank { "Note" },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Text("←", style = MaterialTheme.typography.bodyLarge)
-                    }
-                },
-                actions = {
-                    Text(
-                        text = "Pen",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (currentTool == DrawingTool.Pen) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(8.dp).clickable { currentTool = DrawingTool.Pen }
-                    )
-                    Text(
-                        text = "Eraser",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (currentTool == DrawingTool.Eraser) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(8.dp).clickable { currentTool = DrawingTool.Eraser }
-                    )
-                }
+            NoteEditorTopBar(
+                controller = controller,
+                onBack = onBack
             )
         }
     ) { padding: PaddingValues ->
-        if (!loaded || chronicleCore == null || chronicleFileSystem == null || notesRoot.isNullOrBlank()) {
-            Text(
-                "Loading…",
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.fillMaxSize().padding(padding)
+        NoteEditorContent(
+            controller = controller,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        )
+    }
+}
+
+@Composable
+private fun NoteEditorTopBar(
+    controller: HandwrittenNoteController,
+    onBack: () -> Unit
+) {
+    // Only NoteEditorTopBar subscribes to `title` and `currentTool`
+    val title by controller.title.collectAsState()
+    val currentTool by controller.currentTool.collectAsState()
+
+    DesignTopAppBar(
+        title = title.ifBlank { "Note" },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Text("←", style = MaterialTheme.typography.bodyLarge)
+            }
+        },
+        actions = {
+            ToolActionText(
+                label = "Pen",
+                isSelected = currentTool == DrawingTool.Pen,
+                onClick = { controller.selectTool(DrawingTool.Pen) }
             )
-        } else {
-            DrawingSurface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                strokes = strokes,
-                onStrokesChanged = { newList ->
-                    strokes.clear()
-                    strokes.addAll(newList)
-                },
-                tool = currentTool,
-                penConfig = penConfig,
-                config = config
+            ToolActionText(
+                label = "Eraser",
+                isSelected = currentTool == DrawingTool.Eraser,
+                onClick = { controller.selectTool(DrawingTool.Eraser) }
             )
         }
+    )
+}
+
+@Composable
+private fun ToolActionText(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (isSelected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .padding(8.dp)
+            .clickable(onClick = onClick)
+    )
+}
+
+@Composable
+private fun NoteEditorContent(
+    controller: HandwrittenNoteController,
+    modifier: Modifier = Modifier
+) {
+    // Only NoteEditorContent subscribes to `isLoaded` and `strokes`
+    val isLoaded by controller.isLoaded.collectAsState()
+    val strokes by controller.strokes.collectAsState()
+    val currentTool by controller.currentTool.collectAsState()
+    val penConfig by controller.penConfig.collectAsState()
+
+    if (!isLoaded || !controller.isReady) {
+        Text(
+            text = "Loading…",
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = modifier
+        )
+    } else {
+        DrawingSurface(
+            modifier = modifier,
+            // Pass state & callbacks cleanly from controller
+            // strokes = strokes,
+            onStrokesChanged = controller::onStrokesUpdated,
+            // tool = currentTool,
+            // penConfig = penConfig,
+            config = controller.config
+        )
     }
 }

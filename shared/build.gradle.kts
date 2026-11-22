@@ -76,6 +76,7 @@ kotlin {
                 implementation("app.cash.sqldelight:runtime:2.0.2")
                 implementation("com.mikepenz:multiplatform-markdown-renderer:0.38.0")
                 implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.38.0")
+                implementation("org.jetbrains.compose.ui:ui-tooling-preview")
             }
         }
 
@@ -117,6 +118,7 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
+                implementation("org.jetbrains.compose.ui:ui-tooling:1.10.1")
             }
         }
     }
