@@ -17,12 +17,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -33,29 +35,7 @@ import androidx.compose.ui.platform.LocalDensity
 import org.basnalcorp.shared.systems.handwritten.newcanvas.GPUCanvasCache
 import org.basnalcorp.shared.systems.handwritten.newcanvas.StrokeDataStore
 import org.basnalcorp.shared.systems.handwritten.newcanvas.ViewportTransform
-import androidx.compose.ui.tooling.preview.Preview
 
-
-@Preview
-@Composable
-fun DrawingSurfacePreview() {
-    DrawingSurface(
-        modifier = Modifier.fillMaxSize(),
-        onStrokesChanged = {}
-    )
-}
-
-@Preview
-@Composable
-fun HandwritingCanvasPreview() {
-    HandwritingCanvas()
-}
-
-/**
- * Shared contract for the drawing surface. Renders a fixed-size canvas in pixels.
- * Touch/pointer coordinates are stored directly; Pen appends points and reports via
- * [onStrokesChanged]; Eraser removes whole strokes. No knowledge of noteId, paths, or save timing.
- */
 @Composable
 fun DrawingSurface(
     modifier: Modifier = Modifier,
@@ -76,94 +56,22 @@ fun DrawingSurface(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+//                .debugTouchBounds(labelColor = Color.Yellow)
 //                .verticalScroll(verticalScroll)
 //                .horizontalScroll(horizontalScroll)
         ) {
-            HandwritingCanvas()
-//            Box(
-//                modifier = Modifier
-//                    .size(canvasWidthDp, canvasHeightDp)
-//                    .pointerInput(tool, penConfig, strokes, onStrokesChanged) {
-//                        detectDragGestures(
-//                            onDragStart = { offset ->
-//                                when (tool) {
-//                                    DrawingTool.Pen -> {
-//                                        currentStrokePoints.clear()
-//                                        currentStrokePoints.add(
-//                                            StrokePoint(
-//                                                x = offset.x,
-//                                                y = offset.y,
-//                                                pressure = 1f,
-//                                                timestamp = Clock.System.now().toEpochMilliseconds()
-//                                            )
-//                                        )
-//                                    }
-//                                    DrawingTool.Eraser -> {
-//                                        val toRemove = hitTestStroke(offset, strokes)
-//                                        if (toRemove >= 0) {
-//                                            onStrokesChanged(strokes.filterIndexed { i, _ -> i != toRemove })
-//                                        }
-//                                    }
-//                                }
-//                            },
-//                            onDrag = { change, _ ->
-//                                val position = change.position
-//                                val pressure = change.pressure.coerceIn(0f, 1f)
-//                                when (tool) {
-//                                    DrawingTool.Pen -> {
-//                                        currentStrokePoints.add(
-//                                            StrokePoint(
-//                                                x = position.x,
-//                                                y = position.y,
-//                                                pressure = pressure,
-//                                                timestamp = Clock.System.now().toEpochMilliseconds()
-//                                            )
-//                                        )
-//                                    }
-//                                    DrawingTool.Eraser -> {}
-//                                }
-//                            },
-//                            onDragEnd = {
-//                                when (tool) {
-//                                    DrawingTool.Pen -> {
-//                                        if (currentStrokePoints.isNotEmpty()) {
-//                                            val newStroke = Stroke(
-//                                                color = penConfig.color,
-//                                                width = penConfig.width,
-//                                                points = currentStrokePoints.toList()
-//                                            )
-//                                            onStrokesChanged(strokes + newStroke)
-//                                            currentStrokePoints.clear()
-//                                        }
-//                                    }
-//                                    DrawingTool.Eraser -> {}
-//                                }
-//                            }
-//                        )
-//                    }
-//            ) {
-//                Canvas(Modifier.fillMaxSize()) {
-//                    strokes.forEach { stroke ->
-//                        drawStroke(stroke)
-//                    }
-//                    if (currentStrokePoints.isNotEmpty()) {
-//                        drawStroke(
-//                            Stroke(
-//                                color = penConfig.color,
-//                                width = penConfig.width,
-//                                points = currentStrokePoints.toList()
-//                            )
-//                        )
-//                    }
-//                }
-//            }
+            HandwritingCanvas(
+                modifier = Modifier
+                    .size(canvasWidthDp, canvasHeightDp)
+                    .debugTouchBounds(labelColor = Color.Cyan)
+            )
         }
     }
 }
 
 
 @Composable
-fun HandwritingCanvas() {
+fun HandwritingCanvas(modifier: Modifier) {
     val logicalSize = Size(1920f, 1080f)
 
     // Persistent DOD Engine State
@@ -187,7 +95,7 @@ fun HandwritingCanvas() {
     }
 
     Canvas(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Color(0xFF1E1E1E)) // Letterbox bars outside logical canvas
             .pointerInput(transform) {
@@ -272,7 +180,12 @@ private fun DrawScope.drawDebugOverlay(
     }
 
     // 2. Draw Logical Border & Center Crosshair (960, 540)
-    drawRect(color = Color.Red, topLeft = Offset.Zero, size = logicalSize, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f))
+    drawRect(
+        color = Color.Red,
+        topLeft = Offset.Zero,
+        size = logicalSize,
+        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f)
+    )
     drawCircle(color = Color.Red, radius = 12f, center = Offset(logicalSize.width / 2f, logicalSize.height / 2f))
 
     // 3. Draw 4 Corner Calibration Targets
@@ -283,40 +196,47 @@ private fun DrawScope.drawDebugOverlay(
         Offset(logicalSize.width, logicalSize.height)
     )
     corners.forEach { corner ->
-        drawCircle(color = Color.Green, radius = 24f, center = corner, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f))
+        drawCircle(
+            color = Color.Green,
+            radius = 24f,
+            center = corner,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f)
+        )
     }
 
     // 4. Highlight Exact Transformed Pointer Tip
     if (lastLogicalPos != Offset.Unspecified) {
-        drawCircle(color = Color.Magenta, radius = 16f, center = lastLogicalPos, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f))
+        drawCircle(
+            color = Color.Magenta,
+            radius = 16f,
+            center = lastLogicalPos,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f)
+        )
     }
 }
 
+fun Modifier.debugTouchBounds(
+    labelColor: Color = Color.Cyan,
+    showCrosshair: Boolean = true
+): Modifier = this.drawWithContent {
+    drawContent()
 
-//private fun hitTestStroke(point: Offset, strokes: List<Stroke>, threshold: Float = 20f): Int {
-//    strokes.forEachIndexed { index, stroke ->
-//        for (p in stroke.points) {
-//            val dx = p.x - point.x
-//            val dy = p.y - point.y
-//            if (dx * dx + dy * dy <= threshold * threshold) return index
-//        }
-//    }
-//    return -1
-//}
-//
-//private fun DrawScope.drawStroke(stroke: Stroke) {
-//    if (stroke.points.size < 2) return
-//    val path = Path().apply {
-//        moveTo(stroke.points[0].x, stroke.points[0].y)
-//        stroke.points.drop(1).forEach { point -> lineTo(point.x, point.y) }
-//    }
-//    drawPath(
-//        path = path,
-//        color = stroke.color.toComposeColor(),
-//        style = StrokeStyle(
-//            width = stroke.width,
-//            cap = StrokeCap.Round,
-//            join = StrokeJoin.Round
-//        )
-//    )
-//}
+    // 1. Dashed outer border showing exact measured touchable hit-box (size.width x size.height)
+    if (size.width > 0f && size.height > 0f) {
+        drawRect(
+            color = labelColor,
+            topLeft = Offset.Zero,
+            size = size,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 4f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f)
+            )
+        )
+
+        // 2. Diagonal "X" across the active hit-box so you immediately see the full interactive area
+        if (showCrosshair) {
+            drawLine(labelColor.copy(alpha = 0.4f), Offset.Zero, Offset(size.width, size.height), strokeWidth = 2f)
+            drawLine(labelColor.copy(alpha = 0.4f), Offset(0f, size.height), Offset(size.width, 0f), strokeWidth = 2f)
+        }
+    }
+}
