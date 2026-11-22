@@ -1,8 +1,10 @@
 package org.basnalcorp.shared.ui.component
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -98,3 +100,28 @@ fun GhostButton(
         )
     }
 }
+
+/**
+ * Floating action button per design.json: fill primary.base, text inverse, touch target >= 44.dp.
+ */
+@Composable
+fun DesignFloatingActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {
+        Text("+", style = MaterialTheme.typography.headlineMedium)
+    }
+) {
+    FloatingActionButton(
+        onClick = onClick,
+        containerColor = DesignColors.primaryBase,
+        contentColor = DesignColors.textInverse,
+        modifier = modifier.sizeIn(
+            minWidth = DesignComponents.touchTargetMin,
+            minHeight = DesignComponents.touchTargetMin
+        )
+    ) {
+        content()
+    }
+}
+

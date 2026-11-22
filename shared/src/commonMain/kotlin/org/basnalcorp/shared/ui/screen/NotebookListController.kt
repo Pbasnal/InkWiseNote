@@ -1,0 +1,164 @@
+package org.basnalcorp.shared.ui.screen
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import org.basnalcorp.shared.appStorageRoot
+import org.basnalcorp.shared.domain.SmartNotebook
+import org.basnalcorp.shared.state.NotebookListStateHolder
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
+import org.basnalcorp.shared.ui.nav.Route
+import kotlin.time.Clock
+
+/**
+ * Pure Kotlin controller for [NotebookListScreen], matching the architecture of [org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController].
+ * Encapsulates all state flows, coroutine operations, mutation, and navigation triggers.
+ */
+class NotebookListController(
+    private val chronicleCore: ChronicleCore?,
+    private val stateHolder: NotebookListStateHolder? = null,
+    private val scope: CoroutineScope,
+    private val onNavigate: (Route) -> Unit,
+    private val onShowToast: ((String) -> Unit)? = null
+) {
+    var isChronicle: Boolean = chronicleCore != null || (stateHolder?.isChronicleAvailable == true)
+
+    // --- Fine-Grained StateFlows (UI subscribes independently) ---
+    private val _chronicleNotebooks = MutableStateFlow<List<ChronicleNotebook>>(emptyList())
+    val chronicleNotebooks: StateFlow<List<ChronicleNotebook>> = _chronicleNotebooks.asStateFlow()
+
+    private val _smartNotebooks = MutableStateFlow<List<SmartNotebook>>(emptyList())
+    val smartNotebooks: StateFlow<List<SmartNotebook>> = _smartNotebooks.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _isEmpty = MutableStateFlow(true)
+    val isEmpty: StateFlow<Boolean> = _isEmpty.asStateFlow()
+
+    init {
+        // Observe StateHolder if provided to keep state synchronized
+        if (stateHolder != null) {
+            scope.launch {
+                stateHolder.uiState.collect { state ->
+                    _chronicleNotebooks.value = state.chronicleNotebooks
+                    _smartNotebooks.value = state.smartNotebooks
+                    _isEmpty.value = state.isEmpty
+                    _isLoading.value = state.isLoading
+                }
+            }
+        }
+    }
+
+    // --- Actions ---
+    fun loadNotebooks() {
+        scope.launch {
+            _isLoading.value = true
+            if (stateHolder != null) {
+                stateHolder.refresh()
+            } else if (chronicleCore != null) {
+                val list = chronicleCore.listNotebooks().take(10)
+                _chronicleNotebooks.value = list
+                _isEmpty.value = list.isEmpty()
+            } else {
+                _isEmpty.value = true
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun createNotebook() {
+        if (stateHolder != null) {
+            stateHolder.createNotebook(
+                onSuccess = { chronicleId ->
+                    loadNotebooks()
+                    if (chronicleId != null) {
+                        onNavigate(
+                            Route.InitNote(
+                                workingPath = appStorageRoot(),
+                                chronicleNotebookId = chronicleId
+                            )
+                        )
+                    } else {
+                        onNavigate(Route.InitNote(workingPath = appStorageRoot()))
+                    }
+                },
+                onError = { message ->
+                    onShowToast?.invoke(message)
+                }
+            )
+        } else if (chronicleCore != null) {
+            scope.launch {
+                val name = "notebook-${Clock.System.now().toEpochMilliseconds()}"
+                when (val result = chronicleCore.createNotebook(name)) {
+                    is ChronicleCommandResult.Success -> {
+                        loadNotebooks()
+                        onNavigate(
+                            Route.InitNote(
+                                workingPath = appStorageRoot(),
+                                chronicleNotebookId = result.value.notebookId
+                            )
+                        )
+                    }
+                    is ChronicleCommandResult.Failure ->
+                        onShowToast?.invoke("Error: ${result.message}")
+                    is ChronicleCommandResult.FailButRetry ->
+                        onShowToast?.invoke("Retry: ${result.message}")
+                }
+            }
+        } else {
+            onNavigate(Route.InitNote(workingPath = appStorageRoot()))
+        }
+    }
+
+    fun openChronicleNotebook(notebook: ChronicleNotebook) {
+        onNavigate(
+            Route.InitNote(
+                workingPath = appStorageRoot(),
+                chronicleNotebookId = notebook.notebookId
+            )
+        )
+    }
+
+    fun openSmartNotebook(notebook: SmartNotebook) {
+        onNavigate(Route.SmartNotebook(bookId = notebook.smartBook.bookId))
+    }
+
+    companion object {
+        /**
+         * Factory function to create a [NotebookListController] with static mock data for previews.
+         */
+        fun preview(
+            chronicleNotebooks: List<ChronicleNotebook> = listOf(
+                ChronicleNotebook("Research Notes", listOf(1L, 2L, 3L, 4L)),
+                ChronicleNotebook("Daily Journal", listOf(10L, 11L)),
+                ChronicleNotebook("Project InkWise", listOf(20L, 21L, 22L, 23L, 24L)),
+                ChronicleNotebook("Architecture Ideas", listOf(30L))
+            ),
+            smartNotebooks: List<SmartNotebook> = emptyList(),
+            isChronicle: Boolean = true,
+            isLoading: Boolean = false,
+            isEmpty: Boolean = false,
+            scope: CoroutineScope = CoroutineScope(Dispatchers.Default)
+        ): NotebookListController {
+            val controller = NotebookListController(
+                chronicleCore = null,
+                stateHolder = null,
+                scope = scope,
+                onNavigate = {},
+                onShowToast = {}
+            )
+            controller.isChronicle = isChronicle
+            controller._chronicleNotebooks.value = chronicleNotebooks
+            controller._smartNotebooks.value = smartNotebooks
+            controller._isLoading.value = isLoading
+            controller._isEmpty.value = isEmpty || (if (isChronicle) chronicleNotebooks.isEmpty() else smartNotebooks.isEmpty())
+            return controller
+        }
+    }
+}
