@@ -36,7 +36,7 @@ object StrokeJson {
         val trimmed = json.trim()
         if (trimmed.isEmpty() || trimmed == "[]") return emptyList()
         if (!trimmed.startsWith("[")) return emptyList()
-        val list = parseArray(trimmed, 1) ?: return emptyList()
+        val list = parseArray(trimmed, 0) ?: return emptyList()
         return list.mapNotNull { parseStroke(it) }
     }
 
@@ -47,6 +47,7 @@ object StrokeJson {
         val result = mutableListOf<String>()
         while (i < json.length) {
             skipWhitespace(json, i).let { i = it }
+            if (i >= json.length) return null
             if (json[i] == ']') return result
             val elem = parseValue(json, i) ?: return null
             result.add(elem.first)

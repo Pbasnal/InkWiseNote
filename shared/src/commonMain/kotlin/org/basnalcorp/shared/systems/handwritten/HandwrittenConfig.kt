@@ -1,8 +1,9 @@
 package org.basnalcorp.shared.systems.handwritten
 
 /**
- * Canvas and pen defaults for the handwritten drawing system.
- * Canvas size is in pixels; strokes are stored in this coordinate system.
+ * Fixed logical page size for Chronicle ink. Stroke [StrokePoint] x/y are always in this space
+ * (default 595×842, A4 at 72dpi). The UI letterboxes that page inside the card; resizing the card
+ * does not change stored coordinates.
  */
 data class HandwrittenConfig(
     val defaultColor: Long,

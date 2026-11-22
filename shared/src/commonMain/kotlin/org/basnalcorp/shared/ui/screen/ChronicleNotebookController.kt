@@ -11,7 +11,6 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNoteMeta
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
-import org.basnalcorp.shared.systems.handwritten.setStrokesBlockInBody
 import org.basnalcorp.shared.ui.nav.Route
 import kotlin.time.Clock
 
@@ -106,12 +105,10 @@ class ChronicleNotebookController(
             val creationTime = Clock.System.now().toEpochMilliseconds()
             val pageNumber = _notes.value.size + 1
             val title = "Page $pageNumber"
-            val body = setStrokesBlockInBody("", "$creationTime.strokes.json")
-
             when (val result = core.createNote(
                 notebookId = notebookId,
                 title = title,
-                body = body,
+                body = "",
                 optionalFrontmatter = mapOf(
                     "note_type" to "handwritten",
                     "creation_time" to creationTime.toString()

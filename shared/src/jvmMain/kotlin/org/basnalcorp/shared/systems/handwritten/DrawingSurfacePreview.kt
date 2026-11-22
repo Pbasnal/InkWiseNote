@@ -10,7 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 fun DrawingSurfacePreview() {
     DrawingSurface(
         modifier = Modifier.fillMaxSize(),
-        onStrokesChanged = {}
+        onStrokeCommitted = {}
     )
 }
 

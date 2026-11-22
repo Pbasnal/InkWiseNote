@@ -1,17 +1,21 @@
 package org.basnalcorp.shared.systems.handwritten
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleNoteMeta
 
 private const val AUTOSAVE_DEBOUNCE_MS = 500L
 private const val STROKES_FILENAME_SUFFIX = ".strokes.json"
@@ -22,7 +26,6 @@ class HandwrittenNoteController(
     private val chronicleCore: ChronicleCore?,
     private val chronicleFileSystem: ChronicleFileSystem?,
     private val notesRoot: String?,
-    private val scope: CoroutineScope,
     private val onShowToast: ((String) -> Unit)? = null,
     private val onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null
 ) {
@@ -48,9 +51,13 @@ class HandwrittenNoteController(
 
     // --- Internal Document Metadata ---
     private var body: String = ""
+    private var unknownFrontmatter: Map<String, String> = emptyMap()
     private var expectedLastModified: Long = 0L
     private var lastSavedHash: String = ""
     private var autosaveJob: Job? = null
+
+    /** Saves outlive Compose page scope (dispose must not cancel in-flight writes). */
+    private val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val strokesFilePath: String? =
         if (notesRoot.isNullOrBlank()) null else "$notesRoot/$notebookId/$noteId$STROKES_FILENAME_SUFFIX"
@@ -63,34 +70,48 @@ class HandwrittenNoteController(
         _currentTool.value = tool
     }
 
+    fun onStrokeCommitted(stroke: Stroke) {
+        _strokes.value = _strokes.value + stroke
+        scheduleDebouncedAutosave()
+    }
+
+    /** Replaces all strokes (e.g. eraser). */
     fun onStrokesUpdated(newStrokes: List<Stroke>) {
         _strokes.value = newStrokes
         scheduleDebouncedAutosave()
     }
 
-    suspend fun loadNote() {
+    suspend fun loadNote(fallbackMeta: ChronicleNoteMeta? = null) {
         if (!isReady || chronicleCore == null || chronicleFileSystem == null) return
 
-        val note = chronicleCore.getNote(notebookId, noteId) ?: run {
-            _isLoaded.value = true
+        val note = chronicleCore.getNote(notebookId, noteId)
+        if (note != null) {
+            _title.value = note.title
+            body = note.body
+            unknownFrontmatter = note.unknownFrontmatter
+            expectedLastModified = note.lastModified
+        } else if (fallbackMeta != null) {
+            _title.value = fallbackMeta.title
+            body = ""
+            unknownFrontmatter = emptyMap()
+            expectedLastModified = fallbackMeta.lastModified
+        } else {
+            onShowToast?.invoke("Could not load note metadata")
             return
         }
 
-        _title.value = note.title
-        body = note.body
-        expectedLastModified = note.lastModified
-        parseStrokesBlock(note.body)
-
-        val path = strokesFilePath ?: run {
-            _isLoaded.value = true
+        if (expectedLastModified == 0L) {
+            onShowToast?.invoke("Note is missing save metadata")
             return
         }
 
-        if (!chronicleFileSystem.exists(path)) {
-            StrokeStorage.saveStrokes(chronicleFileSystem, path, emptyList())
-        }
+        val path = strokesFilePath ?: return
 
-        val loadedStrokes = StrokeStorage.loadStrokes(chronicleFileSystem, path)
+        val loadedStrokes = if (chronicleFileSystem.exists(path)) {
+            StrokeStorage.loadStrokes(chronicleFileSystem, path)
+        } else {
+            emptyList()
+        }
         _strokes.value = loadedStrokes
         lastSavedHash = StrokeStorage.strokesHash(loadedStrokes)
         _isLoaded.value = true
@@ -99,7 +120,7 @@ class HandwrittenNoteController(
     private fun scheduleDebouncedAutosave() {
         if (!_isLoaded.value || chronicleCore == null) return
         autosaveJob?.cancel()
-        autosaveJob = scope.launch {
+        autosaveJob = persistenceScope.launch {
             delay(AUTOSAVE_DEBOUNCE_MS)
             saveNow(isAutosave = true)
         }
@@ -107,28 +128,42 @@ class HandwrittenNoteController(
 
     fun flushOnDispose() {
         autosaveJob?.cancel()
-        if (StrokeStorage.strokesHash(_strokes.value) != lastSavedHash) {
-            scope.launch {
-                // NonCancellable guarantees disk write finishes even as UI scope tears down
-                withContext(NonCancellable) {
-                    saveNow(isAutosave = false)
-                }
+        if (StrokeStorage.strokesHash(_strokes.value) == lastSavedHash) return
+        runBlocking {
+            withContext(NonCancellable) {
+                saveNow(isAutosave = false)
             }
         }
     }
 
-    private suspend fun saveNow(isAutosave: Boolean) {
+    private suspend fun saveNow(isAutosave: Boolean, allowConflictRetry: Boolean = true) {
         val core = chronicleCore ?: return
         val fs = chronicleFileSystem ?: return
         val path = strokesFilePath ?: return
-        if (expectedLastModified == 0L) return
 
         val currentStrokes = _strokes.value
         val newHash = StrokeStorage.strokesHash(currentStrokes)
         if (newHash == lastSavedHash) return
 
         StrokeStorage.saveStrokes(fs, path, currentStrokes)
+        lastSavedHash = newHash
+
+        if (expectedLastModified == 0L) {
+            val refreshed = core.getNote(notebookId, noteId)
+            if (refreshed != null) {
+                expectedLastModified = refreshed.lastModified
+                body = refreshed.body
+                unknownFrontmatter = refreshed.unknownFrontmatter
+                _title.value = refreshed.title
+            } else {
+                return
+            }
+        }
+
         val newBody = setStrokesBlockInBody(body, "$noteId$STROKES_FILENAME_SUFFIX")
+        val preserveKeys = unknownFrontmatter.toMutableMap().apply {
+            put("note_type", "handwritten")
+        }
 
         when (val result = core.updateNote(
             noteId = noteId,
@@ -136,19 +171,30 @@ class HandwrittenNoteController(
             updatedTitle = _title.value,
             updatedBody = newBody,
             expectedLastModified = expectedLastModified,
-            preserveUnknownKeys = mapOf("note_type" to "handwritten")
+            preserveUnknownKeys = preserveKeys,
         )) {
             is ChronicleCommandResult.Success -> {
                 expectedLastModified = result.value.lastModified
                 body = newBody
-                lastSavedHash = newHash
+                unknownFrontmatter = result.value.unknownFrontmatter
                 onHandwrittenNoteSaved?.invoke(HandwrittenNoteSaved(noteId, notebookId, isAutosave))
                 if (!isAutosave) onShowToast?.invoke("Saved")
             }
             is ChronicleCommandResult.Failure ->
                 onShowToast?.invoke("Save failed: ${result.message}")
-            is ChronicleCommandResult.FailButRetry ->
+            is ChronicleCommandResult.FailButRetry -> {
+                if (allowConflictRetry) {
+                    val refreshed = core.getNote(notebookId, noteId)
+                    if (refreshed != null) {
+                        expectedLastModified = refreshed.lastModified
+                        body = refreshed.body
+                        unknownFrontmatter = refreshed.unknownFrontmatter
+                        saveNow(isAutosave = isAutosave, allowConflictRetry = false)
+                        return
+                    }
+                }
                 onShowToast?.invoke("Conflict: ${result.message}")
+            }
         }
     }
 }

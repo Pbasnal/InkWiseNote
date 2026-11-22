@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -47,7 +50,6 @@ import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
-import org.basnalcorp.shared.ui.component.DesignCard
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.TopBarIconButton
@@ -147,12 +149,20 @@ private fun ChronicleNotebookHorizontalLayout(
     }
 
     val editingPage = pagerState.currentPage < notes.size
+    val pageTitle = when {
+        !editingPage -> controller.notebookId
+        notes.isEmpty() -> controller.notebookId
+        else -> {
+            val page = pagerState.currentPage + 1
+            "${controller.notebookId} · Page $page / ${notes.size}"
+        }
+    }
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.fillMaxSize(),
         topBar = {
             DesignTopAppBar(
-                title = controller.notebookId,
+                title = pageTitle,
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Text("←", style = MaterialTheme.typography.bodyLarge)
@@ -189,21 +199,18 @@ private fun ChronicleNotebookHorizontalLayout(
                 Text("Loading notebook…", style = MaterialTheme.typography.bodyLarge)
             }
         } else {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
             ) {
-                val horizontalPadding = if (isCompact) 12.dp else 48.dp
-                val verticalPadding = if (isCompact) 8.dp else 16.dp
+                val pagePeek = if (isCompact) 20.dp else 32.dp
 
                 HorizontalPager(
                     state = pagerState,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = verticalPadding),
-                    pageSpacing = 12.dp,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = pagePeek),
+                    pageSpacing = 8.dp,
                     beyondViewportPageCount = 1,
                 ) { pageIndex ->
                     if (pageIndex < notes.size) {
@@ -213,8 +220,6 @@ private fun ChronicleNotebookHorizontalLayout(
                             NotebookHandwrittenPage(
                                 notebookId = controller.notebookId,
                                 note = note,
-                                pageNumber = pageIndex + 1,
-                                totalNotes = notes.size,
                                 isActive = isActive,
                                 activeTool = currentTool,
                                 chronicleCore = chronicleCore,
@@ -222,7 +227,7 @@ private fun ChronicleNotebookHorizontalLayout(
                                 notesRoot = notesRoot,
                                 onShowToast = onShowToast,
                                 onHandwrittenNoteSaved = onHandwrittenNoteSaved,
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                     } else {
@@ -230,18 +235,22 @@ private fun ChronicleNotebookHorizontalLayout(
                             notebookId = controller.notebookId,
                             nextNumber = notes.size + 1,
                             onClick = controller::addNewHandwrittenPage,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
 
                 Row(
                     modifier = Modifier
+                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = DesignSpacing.layoutPaddingMobile)
-                        .padding(bottom = DesignSpacing.scale16),
+                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .padding(horizontal = DesignSpacing.layoutPaddingMobile, vertical = 8.dp)
+                        .clip(RoundedCornerShape(DesignRadius.card))
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     GhostButton(
                         text = "← Prev",
@@ -252,19 +261,19 @@ private fun ChronicleNotebookHorizontalLayout(
                                 }
                             }
                         },
-                        enabled = pagerState.currentPage > 0
+                        enabled = pagerState.currentPage > 0,
                     )
 
                     val pageLabel = if (pagerState.currentPage < notes.size) {
-                        "Page ${pagerState.currentPage + 1} of ${notes.size}"
+                        "Swipe for pages"
                     } else {
-                        "+ Add New Page"
+                        "+ Add page"
                     }
 
                     Text(
                         text = pageLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
                     GhostButton(
@@ -276,7 +285,7 @@ private fun ChronicleNotebookHorizontalLayout(
                                 }
                             }
                         },
-                        enabled = pagerState.currentPage < totalPages - 1
+                        enabled = pagerState.currentPage < totalPages - 1,
                     )
                 }
             }
@@ -288,8 +297,6 @@ private fun ChronicleNotebookHorizontalLayout(
 private fun NotebookHandwrittenPage(
     notebookId: String,
     note: ChronicleNoteMeta,
-    pageNumber: Int,
-    totalNotes: Int,
     isActive: Boolean,
     activeTool: DrawingTool,
     chronicleCore: ChronicleCore?,
@@ -299,9 +306,6 @@ private fun NotebookHandwrittenPage(
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
-    val pageTitle = note.title.takeIf { it.isNotBlank() } ?: "Page $pageNumber"
-
     val handwrittenController = remember(notebookId, note.noteId, chronicleCore, chronicleFileSystem, notesRoot) {
         HandwrittenNoteController(
             notebookId = notebookId,
@@ -309,14 +313,13 @@ private fun NotebookHandwrittenPage(
             chronicleCore = chronicleCore,
             chronicleFileSystem = chronicleFileSystem,
             notesRoot = notesRoot,
-            scope = scope,
             onShowToast = onShowToast,
             onHandwrittenNoteSaved = onHandwrittenNoteSaved,
         )
     }
 
-    LaunchedEffect(handwrittenController) {
-        handwrittenController.loadNote()
+    LaunchedEffect(handwrittenController, note.noteId) {
+        handwrittenController.loadNote(fallbackMeta = note)
     }
 
     LaunchedEffect(isActive, activeTool) {
@@ -331,67 +334,41 @@ private fun NotebookHandwrittenPage(
 
     val isLoaded by handwrittenController.isLoaded.collectAsState()
     val isReady = handwrittenController.isReady
+    val strokes by handwrittenController.strokes.collectAsState()
+    val penConfig by handwrittenController.penConfig.collectAsState()
 
-    DesignCard(
+    Box(
         modifier = modifier
-            .fillMaxSize()
-            .clip(RoundedCornerShape(DesignRadius.card)),
-        onClick = null,
+            .clip(RoundedCornerShape(DesignRadius.card))
+            .background(MaterialTheme.colorScheme.surface),
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Page $pageNumber of $totalNotes",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = pageTitle,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
-            ) {
-                when {
-                    !isReady -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = "Notebook not ready",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    !isLoaded -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = "Loading page…",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    else -> {
-                        DrawingSurface(
-                            modifier = Modifier.fillMaxSize(),
-                            onStrokesChanged = handwrittenController::onStrokesUpdated,
-                            config = handwrittenController.config,
-                        )
-                    }
+        when {
+            !isReady -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "Notebook not ready",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+            }
+            !isLoaded -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = "Loading page…",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            else -> {
+                DrawingSurface(
+                    modifier = Modifier.fillMaxSize(),
+                    strokes = strokes,
+                    onStrokeCommitted = handwrittenController::onStrokeCommitted,
+                    config = handwrittenController.config,
+                    penConfig = penConfig,
+                )
             }
         }
     }

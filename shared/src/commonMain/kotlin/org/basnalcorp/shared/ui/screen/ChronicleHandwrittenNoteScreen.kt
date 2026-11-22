@@ -14,7 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
@@ -40,9 +39,6 @@ fun ChronicleHandwrittenNoteScreen(
     onShowToast: ((String) -> Unit)? = null,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null
 ) {
-    val scope = rememberCoroutineScope()
-
-    // 1. Retain pure Kotlin controller across recompositions
     val controller = remember(notebookId, noteId, chronicleCore, chronicleFileSystem, notesRoot) {
         HandwrittenNoteController(
             notebookId = notebookId,
@@ -50,15 +46,15 @@ fun ChronicleHandwrittenNoteScreen(
             chronicleCore = chronicleCore,
             chronicleFileSystem = chronicleFileSystem,
             notesRoot = notesRoot,
-            scope = scope,
             onShowToast = onShowToast,
             onHandwrittenNoteSaved = onHandwrittenNoteSaved
         )
     }
 
     // 2. Lifecycle triggers delegated to controller
-    LaunchedEffect(controller) {
-        controller.loadNote()
+    LaunchedEffect(controller, notebookId, noteId, chronicleCore) {
+        val fallback = chronicleCore?.listNotes(notebookId)?.find { it.noteId == noteId }
+        controller.loadNote(fallbackMeta = fallback)
     }
 
     DisposableEffect(controller) {
@@ -77,6 +73,7 @@ fun ChronicleHandwrittenNoteScreen(
         NoteEditorContent(
             controller = controller,
             modifier = Modifier
+
                 .fillMaxSize()
                 .padding(padding)
         )
@@ -151,12 +148,10 @@ private fun NoteEditorContent(
     } else {
         DrawingSurface(
             modifier = modifier,
-            // Pass state & callbacks cleanly from controller
-            // strokes = strokes,
-            onStrokesChanged = controller::onStrokesUpdated,
-            // tool = currentTool,
-            // penConfig = penConfig,
-            config = controller.config
+            strokes = strokes,
+            onStrokeCommitted = controller::onStrokeCommitted,
+            config = controller.config,
+            penConfig = penConfig,
         )
     }
 }
