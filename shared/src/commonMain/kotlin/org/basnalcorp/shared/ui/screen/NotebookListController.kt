@@ -79,9 +79,8 @@ class NotebookListController(
                     loadNotebooks()
                     if (chronicleId != null) {
                         onNavigate(
-                            Route.InitNote(
-                                workingPath = appStorageRoot(),
-                                chronicleNotebookId = chronicleId
+                            Route.ChronicleNotebook(
+                                notebookId = chronicleId
                             )
                         )
                     } else {
@@ -99,9 +98,8 @@ class NotebookListController(
                     is ChronicleCommandResult.Success -> {
                         loadNotebooks()
                         onNavigate(
-                            Route.InitNote(
-                                workingPath = appStorageRoot(),
-                                chronicleNotebookId = result.value.notebookId
+                            Route.ChronicleNotebook(
+                                notebookId = result.value.notebookId
                             )
                         )
                     }
@@ -118,9 +116,8 @@ class NotebookListController(
 
     fun openChronicleNotebook(notebook: ChronicleNotebook) {
         onNavigate(
-            Route.InitNote(
-                workingPath = appStorageRoot(),
-                chronicleNotebookId = notebook.notebookId
+            Route.ChronicleNotebook(
+                notebookId = notebook.notebookId
             )
         )
     }

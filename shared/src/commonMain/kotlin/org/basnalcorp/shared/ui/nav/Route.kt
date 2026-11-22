@@ -56,6 +56,12 @@ sealed class Route {
     /** Chronicle test: add notebook / add note (for FS verification). */
     data object ChronicleTest : Route()
 
+    /** Chronicle notebook: view all existing handwritten pages + add new page option. */
+    data class ChronicleNotebook(
+        val notebookId: String,
+        val selectedNoteId: Long? = null
+    ) : Route()
+
     /** Chronicle markdown note editor: load/save via MarkdownNoteSystem. */
     data class ChronicleNoteDetail(
         val notebookId: String,

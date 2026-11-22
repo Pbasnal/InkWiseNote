@@ -13,6 +13,7 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.screen.AdminScreen
 import org.basnalcorp.shared.ui.screen.ChronicleHandwrittenNoteScreen
 import org.basnalcorp.shared.ui.screen.ChronicleNoteDetailScreen
+import org.basnalcorp.shared.ui.screen.ChronicleNotebookScreen
 import org.basnalcorp.shared.ui.screen.ChronicleTestScreen
 import org.basnalcorp.shared.ui.screen.FileExplorerScreen
 import org.basnalcorp.shared.ui.screen.InitNoteScreen
@@ -137,6 +138,18 @@ fun RootNavGraph(
                 onBack = onBack,
                 onNavigate = onNavigate,
                 onShowToast = onShowToast
+            )
+            is Route.ChronicleNotebook -> ChronicleNotebookScreen(
+                context = context,
+                notebookId = route.notebookId,
+                selectedNoteId = route.selectedNoteId,
+                chronicleCore = chronicleCore,
+                chronicleFileSystem = chronicleFileSystem,
+                notesRoot = notesRoot,
+                onBack = onBack,
+                onNavigate = onNavigate,
+                onShowToast = onShowToast,
+                onHandwrittenNoteSaved = onHandwrittenNoteSaved,
             )
             is Route.ChronicleNoteDetail -> ChronicleNoteDetailScreen(
                 context = context,
