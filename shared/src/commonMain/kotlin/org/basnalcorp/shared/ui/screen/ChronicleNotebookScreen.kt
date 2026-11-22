@@ -54,6 +54,7 @@ import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignRadius
 import org.basnalcorp.shared.ui.theme.DesignSpacing
@@ -340,7 +341,7 @@ private fun NotebookHandwrittenPage(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(DesignRadius.card))
-            .background(MaterialTheme.colorScheme.surface),
+            .background(ArchivalStudioPalette.PaperCard),
     ) {
         when {
             !isReady -> {

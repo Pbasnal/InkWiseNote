@@ -22,6 +22,7 @@ fun NotebookListTopAppBar(
     DesignTopAppBar(
         title = title,
         modifier = modifier,
+        showArchivalBrandMark = true,
         actions = {
             TopBarIconButton(
                 iconText = "🔍",

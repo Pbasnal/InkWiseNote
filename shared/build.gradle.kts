@@ -76,6 +76,7 @@ kotlin {
                 implementation("app.cash.sqldelight:runtime:2.0.2")
                 implementation("com.mikepenz:multiplatform-markdown-renderer:0.38.0")
                 implementation("com.mikepenz:multiplatform-markdown-renderer-m3:0.38.0")
+                implementation(compose.components.resources)
 //                implementation("org.jetbrains.compose.ui:ui-tooling-preview")
             }
         }

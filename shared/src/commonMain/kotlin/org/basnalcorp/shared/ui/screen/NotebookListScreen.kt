@@ -21,6 +21,7 @@ import org.basnalcorp.shared.ui.component.NotebookListTopAppBar
 import org.basnalcorp.shared.ui.component.SmartNotebookGrid
 import org.basnalcorp.shared.ui.component.SmartNotebookListColumn
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.theme.draftingMatSurface
 
 /**
  * Screen composable for the notebook list (Phase 6.1 / Controller Architecture).
@@ -87,6 +88,7 @@ internal fun NotebookListCompactLayout(
 ) {
     Scaffold(
         modifier = modifier,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             NotebookListTopAppBar(
                 onNavigate = onNavigate,
@@ -100,7 +102,9 @@ internal fun NotebookListCompactLayout(
         NotebookListContent(
             controller = controller,
             isCompact = true,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier
+                .padding(padding)
+                .draftingMatSurface(),
         )
     }
 }
@@ -117,6 +121,7 @@ internal fun NotebookListExpandedLayout(
 ) {
     Scaffold(
         modifier = modifier,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             NotebookListTopAppBar(
                 onNavigate = onNavigate,
@@ -130,7 +135,9 @@ internal fun NotebookListExpandedLayout(
         NotebookListContent(
             controller = controller,
             isCompact = false,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier
+                .padding(padding)
+                .draftingMatSurface(),
         )
     }
 }

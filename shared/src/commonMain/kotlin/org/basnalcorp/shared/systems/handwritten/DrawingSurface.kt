@@ -4,7 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
+import org.basnalcorp.shared.ui.resources.ArchivalImageResources
+import org.basnalcorp.shared.ui.resources.rememberTiledBrush
+import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
+import org.basnalcorp.shared.ui.theme.drawArchivalDotGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -25,7 +28,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlin.time.Clock
+
+private val DotGridSpacing = 24.dp
 
 /**
  * Chronicle handwritten surface. Strokes are stored in a fixed logical page ([HandwrittenConfig.canvasWidth] × [HandwrittenConfig.canvasHeight]),
@@ -42,8 +48,8 @@ fun DrawingSurface(
     val logicalSize = remember(config) {
         Size(config.canvasWidth.toFloat(), config.canvasHeight.toFloat())
     }
-    val chromeColor = MaterialTheme.colorScheme.surfaceContainerLow
-    val pageColor = MaterialTheme.colorScheme.surface
+    val chromeColor = ArchivalStudioPalette.MatCenter
+    val paperGrainBrush = rememberTiledBrush(ArchivalImageResources.PaperGrain)
     val inProgress = remember { mutableStateListOf<StrokePoint>() }
     var viewportPx by remember { mutableStateOf(IntSize.Zero) }
 
@@ -89,8 +95,15 @@ fun DrawingSurface(
                 translate(left = transform.offsetX, top = transform.offsetY)
                 scale(transform.scale, transform.scale, pivot = Offset.Zero)
             }) {
-                drawRect(pageColor, topLeft = Offset.Zero, size = logicalSize)
+                drawRect(ArchivalStudioPalette.PaperIvory, topLeft = Offset.Zero, size = logicalSize)
+                drawRect(
+                    brush = paperGrainBrush,
+                    topLeft = Offset.Zero,
+                    size = logicalSize,
+                    alpha = 0.18f,
+                )
                 clipRect(0f, 0f, logicalSize.width, logicalSize.height) {
+                    drawArchivalDotGrid(DotGridSpacing.toPx())
                     strokes.forEach { stroke -> drawStroke(stroke) }
                     if (inProgress.isNotEmpty()) {
                         drawStroke(
