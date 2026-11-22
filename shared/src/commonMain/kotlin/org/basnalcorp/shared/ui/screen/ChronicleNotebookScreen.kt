@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNoteMeta
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
@@ -71,6 +72,7 @@ fun ChronicleNotebookScreen(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem? = null,
     notesRoot: String? = null,
+    configurationSystem: IConfigurationSystem? = null,
     controller: ChronicleNotebookController? = null,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
@@ -102,6 +104,7 @@ fun ChronicleNotebookScreen(
         chronicleCore = chronicleCore,
         chronicleFileSystem = chronicleFileSystem,
         notesRoot = notesRoot,
+        configurationSystem = configurationSystem,
         isCompact = isCompact,
         onBack = onBack,
         onShowToast = onShowToast,
@@ -115,6 +118,7 @@ private fun ChronicleNotebookHorizontalLayout(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
+    configurationSystem: IConfigurationSystem?,
     isCompact: Boolean,
     onBack: () -> Unit,
     onShowToast: ((String) -> Unit)?,
@@ -226,6 +230,7 @@ private fun ChronicleNotebookHorizontalLayout(
                                 chronicleCore = chronicleCore,
                                 chronicleFileSystem = chronicleFileSystem,
                                 notesRoot = notesRoot,
+                                configurationSystem = configurationSystem,
                                 onShowToast = onShowToast,
                                 onHandwrittenNoteSaved = onHandwrittenNoteSaved,
                                 modifier = Modifier.fillMaxSize(),
@@ -303,11 +308,19 @@ private fun NotebookHandwrittenPage(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
+    configurationSystem: IConfigurationSystem?,
     onShowToast: ((String) -> Unit)?,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val handwrittenController = remember(notebookId, note.noteId, chronicleCore, chronicleFileSystem, notesRoot) {
+    val handwrittenController = remember(
+        notebookId,
+        note.noteId,
+        chronicleCore,
+        chronicleFileSystem,
+        notesRoot,
+        configurationSystem,
+    ) {
         HandwrittenNoteController(
             notebookId = notebookId,
             noteId = note.noteId,
@@ -316,6 +329,7 @@ private fun NotebookHandwrittenPage(
             notesRoot = notesRoot,
             onShowToast = onShowToast,
             onHandwrittenNoteSaved = onHandwrittenNoteSaved,
+            configuration = configurationSystem,
         )
     }
 

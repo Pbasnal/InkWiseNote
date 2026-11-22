@@ -1,5 +1,9 @@
 package org.basnalcorp.shared.systems.handwritten
 
+import org.basnalcorp.shared.systems.configurations.ConfigurationKeys
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
+import org.basnalcorp.shared.systems.configurations.readIntOrDefault
+
 /**
  * Fixed logical page size for Chronicle ink. Stroke [StrokePoint] x/y are always in this space
  * (default 595×842, A4 at 72dpi). The UI letterboxes that page inside the card; resizing the card
@@ -19,12 +23,24 @@ data class HandwrittenConfig(
         const val DEFAULT_PEN_COLOR = 0xFF0000FFL
         const val DEFAULT_PEN_THICKNESS = 3f
 
-        /** Default config (no config file in v1). */
         fun default(): HandwrittenConfig = HandwrittenConfig(
             defaultColor = DEFAULT_PEN_COLOR,
             defaultThickness = DEFAULT_PEN_THICKNESS,
             canvasWidth = DEFAULT_CANVAS_WIDTH,
             canvasHeight = DEFAULT_CANVAS_HEIGHT,
+        )
+
+        fun from(configuration: IConfigurationSystem): HandwrittenConfig = HandwrittenConfig(
+            defaultColor = DEFAULT_PEN_COLOR,
+            defaultThickness = DEFAULT_PEN_THICKNESS,
+            canvasWidth = configuration.readIntOrDefault(
+                ConfigurationKeys.HANDWRITTEN_CANVAS_WIDTH,
+                DEFAULT_CANVAS_WIDTH,
+            ),
+            canvasHeight = configuration.readIntOrDefault(
+                ConfigurationKeys.HANDWRITTEN_CANVAS_HEIGHT,
+                DEFAULT_CANVAS_HEIGHT,
+            ),
         )
     }
 }

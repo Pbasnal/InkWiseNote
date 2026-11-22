@@ -11,6 +11,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import org.basnalcorp.shared.state.NotebookListStateHolder
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
+import org.basnalcorp.shared.systems.configurations.ConfigurationKeys
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
+import org.basnalcorp.shared.systems.configurations.readIntOrDefault
+import androidx.compose.ui.unit.dp
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.ChronicleNotebookGrid
@@ -35,12 +39,16 @@ fun NotebookListScreen(
     context: LayoutContext,
     stateHolder: NotebookListStateHolder? = null,
     chronicleCore: ChronicleCore? = null,
+    configurationSystem: IConfigurationSystem? = null,
     controller: NotebookListController? = null,
     onNavigate: (Route) -> Unit = {},
     onThemeToggle: (() -> Unit)? = null,
     onShowToast: ((String) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
+    val libraryGridMinDp = remember(configurationSystem) {
+        configurationSystem?.readIntOrDefault(ConfigurationKeys.NOTEBOOK_LIBRARY_GRID_MIN_DP, 185) ?: 185
+    }
 
     // 1. Retain pure Kotlin controller across recompositions (or use passed controller for previews)
     val activeController = controller ?: remember(stateHolder, chronicleCore, onNavigate, onShowToast) {
@@ -64,12 +72,14 @@ fun NotebookListScreen(
     when (context.windowSizeClass) {
         WindowSizeClass.Compact -> NotebookListCompactLayout(
             controller = activeController,
+            libraryGridMinDp = libraryGridMinDp,
             onNavigate = onNavigate,
             onThemeToggle = onThemeToggle
         )
         WindowSizeClass.Medium,
         WindowSizeClass.Expanded -> NotebookListExpandedLayout(
             controller = activeController,
+            libraryGridMinDp = libraryGridMinDp,
             onNavigate = onNavigate,
             onThemeToggle = onThemeToggle
         )
@@ -82,6 +92,7 @@ fun NotebookListScreen(
 @Composable
 internal fun NotebookListCompactLayout(
     controller: NotebookListController,
+    libraryGridMinDp: Int = 185,
     onNavigate: (Route) -> Unit = {},
     onThemeToggle: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -102,6 +113,7 @@ internal fun NotebookListCompactLayout(
         NotebookListContent(
             controller = controller,
             isCompact = true,
+            libraryGridMinDp = libraryGridMinDp,
             modifier = Modifier
                 .padding(padding)
                 .draftingMatSurface(),
@@ -115,6 +127,7 @@ internal fun NotebookListCompactLayout(
 @Composable
 internal fun NotebookListExpandedLayout(
     controller: NotebookListController,
+    libraryGridMinDp: Int = 185,
     onNavigate: (Route) -> Unit = {},
     onThemeToggle: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -135,6 +148,7 @@ internal fun NotebookListExpandedLayout(
         NotebookListContent(
             controller = controller,
             isCompact = false,
+            libraryGridMinDp = libraryGridMinDp,
             modifier = Modifier
                 .padding(padding)
                 .draftingMatSurface(),
@@ -149,6 +163,7 @@ internal fun NotebookListExpandedLayout(
 internal fun NotebookListContent(
     controller: NotebookListController,
     isCompact: Boolean,
+    libraryGridMinDp: Int = 185,
     modifier: Modifier = Modifier
 ) {
     val isEmpty by controller.isEmpty.collectAsState()
@@ -170,6 +185,7 @@ internal fun NotebookListContent(
             ChronicleNotebookGrid(
                 notebooks = notebooks,
                 onNotebookClick = controller::openChronicleNotebook,
+                minColumnSize = libraryGridMinDp.dp,
                 modifier = modifier
             )
         }

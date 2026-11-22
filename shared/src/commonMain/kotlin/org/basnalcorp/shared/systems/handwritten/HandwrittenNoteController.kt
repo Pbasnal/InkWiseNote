@@ -16,8 +16,9 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNoteMeta
-
-private const val AUTOSAVE_DEBOUNCE_MS = 500L
+import org.basnalcorp.shared.systems.configurations.ConfigurationKeys
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
+import org.basnalcorp.shared.systems.configurations.readIntOrDefault
 private const val STROKES_FILENAME_SUFFIX = ".strokes.json"
 
 class HandwrittenNoteController(
@@ -27,7 +28,8 @@ class HandwrittenNoteController(
     private val chronicleFileSystem: ChronicleFileSystem?,
     private val notesRoot: String?,
     private val onShowToast: ((String) -> Unit)? = null,
-    private val onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null
+    private val onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null,
+    configuration: IConfigurationSystem? = null,
 ) {
     // --- Fine-Grained StateFlows (UI subscribes independently) ---
     private val _title = MutableStateFlow("")
@@ -42,7 +44,12 @@ class HandwrittenNoteController(
     private val _strokes = MutableStateFlow<List<Stroke>>(emptyList())
     val strokes: StateFlow<List<Stroke>> = _strokes.asStateFlow()
 
-    val config: HandwrittenConfig = HandwrittenConfig.default()
+    val config: HandwrittenConfig =
+        configuration?.let { HandwrittenConfig.from(it) } ?: HandwrittenConfig.default()
+
+    private val autosaveDebounceMs: Long =
+        configuration?.readIntOrDefault(ConfigurationKeys.HANDWRITTEN_AUTOSAVE_DEBOUNCE_MS, 500)?.toLong()
+            ?: 500L
 
     private val _penConfig = MutableStateFlow(
         PenConfig(config.defaultColor, config.defaultThickness)
@@ -121,7 +128,7 @@ class HandwrittenNoteController(
         if (!_isLoaded.value || chronicleCore == null) return
         autosaveJob?.cancel()
         autosaveJob = persistenceScope.launch {
-            delay(AUTOSAVE_DEBOUNCE_MS)
+            delay(autosaveDebounceMs)
             saveNow(isAutosave = true)
         }
     }

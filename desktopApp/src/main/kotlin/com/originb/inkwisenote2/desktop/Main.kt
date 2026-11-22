@@ -59,7 +59,8 @@ fun main() {
                     chronicleCore = shell.chronicleCore,
                     markdownNoteSystem = shell.markdownNoteSystem,
                     chronicleFileSystem = shell.chronicleFileSystem,
-                    notesRoot = shell.notesRoot
+                    notesRoot = shell.notesRoot,
+                    configurationSystem = shell.configurationSystem,
                 )
             }
         }

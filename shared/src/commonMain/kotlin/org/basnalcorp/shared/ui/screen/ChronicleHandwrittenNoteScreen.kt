@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
@@ -34,12 +35,20 @@ fun ChronicleHandwrittenNoteScreen(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
+    configurationSystem: IConfigurationSystem? = null,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
     onShowToast: ((String) -> Unit)? = null,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null
 ) {
-    val controller = remember(notebookId, noteId, chronicleCore, chronicleFileSystem, notesRoot) {
+    val controller = remember(
+        notebookId,
+        noteId,
+        chronicleCore,
+        chronicleFileSystem,
+        notesRoot,
+        configurationSystem,
+    ) {
         HandwrittenNoteController(
             notebookId = notebookId,
             noteId = noteId,
@@ -47,7 +56,8 @@ fun ChronicleHandwrittenNoteScreen(
             chronicleFileSystem = chronicleFileSystem,
             notesRoot = notesRoot,
             onShowToast = onShowToast,
-            onHandwrittenNoteSaved = onHandwrittenNoteSaved
+            onHandwrittenNoteSaved = onHandwrittenNoteSaved,
+            configuration = configurationSystem,
         )
     }
 

@@ -72,6 +72,7 @@ class ComposeHostActivity : ComponentActivity() {
                     markdownNoteSystem = shell.markdownNoteSystem,
                     chronicleFileSystem = shell.chronicleFileSystem,
                     notesRoot = shell.notesRoot,
+                    configurationSystem = shell.configurationSystem,
                     onHandwrittenNoteSaved = { workScheduler.scheduleHandwrittenOcr(it) }
                 )
             }

@@ -8,6 +8,7 @@ import org.basnalcorp.shared.state.RelatedNotesStateHolder
 import org.basnalcorp.shared.state.SmartNotebookStateHolder
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 
 /**
@@ -23,5 +24,6 @@ data class AppShellDependencies(
     val chronicleCore: ChronicleCore,
     val chronicleFileSystem: ChronicleFileSystem,
     val markdownNoteSystem: MarkdownNoteSystem,
+    val configurationSystem: IConfigurationSystem,
     val notesRoot: String,
 )

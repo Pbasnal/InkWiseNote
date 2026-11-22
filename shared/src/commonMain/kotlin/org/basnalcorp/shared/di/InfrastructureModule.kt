@@ -22,6 +22,9 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileEntry
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.chroniclecore.impl.ChronicleCoreDbImpl
 import org.basnalcorp.shared.systems.chroniclecore.impl.ChronicleFileSystemImpl
+import org.basnalcorp.shared.systems.configurations.ConfigurationSystem
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
+import org.basnalcorp.shared.systems.configurations.asConfigFileAccess
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.basnalcorp.shared.writeTextFile
 import org.koin.core.module.Module
@@ -62,4 +65,12 @@ fun infrastructureModule(): Module = module {
         )
     }
     single { MarkdownNoteSystem(get()) }
+    single<IConfigurationSystem> {
+        val bootstrap = get<BootstrapConfig>()
+        ConfigurationSystem(
+            fileAccess = get<ChronicleFileSystem>().asConfigFileAccess(),
+            configRoot = "${bootstrap.storageRoot}/config",
+            platform = bootstrap.platform,
+        )
+    }
 }

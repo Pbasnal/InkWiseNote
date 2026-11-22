@@ -28,6 +28,7 @@ import org.basnalcorp.shared.ui.screen.SmartNotebookScreen
 import org.basnalcorp.shared.domain.AtomicNote
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.basnalcorp.shared.ui.theme.ThemeId
@@ -57,6 +58,7 @@ fun RootNavGraph(
     markdownNoteSystem: MarkdownNoteSystem? = null,
     chronicleFileSystem: ChronicleFileSystem? = null,
     notesRoot: String? = null,
+    configurationSystem: IConfigurationSystem? = null,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null,
 ) {
     val theme = ThemeRegistry.get(themeId)
@@ -66,6 +68,7 @@ fun RootNavGraph(
                 context = context,
                 stateHolder = notebookListStateHolder,
                 chronicleCore = chronicleCore,
+                configurationSystem = configurationSystem,
                 onNavigate = onNavigate,
                 onThemeToggle = onThemeToggle,
                 onShowToast = onShowToast
@@ -146,6 +149,7 @@ fun RootNavGraph(
                 chronicleCore = chronicleCore,
                 chronicleFileSystem = chronicleFileSystem,
                 notesRoot = notesRoot,
+                configurationSystem = configurationSystem,
                 onBack = onBack,
                 onNavigate = onNavigate,
                 onShowToast = onShowToast,
@@ -167,6 +171,7 @@ fun RootNavGraph(
                 chronicleCore = chronicleCore,
                 chronicleFileSystem = chronicleFileSystem,
                 notesRoot = notesRoot,
+                configurationSystem = configurationSystem,
                 onBack = onBack,
                 onNavigate = onNavigate,
                 onShowToast = onShowToast,

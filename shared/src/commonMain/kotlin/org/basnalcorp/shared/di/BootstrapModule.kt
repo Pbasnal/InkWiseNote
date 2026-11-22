@@ -10,6 +10,7 @@ import org.basnalcorp.shared.state.RelatedNotesStateHolder
 import org.basnalcorp.shared.state.SmartNotebookStateHolder
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -31,6 +32,7 @@ fun appShellModule(): Module = module {
             chronicleCore = get(),
             chronicleFileSystem = get(),
             markdownNoteSystem = get(),
+            configurationSystem = get<IConfigurationSystem>(),
             notesRoot = config.notesRoot,
         )
     }
