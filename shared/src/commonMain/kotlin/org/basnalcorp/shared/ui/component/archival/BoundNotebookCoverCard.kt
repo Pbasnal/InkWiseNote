@@ -32,6 +32,17 @@ fun BoundNotebookCoverCard(
         modifier = modifier.then(if (showPageCount) Modifier.clickable(onClick = onClick) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (showPageCount) {
+            Text(
+                text = "$pageCount PAGES",
+                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Medium,
+                fontSize = 11.sp,
+                letterSpacing = 1.2.sp,
+                color = ArchivalStudioPalette.MutedGraphite,
+            )
+        }
         key(
             appearance.pagesColorArgb,
             appearance.coverColorArgb,
@@ -53,17 +64,6 @@ fun BoundNotebookCoverCard(
                     ribbonColorArgb = appearance.ribbonColorArgb,
                     clipColorArgb = appearance.clipColorArgb,
                 ),
-            )
-        }
-        if (showPageCount) {
-            Text(
-                text = "$pageCount PAGES",
-                modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Medium,
-                fontSize = 11.sp,
-                letterSpacing = 1.2.sp,
-                color = ArchivalStudioPalette.MutedGraphite,
             )
         }
     }
