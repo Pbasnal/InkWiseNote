@@ -65,9 +65,13 @@ private val coverColorOptions = listOf(
     0xFF1E6B52L,
 )
 
-private val ribbonColorOptions = ArchivalStudioPalette.clothCoverColors.map { c ->
-    (0xFF000000L or (c.value.toLong() and 0xFFFFFF))
-}
+private val ribbonColorOptions = listOf(
+    0xFF1E6B52L, // ClothEmerald
+    0xFFD95338L, // ClothBurntCoral
+    0xFF25589BL, // ClothRoyalCobalt
+    0xFFE09626L, // ClothSaffronMarigold
+    0xFF6B366EL, // ClothDeepPlum
+)
 
 private val clipColorOptions = listOf(
     DEFAULT_CLIP_COLOR,
@@ -221,17 +225,6 @@ private fun AppearanceSettingsForm(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        SectionLabel("Archival presets")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ArchivalStudioPalette.clothCoverColors.forEachIndexed { index, color ->
-                ColorSwatch(
-                    color = color,
-                    selected = false,
-                    onClick = { controller.applyArchivalPreset(index) },
-                )
-            }
-        }
-
         SectionLabel("Stacked pages layer")
         ColorArgbRow(
             colors = pagesColorOptions,
@@ -314,7 +307,7 @@ private fun ColorArgbRow(colors: List<Long>, selected: Long, onSelect: (Long) ->
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         colors.forEach { argb ->
             ColorSwatch(
-                color = Color(argb),
+                color = Color(argb and 0xFFFFFFFFL),
                 selected = (selected and 0xFFFFFF) == (argb and 0xFFFFFF),
                 onClick = { onSelect(argb) },
             )

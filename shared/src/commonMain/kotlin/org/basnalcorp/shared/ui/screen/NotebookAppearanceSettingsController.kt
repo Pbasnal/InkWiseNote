@@ -42,16 +42,6 @@ class NotebookAppearanceSettingsController(
         }
     }
 
-    fun applyArchivalPreset(index: Int) {
-        val preset = NotebookAppearance.fromArchivalPreset(index)
-        _draft.value = _draft.value.copy(
-            pagesColorArgb = preset.pagesColorArgb,
-            coverColorArgb = preset.coverColorArgb,
-            ribbonColorArgb = preset.ribbonColorArgb,
-            clipColorArgb = preset.clipColorArgb,
-        )
-    }
-
     fun setPagesColor(argb: Long) {
         _draft.value = _draft.value.copy(pagesColorArgb = argb)
     }

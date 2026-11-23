@@ -1,5 +1,6 @@
 package org.basnalcorp.shared.ui.component.archival
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,16 +13,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 
 data class NotebookLayerAssets(
@@ -51,7 +56,13 @@ fun LayeredCustomizableNotebook(
     style: LayeredNotebookStyle,
     modifier: Modifier = Modifier,
     aspectRatio: Float = NotebookTemplateGeometry.aspectWidth / NotebookTemplateGeometry.aspectHeight,
+    layerTintKeys: NotebookLayerTintKeys? = null,
 ) {
+    val pagesKey = layerTintKeys?.pagesColorArgb ?: (style.pagesTint.toArgb().toLong() and 0xFFFFFFFFL)
+    val coverKey = layerTintKeys?.coverColorArgb ?: (style.coverTint.toArgb().toLong() and 0xFFFFFFFFL)
+    val ribbonKey = layerTintKeys?.ribbonColorArgb ?: (style.ribbonTint.toArgb().toLong() and 0xFFFFFFFFL)
+    val clipKey = layerTintKeys?.clipColorArgb ?: (style.clipCardTint.toArgb().toLong() and 0xFFFFFFFFL)
+
     BoxWithConstraints(
         modifier = modifier.aspectRatio(aspectRatio),
     ) {
@@ -64,16 +75,16 @@ fun LayeredCustomizableNotebook(
         val overlayBottom = maxHeight * 0.10f
 
         Box(modifier = Modifier.fillMaxSize()) {
-            key(style.pagesTint) {
+            key(pagesKey) {
                 TintedNotebookLayer(assets.pagesRes, style.pagesTint, Modifier.fillMaxSize())
             }
-            key(style.coverTint) {
+            key(coverKey) {
                 TintedNotebookLayer(assets.coverRes, style.coverTint, Modifier.fillMaxSize())
             }
-            key(style.ribbonTint) {
+            key(ribbonKey) {
                 TintedNotebookLayer(assets.ribbonRes, style.ribbonTint, Modifier.fillMaxSize())
             }
-            key(style.clipCardTint) {
+            key(clipKey) {
                 TintedNotebookLayer(assets.clipCardRes, style.clipCardTint, Modifier.fillMaxSize())
             }
 
@@ -117,30 +128,56 @@ fun LayeredCustomizableNotebook(
     }
 }
 
+data class NotebookLayerTintKeys(
+    val pagesColorArgb: Long,
+    val coverColorArgb: Long,
+    val ribbonColorArgb: Long,
+    val clipColorArgb: Long,
+)
+
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun TintedNotebookLayer(
     drawableRes: DrawableResource,
     tintColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val colorFilter = if (tintColor.isLayerTintNeutral()) {
+    val bitmap = imageResource(drawableRes)
+    val neutral = tintColor.isLayerTintNeutral()
+    val colorFilter = if (neutral) {
         null
     } else {
-        ColorFilter.tint(tintColor, BlendMode.Multiply)
+        grayscaleMultiplyColorFilter(tintColor)
     }
-    Image(
-        painter = painterResource(drawableRes),
-        contentDescription = null,
-        contentScale = ContentScale.FillBounds,
-        colorFilter = colorFilter,
-        modifier = modifier,
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt())
+        drawImage(
+            image = bitmap,
+            dstSize = dstSize,
+            colorFilter = colorFilter,
+        )
+    }
+}
+
+/** Multiplies neutral grayscale layer pixels by [tint] while preserving alpha. */
+private fun grayscaleMultiplyColorFilter(tint: Color): ColorFilter {
+    val r = tint.red
+    val g = tint.green
+    val b = tint.blue
+    return ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                r, 0f, 0f, 0f, 0f,
+                0f, g, 0f, 0f, 0f,
+                0f, 0f, b, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            ),
+        ),
     )
 }
 
-/** White / unset tints keep the layer PNG as-authored (e.g. stacked pages). */
-private fun Color.isLayerTintNeutral(): Boolean {
-    val rgb = value.toLong() and 0xFFFFFF
-    return rgb == 0xFFFFFFL || rgb == 0L
-}
+/** White tints keep the layer PNG as-authored (e.g. stacked pages). */
+private fun Color.isLayerTintNeutral(): Boolean =
+    (toArgb() and 0xFFFFFF) == 0xFFFFFF
 
 internal fun Long.toNotebookLayerColor(): Color = Color(this and 0xFFFFFFFFL)

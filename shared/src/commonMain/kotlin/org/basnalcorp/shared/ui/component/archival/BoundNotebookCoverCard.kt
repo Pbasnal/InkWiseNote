@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -31,11 +32,29 @@ fun BoundNotebookCoverCard(
         modifier = modifier.then(if (showPageCount) Modifier.clickable(onClick = onClick) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        LayeredCustomizableNotebook(
-            assets = NotebookLayerResources.defaultAssets,
-            style = style,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        key(
+            appearance.pagesColorArgb,
+            appearance.coverColorArgb,
+            appearance.ribbonColorArgb,
+            appearance.clipColorArgb,
+            appearance.emblemId,
+            appearance.emblemAlignment,
+            appearance.titleAlignment,
+            appearance.titleFontId,
+            title,
+        ) {
+            LayeredCustomizableNotebook(
+                assets = NotebookLayerResources.defaultAssets,
+                style = style,
+                modifier = Modifier.fillMaxWidth(),
+                layerTintKeys = NotebookLayerTintKeys(
+                    pagesColorArgb = appearance.pagesColorArgb,
+                    coverColorArgb = appearance.coverColorArgb,
+                    ribbonColorArgb = appearance.ribbonColorArgb,
+                    clipColorArgb = appearance.clipColorArgb,
+                ),
+            )
+        }
         if (showPageCount) {
             Text(
                 text = "$pageCount PAGES",
