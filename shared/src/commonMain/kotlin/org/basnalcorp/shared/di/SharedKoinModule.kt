@@ -49,7 +49,13 @@ fun sharedModule(): Module = module {
         )
     }.bind<SmartNotebookRepository>()
     singleOf(::NoteTfIdfLogic)
-    single { NotebookListStateHolder(get(), get<ChronicleCore>()) }
+    single {
+        NotebookListStateHolder(
+            get(),
+            get<ChronicleCore>(),
+            get<org.basnalcorp.shared.systems.configurations.IConfigurationSystem>(),
+        )
+    }
     singleOf(::QueryListStateHolder)
     singleOf(::SmartNotebookStateHolder)
     singleOf(::NoteDetailStateHolder)

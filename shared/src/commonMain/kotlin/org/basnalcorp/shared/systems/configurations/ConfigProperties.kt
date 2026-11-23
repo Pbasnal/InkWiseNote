@@ -1,6 +1,6 @@
 package org.basnalcorp.shared.systems.configurations
 
-internal fun parsePropertiesFile(content: String): Map<String, String> {
+fun parsePropertiesFile(content: String): Map<String, String> {
     val result = linkedMapOf<String, String>()
     for (rawLine in content.lineSequence()) {
         val line = rawLine.trim()
@@ -16,7 +16,7 @@ internal fun parsePropertiesFile(content: String): Map<String, String> {
 
 internal fun serializeUserProperties(entries: Map<String, String>): String = buildString {
     append("# InkWise user configuration\n")
-    entries.toSortedMap().forEach { (key, value) ->
+    entries.entries.sortedBy { it.key }.forEach { (key, value) ->
         append(key).append('=').append(value).append('\n')
     }
 }

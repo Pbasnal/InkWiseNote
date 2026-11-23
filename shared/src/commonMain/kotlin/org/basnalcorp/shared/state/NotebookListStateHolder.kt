@@ -14,6 +14,8 @@ import org.basnalcorp.shared.domain.SmartNotebook
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
+import org.basnalcorp.shared.systems.chroniclecore.NotebookAppearance
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import kotlin.time.Clock
 
 /**
@@ -37,7 +39,8 @@ data class NotebookListUiState(
  */
 class NotebookListStateHolder(
     private val smartNotebookRepository: SmartNotebookRepository,
-    private val chronicleCore: ChronicleCore?
+    private val chronicleCore: ChronicleCore?,
+    private val configurationSystem: IConfigurationSystem?,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -111,7 +114,10 @@ class NotebookListStateHolder(
         if (chronicleCore != null) {
             scope.launch {
                 val name = "notebook-${Clock.System.now().toEpochMilliseconds()}"
-                when (val result = chronicleCore.createNotebook(name)) {
+                val initialAppearance = configurationSystem?.let {
+                    NotebookAppearance.fromLibraryConfiguration(it)
+                }
+                when (val result = chronicleCore.createNotebook(name, initialAppearance)) {
                     is ChronicleCommandResult.Success -> {
                         refreshChronicleNotebooks()
                         onSuccess(result.value.notebookId)

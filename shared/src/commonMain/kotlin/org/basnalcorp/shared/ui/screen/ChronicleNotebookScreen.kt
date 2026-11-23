@@ -55,6 +55,7 @@ import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignRadius
@@ -107,6 +108,7 @@ fun ChronicleNotebookScreen(
         configurationSystem = configurationSystem,
         isCompact = isCompact,
         onBack = onBack,
+        onNavigate = onNavigate,
         onShowToast = onShowToast,
         onHandwrittenNoteSaved = onHandwrittenNoteSaved,
     )
@@ -121,6 +123,7 @@ private fun ChronicleNotebookHorizontalLayout(
     configurationSystem: IConfigurationSystem?,
     isCompact: Boolean,
     onBack: () -> Unit,
+    onNavigate: (Route) -> Unit,
     onShowToast: ((String) -> Unit)?,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -186,6 +189,13 @@ private fun ChronicleNotebookHorizontalLayout(
                             onClick = { controller.selectTool(DrawingTool.Eraser) }
                         )
                     }
+                    TopBarIconButton(
+                        iconText = "📔",
+                        onClick = {
+                            onNavigate(Route.ChronicleNotebookAppearance(notebookId = controller.notebookId))
+                        },
+                        contentDescription = "Notebook cover"
+                    )
                     TopBarIconButton(
                         iconText = "+",
                         onClick = controller::addNewHandwrittenPage,

@@ -5,4 +5,17 @@ object ConfigurationKeys {
     const val HANDWRITTEN_CANVAS_WIDTH = "handwritten.canvas.width"
     const val HANDWRITTEN_CANVAS_HEIGHT = "handwritten.canvas.height"
     const val HANDWRITTEN_AUTOSAVE_DEBOUNCE_MS = "handwritten.autosave.debounceMs"
+
+    const val NOTEBOOK_DEFAULT_COVER_CLOTH_INDEX = "notebook.appearance.coverClothIndex"
+    const val NOTEBOOK_DEFAULT_PAGES_COLOR = "notebook.appearance.pagesColor"
+    const val NOTEBOOK_DEFAULT_COVER_COLOR = "notebook.appearance.coverColor"
+    const val NOTEBOOK_DEFAULT_RIBBON_COLOR = "notebook.appearance.ribbonColor"
+    /** Legacy key; read-only fallback */
+    const val NOTEBOOK_DEFAULT_SPINE_COLOR = "notebook.appearance.spineColor"
+    const val NOTEBOOK_DEFAULT_CLIP_COLOR = "notebook.appearance.clipColor"
+    const val NOTEBOOK_DEFAULT_COVER_EMBLEM = "notebook.appearance.emblem"
+    const val NOTEBOOK_DEFAULT_EMBLEM_ALIGN = "notebook.appearance.emblemAlign"
+    const val NOTEBOOK_DEFAULT_TITLE_ALIGN = "notebook.appearance.titleAlign"
+    const val NOTEBOOK_DEFAULT_COVER_SHADOW_DP = "notebook.appearance.shadowDp"
+    const val NOTEBOOK_DEFAULT_TITLE_FONT = "notebook.appearance.titleFont"
 }

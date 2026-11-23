@@ -12,6 +12,13 @@ sealed interface ChronicleCommand {
 
     data class CreateNotebook(
         val name: String,
+        val initialAppearance: NotebookAppearance? = null,
+        val reply: CompletableDeferred<ChronicleCommandResult<ChronicleNotebook>>
+    ) : ChronicleCommand
+
+    data class UpdateNotebookAppearance(
+        val notebookId: String,
+        val appearance: NotebookAppearance,
         val reply: CompletableDeferred<ChronicleCommandResult<ChronicleNotebook>>
     ) : ChronicleCommand
 

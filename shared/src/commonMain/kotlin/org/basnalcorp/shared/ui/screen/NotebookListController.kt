@@ -12,6 +12,8 @@ import org.basnalcorp.shared.state.NotebookListStateHolder
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
+import org.basnalcorp.shared.systems.chroniclecore.NotebookAppearance
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.ui.nav.Route
 import kotlin.time.Clock
 
@@ -24,7 +26,8 @@ class NotebookListController(
     private val stateHolder: NotebookListStateHolder? = null,
     private val scope: CoroutineScope,
     private val onNavigate: (Route) -> Unit,
-    private val onShowToast: ((String) -> Unit)? = null
+    private val onShowToast: ((String) -> Unit)? = null,
+    private val configurationSystem: IConfigurationSystem? = null,
 ) {
     var isChronicle: Boolean = chronicleCore != null || (stateHolder?.isChronicleAvailable == true)
 
@@ -94,7 +97,10 @@ class NotebookListController(
         } else if (chronicleCore != null) {
             scope.launch {
                 val name = "notebook-${Clock.System.now().toEpochMilliseconds()}"
-                when (val result = chronicleCore.createNotebook(name)) {
+                val initialAppearance = configurationSystem?.let {
+                    NotebookAppearance.fromLibraryConfiguration(it)
+                }
+                when (val result = chronicleCore.createNotebook(name, initialAppearance)) {
                     is ChronicleCommandResult.Success -> {
                         loadNotebooks()
                         onNavigate(

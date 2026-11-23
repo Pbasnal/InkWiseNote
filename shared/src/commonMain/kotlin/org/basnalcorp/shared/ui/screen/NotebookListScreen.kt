@@ -57,7 +57,8 @@ fun NotebookListScreen(
             stateHolder = stateHolder,
             scope = scope,
             onNavigate = onNavigate,
-            onShowToast = onShowToast
+            onShowToast = onShowToast,
+            configurationSystem = configurationSystem,
         )
     }
 

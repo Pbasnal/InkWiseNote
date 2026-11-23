@@ -44,6 +44,14 @@ sealed class Route {
         val isHandwritten: Boolean
     ) : Route()
 
+    /** Default cover appearance for newly created notebooks (library-wide). */
+    data object NotebookLibraryAppearance : Route()
+
+    /** Per-notebook cover appearance. */
+    data class ChronicleNotebookAppearance(
+        val notebookId: String,
+    ) : Route()
+
     /** Admin / debug. */
     data object Admin : Route()
 

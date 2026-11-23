@@ -13,6 +13,8 @@ import inkwisenote2.shared.generated.resources.app_icon
 import inkwisenote2.shared.generated.resources.archival_paper_grain
 import inkwisenote2.shared.generated.resources.cloth_weave_tile
 import inkwisenote2.shared.generated.resources.emblem_botanical
+import inkwisenote2.shared.generated.resources.emblem_nib
+import inkwisenote2.shared.generated.resources.notebook_base_template
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.imageResource
@@ -23,6 +25,8 @@ object ArchivalImageResources {
     val PaperGrain: DrawableResource = Res.drawable.archival_paper_grain
     val ClothWeave: DrawableResource = Res.drawable.cloth_weave_tile
     val EmblemBotanical: DrawableResource = Res.drawable.emblem_botanical
+    val EmblemNib: DrawableResource = Res.drawable.emblem_nib
+    val NotebookBaseTemplate: DrawableResource = Res.drawable.notebook_base_template
 }
 
 @OptIn(ExperimentalResourceApi::class)

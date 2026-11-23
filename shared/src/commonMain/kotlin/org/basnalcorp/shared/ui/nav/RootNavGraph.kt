@@ -18,6 +18,7 @@ import org.basnalcorp.shared.ui.screen.ChronicleTestScreen
 import org.basnalcorp.shared.ui.screen.FileExplorerScreen
 import org.basnalcorp.shared.ui.screen.InitNoteScreen
 import org.basnalcorp.shared.ui.screen.NoteDetailScreen
+import org.basnalcorp.shared.ui.screen.NotebookAppearanceSettingsScreen
 import org.basnalcorp.shared.ui.screen.NotebookListScreen
 import org.basnalcorp.shared.ui.screen.QueryCreationScreen
 import org.basnalcorp.shared.ui.screen.QueryListScreen
@@ -119,6 +120,23 @@ fun RootNavGraph(
                 onBack = onBack,
                 onShowToast = onShowToast,
                 handwrittenContent = handwrittenNoteContent
+            )
+            is Route.NotebookLibraryAppearance -> NotebookAppearanceSettingsScreen(
+                context = context,
+                notebookId = null,
+                chronicleCore = chronicleCore,
+                configurationSystem = configurationSystem,
+                onBack = onBack,
+                onShowToast = onShowToast,
+            )
+            is Route.ChronicleNotebookAppearance -> NotebookAppearanceSettingsScreen(
+                context = context,
+                notebookId = route.notebookId,
+                chronicleCore = chronicleCore,
+                configurationSystem = configurationSystem,
+                onBack = onBack,
+                onShowToast = onShowToast,
+                onAppearanceSaved = { notebookListStateHolder?.refreshChronicleNotebooks() },
             )
             is Route.Admin -> AdminScreen(context = context, onNavigate = onNavigate, onBack = onBack)
             is Route.FileExplorer -> FileExplorerScreen(

@@ -44,9 +44,21 @@ class ChronicleCore(
         commandChannel.send(command)
     }
 
-    suspend fun createNotebook(name: String): ChronicleCommandResult<ChronicleNotebook> {
+    suspend fun createNotebook(
+        name: String,
+        initialAppearance: NotebookAppearance? = null,
+    ): ChronicleCommandResult<ChronicleNotebook> {
         val reply = CompletableDeferred<ChronicleCommandResult<ChronicleNotebook>>()
-        dispatch(ChronicleCommand.CreateNotebook(name, reply))
+        dispatch(ChronicleCommand.CreateNotebook(name, initialAppearance, reply))
+        return reply.await()
+    }
+
+    suspend fun updateNotebookAppearance(
+        notebookId: String,
+        appearance: NotebookAppearance,
+    ): ChronicleCommandResult<ChronicleNotebook> {
+        val reply = CompletableDeferred<ChronicleCommandResult<ChronicleNotebook>>()
+        dispatch(ChronicleCommand.UpdateNotebookAppearance(notebookId, appearance, reply))
         return reply.await()
     }
 
@@ -126,7 +138,7 @@ class ChronicleCore(
         return reply.await()
     }
 
-    internal suspend fun getNotebook(notebookId: String): ChronicleNotebook? {
+    suspend fun getNotebook(notebookId: String): ChronicleNotebook? {
         val reply = CompletableDeferred<ChronicleNotebook?>()
         dispatch(ChronicleCommand.GetNotebook(notebookId, reply))
         return reply.await()
@@ -147,6 +159,7 @@ class ChronicleCore(
         val message = e.message ?: "unknown error"
         val operation = when (command) {
             is ChronicleCommand.CreateNotebook -> "CreateNotebook"
+            is ChronicleCommand.UpdateNotebookAppearance -> "UpdateNotebookAppearance"
             is ChronicleCommand.RenameNotebook -> "RenameNotebook"
             is ChronicleCommand.DeleteNotebook -> "DeleteNotebook"
             is ChronicleCommand.CreateNote -> "CreateNote"
@@ -157,6 +170,8 @@ class ChronicleCore(
         emitFailure(operation, message)
         when (command) {
             is ChronicleCommand.CreateNotebook -> command.reply.complete(ChronicleCommandResult.Failure(message))
+            is ChronicleCommand.UpdateNotebookAppearance ->
+                command.reply.complete(ChronicleCommandResult.Failure(message))
             is ChronicleCommand.RenameNotebook -> command.reply.complete(ChronicleCommandResult.Failure(message))
             is ChronicleCommand.DeleteNotebook -> command.reply.complete(ChronicleCommandResult.Failure(message))
             is ChronicleCommand.CreateNote -> command.reply.complete(ChronicleCommandResult.Failure(message))
@@ -174,6 +189,7 @@ class ChronicleCore(
     private suspend fun handle(command: ChronicleCommand) {
         when (command) {
             is ChronicleCommand.CreateNotebook -> handleCreateNotebook(command)
+            is ChronicleCommand.UpdateNotebookAppearance -> handleUpdateNotebookAppearance(command)
             is ChronicleCommand.RenameNotebook -> handleRenameNotebook(command)
             is ChronicleCommand.DeleteNotebook -> handleDeleteNotebook(command)
             is ChronicleCommand.CreateNote -> handleCreateNote(command)
@@ -191,7 +207,8 @@ class ChronicleCore(
         val dirPath = notebookPath(notebookId)
         if (!fileSystem.exists(dirPath)) return null
         val noteIds = db.listNotes(notebookId).map { it.noteId }
-        return ChronicleNotebook(notebookId = notebookId, noteIds = noteIds)
+        val appearance = loadNotebookAppearance(fileSystem, notesRoot, notebookId) ?: NotebookAppearance.Default
+        return ChronicleNotebook(notebookId = notebookId, noteIds = noteIds, appearance = appearance)
     }
 
     private suspend fun handleCreateNotebook(command: ChronicleCommand.CreateNotebook) {
@@ -212,9 +229,25 @@ class ChronicleCore(
         }
         // DB step: no notebook table; nothing to do
         if (created) {
+            val appearance = command.initialAppearance ?: NotebookAppearance.Default
+            saveNotebookAppearance(fileSystem, notesRoot, notebookId, appearance)
             emit(ChronicleEvent.NotebookCreated(notebookId = notebookId))
+        } else if (command.initialAppearance != null && !fileSystem.exists(notebookAppearancePath(notesRoot, notebookId))) {
+            saveNotebookAppearance(fileSystem, notesRoot, notebookId, command.initialAppearance)
         }
         val notebook = buildNotebookFromFs(notebookId)!!
+        command.reply.complete(ChronicleCommandResult.Success(notebook))
+    }
+
+    private suspend fun handleUpdateNotebookAppearance(command: ChronicleCommand.UpdateNotebookAppearance) {
+        val dirPath = notebookPath(command.notebookId)
+        if (!fileSystem.exists(dirPath)) {
+            emitFailure("UpdateNotebookAppearance", "notebook not found")
+            command.reply.complete(ChronicleCommandResult.Failure("notebook not found"))
+            return
+        }
+        saveNotebookAppearance(fileSystem, notesRoot, command.notebookId, command.appearance)
+        val notebook = buildNotebookFromFs(command.notebookId)!!
         command.reply.complete(ChronicleCommandResult.Success(notebook))
     }
 
@@ -551,7 +584,7 @@ class ChronicleCore(
         val list = fileSystem.listDirectory(notesRoot)
             .filter { it.isDirectory }
             .map { it.name }
-            .map { id -> ChronicleNotebook(notebookId = id, noteIds = db.listNotes(id).map { it.noteId }) }
+            .mapNotNull { id -> buildNotebookFromFs(id) }
         command.reply.complete(list)
     }
 

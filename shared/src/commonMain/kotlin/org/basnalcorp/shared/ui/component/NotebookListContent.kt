@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,10 +34,13 @@ fun ChronicleNotebookListColumn(
         verticalArrangement = Arrangement.spacedBy(DesignSpacing.sectionSpacing)
     ) {
         items(notebooks, key = { it.notebookId }) { notebook ->
-            NotebookCard(
-                notebook = notebook,
+            val title = notebook.notebookId.ifBlank { "Untitled" }
+            BoundNotebookCoverCard(
+                title = title,
+                pageCount = notebook.noteIds.size,
+                appearance = notebook.appearance,
+                onClick = { onNotebookClick(notebook) },
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { onNotebookClick(notebook) }
             )
         }
     }
@@ -62,12 +64,12 @@ fun ChronicleNotebookGrid(
         horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        itemsIndexed(notebooks, key = { _, nb -> nb.notebookId }) { index, notebook ->
+        items(notebooks, key = { nb -> nb.notebookId }) { notebook ->
             val title = notebook.notebookId.ifBlank { "Untitled" }
             BoundNotebookCoverCard(
                 title = title,
                 pageCount = notebook.noteIds.size,
-                coverIndex = index,
+                appearance = notebook.appearance,
                 onClick = { onNotebookClick(notebook) },
                 modifier = Modifier.fillMaxWidth(),
             )

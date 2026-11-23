@@ -7,7 +7,8 @@ package org.basnalcorp.shared.systems.chroniclecore
  */
 data class ChronicleNotebook(
     val notebookId: String,
-    val noteIds: List<Long>
+    val noteIds: List<Long>,
+    val appearance: NotebookAppearance = NotebookAppearance.Default,
 )
 
 data class ChronicleNoteMeta(
