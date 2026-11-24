@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS note_tfidf_state (
+  note_id INTEGER PRIMARY KEY NOT NULL,
+  content_hash TEXT NOT NULL,
+  source TEXT NOT NULL,
+  indexed_at INTEGER NOT NULL
+);

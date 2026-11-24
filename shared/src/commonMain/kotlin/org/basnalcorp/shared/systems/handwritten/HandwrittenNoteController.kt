@@ -88,6 +88,26 @@ class HandwrittenNoteController(
         scheduleDebouncedAutosave()
     }
 
+    /**
+     * Whole-stroke eraser: removes any stroke that has a point within [radius] of (x, y)
+     * in logical page coordinates.
+     */
+    fun eraseNear(x: Float, y: Float, radius: Float) {
+        val r2 = radius * radius
+        val current = _strokes.value
+        val remaining = current.filterNot { stroke ->
+            stroke.points.any { p ->
+                val dx = p.x - x
+                val dy = p.y - y
+                dx * dx + dy * dy <= r2
+            }
+        }
+        if (remaining.size != current.size) {
+            _strokes.value = remaining
+            scheduleDebouncedAutosave()
+        }
+    }
+
     suspend fun loadNote(fallbackMeta: ChronicleNoteMeta? = null) {
         if (!isReady || chronicleCore == null || chronicleFileSystem == null) return
 

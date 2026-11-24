@@ -6,14 +6,20 @@ import androidx.work.WorkerParameters
 import com.originb.inkwisenote2.common.Logger
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrProcessResult
+import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
+import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
+import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
+import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 
 /**
  * OCR worker for Chronicle handwritten notes. Delegates to shared [IOcrSystem].
+ * On [OcrProcessResult.Written], indexes OCR text into [ITfIdfSystem].
  */
 class ChronicleHandwrittenOcrWorker(
     context: Context,
     workerParams: WorkerParameters,
     private val ocrSystem: IOcrSystem,
+    private val tfIdfSystem: ITfIdfSystem,
 ) : CoroutineWorker(context, workerParams) {
     private val logger = Logger("ChronicleHandwrittenOcrWorker")
 
@@ -26,6 +32,24 @@ class ChronicleHandwrittenOcrWorker(
         return when (val outcome = ocrSystem.processHandwrittenNote(notesRoot, notebookId, noteId)) {
             is OcrProcessResult.Written -> {
                 logger.debug("Saved Chronicle OCR for note $noteId")
+                when (
+                    val indexResult = tfIdfSystem.indexDocument(
+                        TfIdfDocument(
+                            noteId = noteId,
+                            text = outcome.sidecar.text,
+                            contentHash = outcome.sidecar.strokesHash,
+                            source = TfIdfSource.OcrSidecar,
+                        )
+                    )
+                ) {
+                    is TfIdfIndexResult.Indexed ->
+                        logger.debug("TF-IDF indexed note $noteId terms=${indexResult.termCount}")
+                    is TfIdfIndexResult.SkippedUnchanged ->
+                        logger.debug("TF-IDF skipped unchanged note $noteId")
+                    is TfIdfIndexResult.Failed ->
+                        logger.error("TF-IDF index failed for note $noteId: ${indexResult.message}")
+                    is TfIdfIndexResult.Removed -> Unit
+                }
                 Result.success()
             }
             is OcrProcessResult.SkippedUnchanged -> {

@@ -37,6 +37,10 @@ import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrProcessResult
+import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
+import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
+import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
+import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.nav.Route
@@ -57,6 +61,7 @@ fun ChronicleHandwrittenNoteScreen(
     notesRoot: String?,
     configurationSystem: IConfigurationSystem? = null,
     ocrSystem: IOcrSystem? = null,
+    tfIdfSystem: ITfIdfSystem? = null,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
     onShowToast: ((String) -> Unit)? = null,
@@ -85,6 +90,7 @@ fun ChronicleHandwrittenNoteScreen(
     var viewMode by remember { mutableStateOf(NoteViewMode.Ink) }
     var ocrText by remember { mutableStateOf<String?>(null) }
     var ocrBusy by remember { mutableStateOf(false) }
+    var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
     val scope = rememberCoroutineScope()
 
     fun refreshOcrText() {
@@ -97,14 +103,49 @@ fun ChronicleHandwrittenNoteScreen(
         ocrText = system.readSidecar(root, notebookId, noteId)?.text
     }
 
+    fun refreshTfIdfTerms() {
+        val system = tfIdfSystem ?: return
+        topTfIdfTerms = system.getTfIdf(noteId)
+            .entries
+            .sortedByDescending { it.value }
+            .take(10)
+            .map { it.key to it.value }
+    }
+
+    suspend fun indexOcrSidecar(noteId: Long, text: String, contentHash: String): String? {
+        val system = tfIdfSystem ?: return null
+        return when (
+            val result = system.indexDocument(
+                TfIdfDocument(
+                    noteId = noteId,
+                    text = text,
+                    contentHash = contentHash,
+                    source = TfIdfSource.OcrSidecar,
+                )
+            )
+        ) {
+            is TfIdfIndexResult.Indexed -> {
+                refreshTfIdfTerms()
+                "Indexed ${result.termCount} terms"
+            }
+            is TfIdfIndexResult.SkippedUnchanged -> {
+                refreshTfIdfTerms()
+                "TF-IDF already up to date"
+            }
+            is TfIdfIndexResult.Failed -> "TF-IDF failed: ${result.message}"
+            is TfIdfIndexResult.Removed -> null
+        }
+    }
+
     LaunchedEffect(controller, notebookId, noteId, chronicleCore) {
         val fallback = chronicleCore?.listNotes(notebookId)?.find { it.noteId == noteId }
         controller.loadNote(fallbackMeta = fallback)
     }
 
-    LaunchedEffect(viewMode, notebookId, noteId, ocrSystem, notesRoot) {
+    LaunchedEffect(viewMode, notebookId, noteId, ocrSystem, notesRoot, tfIdfSystem) {
         if (viewMode == NoteViewMode.Text) {
             refreshOcrText()
+            refreshTfIdfTerms()
         }
     }
 
@@ -123,7 +164,10 @@ fun ChronicleHandwrittenNoteScreen(
                 onToggleViewMode = {
                     viewMode = if (viewMode == NoteViewMode.Ink) NoteViewMode.Text else NoteViewMode.Ink
                 },
-                onRefreshOcr = { refreshOcrText() },
+                onRefreshOcr = {
+                    refreshOcrText()
+                    refreshTfIdfTerms()
+                },
                 onRunOcrNow = {
                     val root = notesRoot
                     val system = ocrSystem
@@ -137,10 +181,18 @@ fun ChronicleHandwrittenNoteScreen(
                             when (val result = system.processHandwrittenNote(root, notebookId, noteId)) {
                                 is OcrProcessResult.Written -> {
                                     ocrText = result.sidecar.text
-                                    onShowToast?.invoke("OCR updated")
+                                    val indexMsg = indexOcrSidecar(
+                                        noteId = noteId,
+                                        text = result.sidecar.text,
+                                        contentHash = result.sidecar.strokesHash,
+                                    )
+                                    onShowToast?.invoke(
+                                        if (indexMsg != null) "OCR updated · $indexMsg" else "OCR updated"
+                                    )
                                 }
                                 is OcrProcessResult.SkippedUnchanged -> {
                                     ocrText = result.sidecar.text
+                                    refreshTfIdfTerms()
                                     onShowToast?.invoke("OCR already up to date")
                                 }
                                 is OcrProcessResult.SkippedEmptyStrokes -> {
@@ -169,6 +221,7 @@ fun ChronicleHandwrittenNoteScreen(
             NoteViewMode.Text -> OcrTextPane(
                 text = ocrText,
                 busy = ocrBusy,
+                topTfIdfTerms = topTfIdfTerms,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
@@ -258,6 +311,7 @@ private fun NoteEditorContent(
     val isLoaded by controller.isLoaded.collectAsState()
     val strokes by controller.strokes.collectAsState()
     val penConfig by controller.penConfig.collectAsState()
+    val currentTool by controller.currentTool.collectAsState()
 
     if (!isLoaded || !controller.isReady) {
         Text(
@@ -270,6 +324,8 @@ private fun NoteEditorContent(
             modifier = modifier,
             strokes = strokes,
             onStrokeCommitted = controller::onStrokeCommitted,
+            onEraseNear = controller::eraseNear,
+            tool = currentTool,
             config = controller.config,
             penConfig = penConfig,
         )
@@ -280,6 +336,7 @@ private fun NoteEditorContent(
 private fun OcrTextPane(
     text: String?,
     busy: Boolean,
+    topTfIdfTerms: List<Pair<String, Double>>,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -307,6 +364,21 @@ private fun OcrTextPane(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState()),
                 ) {
+                    if (topTfIdfTerms.isNotEmpty()) {
+                        Text(
+                            text = "TF-IDF top terms",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = topTfIdfTerms.joinToString(" · ") { (term, score) ->
+                                "$term (${(score * 1000.0).toInt() / 1000.0})"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
                     Text(
                         text = text,
                         style = MaterialTheme.typography.bodyLarge,

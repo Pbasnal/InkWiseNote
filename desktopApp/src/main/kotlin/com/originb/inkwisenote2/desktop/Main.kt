@@ -62,6 +62,7 @@ fun main() {
                     notesRoot = shell.notesRoot,
                     configurationSystem = shell.configurationSystem,
                     ocrSystem = shell.ocrSystem,
+                    tfIdfSystem = shell.tfIdfSystem,
                 )
             }
         }

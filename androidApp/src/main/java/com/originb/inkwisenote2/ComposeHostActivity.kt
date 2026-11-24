@@ -74,6 +74,7 @@ class ComposeHostActivity : ComponentActivity() {
                     notesRoot = shell.notesRoot,
                     configurationSystem = shell.configurationSystem,
                     ocrSystem = shell.ocrSystem,
+                    tfIdfSystem = shell.tfIdfSystem,
                     onHandwrittenNoteSaved = { workScheduler.scheduleHandwrittenOcr(it) }
                 )
             }

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.time.Clock
 
 private val DotGridSpacing = 24.dp
+private const val DefaultEraserRadiusPx = 30f
 
 /**
  * Chronicle handwritten surface. Strokes are stored in a fixed logical page ([HandwrittenConfig.canvasWidth] × [HandwrittenConfig.canvasHeight]),
@@ -38,6 +39,8 @@ fun DrawingSurface(
     modifier: Modifier = Modifier,
     strokes: List<Stroke> = emptyList(),
     onStrokeCommitted: (Stroke) -> Unit,
+    onEraseNear: (x: Float, y: Float, radius: Float) -> Unit = { _, _, _ -> },
+    tool: DrawingTool = DrawingTool.Pen,
     config: HandwrittenConfig = HandwrittenConfig.default(),
     penConfig: PenConfig = PenConfig(config.defaultColor, config.defaultThickness),
 ) {
@@ -47,14 +50,15 @@ fun DrawingSurface(
     val chromeColor = ArchivalStudioPalette.MatCenter
     val paperGrainBrush = rememberTiledBrush(ArchivalImageResources.PaperGrain)
     val inProgress = remember { mutableStateListOf<StrokePoint>() }
+    val eraserRadius = remember(penConfig.width) {
+        maxOf(penConfig.width * 4f, DefaultEraserRadiusPx)
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(penConfig, logicalSize) {
-                    // Start ink on pointer-down (no touch-slop wait). detectDragGestures
-                    // delayed the first points until movement exceeded slop.
+                .pointerInput(penConfig, logicalSize, tool, eraserRadius) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         if (size.width <= 0 || size.height <= 0) return@awaitEachGesture
@@ -65,6 +69,25 @@ fun DrawingSurface(
                         if (!pageRect.contains(down.position)) return@awaitEachGesture
 
                         down.consume()
+
+                        if (tool == DrawingTool.Eraser) {
+                            eraseAt(down.position, transform, eraserRadius, onEraseNear)
+                            do {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (change.pressed) {
+                                    if (pageRect.contains(change.position)) {
+                                        eraseAt(change.position, transform, eraserRadius, onEraseNear)
+                                    }
+                                    change.consume()
+                                } else {
+                                    change.consume()
+                                    break
+                                }
+                            } while (true)
+                            return@awaitEachGesture
+                        }
+
                         inProgress.clear()
                         inProgress.add(down.position.toLogicalPoint(transform))
 
@@ -112,7 +135,7 @@ fun DrawingSurface(
                 clipRect(0f, 0f, logicalSize.width, logicalSize.height) {
                     drawArchivalDotGrid(DotGridSpacing.toPx())
                     strokes.forEach { stroke -> drawStroke(stroke) }
-                    if (inProgress.isNotEmpty()) {
+                    if (tool == DrawingTool.Pen && inProgress.isNotEmpty()) {
                         drawStroke(
                             Stroke(
                                 color = penConfig.color,
@@ -125,6 +148,16 @@ fun DrawingSurface(
             }
         }
     }
+}
+
+private fun eraseAt(
+    screenOffset: Offset,
+    transform: ViewportTransform,
+    radius: Float,
+    onEraseNear: (x: Float, y: Float, radius: Float) -> Unit,
+) {
+    val logical = transform.screenToLogical(screenOffset)
+    onEraseNear(logical.x, logical.y, radius)
 }
 
 private fun ViewportTransform.logicalPageScreenRect(): Rect = Rect(

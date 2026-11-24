@@ -11,6 +11,7 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
+import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
 
 /**
  * Facade for UI hosts so Activities/Windows do not manually resolve each Koin dependency.
@@ -27,5 +28,6 @@ data class AppShellDependencies(
     val markdownNoteSystem: MarkdownNoteSystem,
     val configurationSystem: IConfigurationSystem,
     val ocrSystem: IOcrSystem,
+    val tfIdfSystem: ITfIdfSystem,
     val notesRoot: String,
 )

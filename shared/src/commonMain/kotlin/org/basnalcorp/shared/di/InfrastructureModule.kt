@@ -30,6 +30,8 @@ import org.basnalcorp.shared.recognition.createDigitalInkRecognition
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrSystem
+import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
+import org.basnalcorp.shared.systems.tfidf.TfIdfSystem
 import org.basnalcorp.shared.writeTextFile
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -72,6 +74,7 @@ fun infrastructureModule(): Module = module {
     single { MarkdownNoteSystem(get()) }
     single<DigitalInkRecognition> { createDigitalInkRecognition() }
     single { OcrSystem(get(), get()) }.bind<IOcrSystem>()
+    single { TfIdfSystem(get(), get(), get()) }.bind<ITfIdfSystem>()
     single<IConfigurationSystem> {
         val bootstrap = get<BootstrapConfig>()
         ConfigurationSystem(

@@ -20,8 +20,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,8 +35,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,17 +54,27 @@ import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
+import org.basnalcorp.shared.systems.ocr.IOcrSystem
+import org.basnalcorp.shared.systems.ocr.OcrProcessResult
+import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
+import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
+import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
+import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.nav.Route
-import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignRadius
 import org.basnalcorp.shared.ui.theme.DesignSpacing
+
+private enum class NotebookPageViewMode {
+    Ink,
+    Text,
+}
 
 /**
  * Chronicle notebook: one handwritten [DrawingSurface] per page in a horizontal pager.
@@ -74,6 +89,8 @@ fun ChronicleNotebookScreen(
     chronicleFileSystem: ChronicleFileSystem? = null,
     notesRoot: String? = null,
     configurationSystem: IConfigurationSystem? = null,
+    ocrSystem: IOcrSystem? = null,
+    tfIdfSystem: ITfIdfSystem? = null,
     controller: ChronicleNotebookController? = null,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
@@ -106,6 +123,8 @@ fun ChronicleNotebookScreen(
         chronicleFileSystem = chronicleFileSystem,
         notesRoot = notesRoot,
         configurationSystem = configurationSystem,
+        ocrSystem = ocrSystem,
+        tfIdfSystem = tfIdfSystem,
         isCompact = isCompact,
         onBack = onBack,
         onNavigate = onNavigate,
@@ -121,6 +140,8 @@ private fun ChronicleNotebookHorizontalLayout(
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
     configurationSystem: IConfigurationSystem?,
+    ocrSystem: IOcrSystem?,
+    tfIdfSystem: ITfIdfSystem?,
     isCompact: Boolean,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
@@ -132,6 +153,10 @@ private fun ChronicleNotebookHorizontalLayout(
     val isLoading by controller.isLoading.collectAsState()
     val notes by controller.notes.collectAsState()
     val currentTool by controller.currentTool.collectAsState()
+    var viewMode by remember { mutableStateOf(NotebookPageViewMode.Ink) }
+    var ocrText by remember { mutableStateOf<String?>(null) }
+    var ocrBusy by remember { mutableStateOf(false) }
+    var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
 
     val totalPages = notes.size + 1
     val pagerState = rememberPagerState(
@@ -157,6 +182,42 @@ private fun ChronicleNotebookHorizontalLayout(
     }
 
     val editingPage = pagerState.currentPage < notes.size
+    val activeNote = notes.getOrNull(pagerState.currentPage)
+    val ocrAvailable = ocrSystem != null && notesRoot != null
+
+    fun refreshOcrText(noteId: Long) {
+        val root = notesRoot
+        val system = ocrSystem
+        if (root == null || system == null) {
+            ocrText = null
+            return
+        }
+        ocrText = system.readSidecar(root, controller.notebookId, noteId)?.text
+    }
+
+    fun refreshTfIdfTerms(noteId: Long) {
+        val system = tfIdfSystem ?: return
+        topTfIdfTerms = system.getTfIdf(noteId)
+            .entries
+            .sortedByDescending { it.value }
+            .take(10)
+            .map { it.key to it.value }
+    }
+
+    LaunchedEffect(viewMode, activeNote?.noteId, ocrSystem, notesRoot, tfIdfSystem) {
+        val noteId = activeNote?.noteId
+        if (viewMode == NotebookPageViewMode.Text && noteId != null) {
+            refreshOcrText(noteId)
+            refreshTfIdfTerms(noteId)
+        }
+    }
+
+    LaunchedEffect(pagerState.currentPage) {
+        if (pagerState.currentPage >= notes.size) {
+            viewMode = NotebookPageViewMode.Ink
+        }
+    }
+
     val pageTitle = when {
         !editingPage -> controller.notebookId
         notes.isEmpty() -> controller.notebookId
@@ -178,16 +239,114 @@ private fun ChronicleNotebookHorizontalLayout(
                 },
                 actions = {
                     if (editingPage) {
-                        NotebookToolAction(
-                            label = "Pen",
-                            isSelected = currentTool == DrawingTool.Pen,
-                            onClick = { controller.selectTool(DrawingTool.Pen) }
-                        )
-                        NotebookToolAction(
-                            label = "Eraser",
-                            isSelected = currentTool == DrawingTool.Eraser,
-                            onClick = { controller.selectTool(DrawingTool.Eraser) }
-                        )
+                        if (viewMode == NotebookPageViewMode.Ink) {
+                            NotebookToolAction(
+                                label = "Pen",
+                                isSelected = currentTool == DrawingTool.Pen,
+                                onClick = { controller.selectTool(DrawingTool.Pen) }
+                            )
+                            NotebookToolAction(
+                                label = "Eraser",
+                                isSelected = currentTool == DrawingTool.Eraser,
+                                onClick = { controller.selectTool(DrawingTool.Eraser) }
+                            )
+                        } else if (ocrAvailable) {
+                            NotebookToolAction(
+                                label = "Refresh",
+                                isSelected = false,
+                                onClick = {
+                                    activeNote?.noteId?.let {
+                                        refreshOcrText(it)
+                                        refreshTfIdfTerms(it)
+                                    }
+                                },
+                            )
+                            NotebookToolAction(
+                                label = if (ocrBusy) "OCR…" else "Run OCR",
+                                isSelected = false,
+                                onClick = {
+                                    if (ocrBusy) return@NotebookToolAction
+                                    val root = notesRoot
+                                    val system = ocrSystem
+                                    val noteId = activeNote?.noteId
+                                    if (root == null || system == null || noteId == null) {
+                                        onShowToast?.invoke("OCR not available")
+                                        return@NotebookToolAction
+                                    }
+                                    scope.launch {
+                                        ocrBusy = true
+                                        try {
+                                            when (
+                                                val result = system.processHandwrittenNote(
+                                                    root,
+                                                    controller.notebookId,
+                                                    noteId,
+                                                )
+                                            ) {
+                                                is OcrProcessResult.Written -> {
+                                                    ocrText = result.sidecar.text
+                                                    val indexMsg = tfIdfSystem?.let { tf ->
+                                                        when (
+                                                            val indexed = tf.indexDocument(
+                                                                TfIdfDocument(
+                                                                    noteId = noteId,
+                                                                    text = result.sidecar.text,
+                                                                    contentHash = result.sidecar.strokesHash,
+                                                                    source = TfIdfSource.OcrSidecar,
+                                                                )
+                                                            )
+                                                        ) {
+                                                            is TfIdfIndexResult.Indexed -> {
+                                                                refreshTfIdfTerms(noteId)
+                                                                "Indexed ${indexed.termCount} terms"
+                                                            }
+                                                            is TfIdfIndexResult.SkippedUnchanged -> {
+                                                                refreshTfIdfTerms(noteId)
+                                                                "TF-IDF already up to date"
+                                                            }
+                                                            is TfIdfIndexResult.Failed ->
+                                                                "TF-IDF failed: ${indexed.message}"
+                                                            is TfIdfIndexResult.Removed -> null
+                                                        }
+                                                    }
+                                                    onShowToast?.invoke(
+                                                        if (indexMsg != null) "OCR updated · $indexMsg"
+                                                        else "OCR updated"
+                                                    )
+                                                }
+                                                is OcrProcessResult.SkippedUnchanged -> {
+                                                    ocrText = result.sidecar.text
+                                                    refreshTfIdfTerms(noteId)
+                                                    onShowToast?.invoke("OCR already up to date")
+                                                }
+                                                is OcrProcessResult.SkippedEmptyStrokes -> {
+                                                    ocrText = null
+                                                    onShowToast?.invoke("No strokes to recognize")
+                                                }
+                                                is OcrProcessResult.Failed -> {
+                                                    onShowToast?.invoke(result.message)
+                                                }
+                                            }
+                                        } finally {
+                                            ocrBusy = false
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        if (ocrAvailable) {
+                            NotebookToolAction(
+                                label = if (viewMode == NotebookPageViewMode.Ink) "Text" else "Ink",
+                                isSelected = viewMode == NotebookPageViewMode.Text,
+                                onClick = {
+                                    viewMode = if (viewMode == NotebookPageViewMode.Ink) {
+                                        NotebookPageViewMode.Text
+                                    } else {
+                                        NotebookPageViewMode.Ink
+                                    }
+                                },
+                            )
+                        }
                     }
                     TopBarIconButton(
                         iconText = "📔",
@@ -227,6 +386,7 @@ private fun ChronicleNotebookHorizontalLayout(
                     contentPadding = PaddingValues(horizontal = pagePeek),
                     pageSpacing = 8.dp,
                     beyondViewportPageCount = 1,
+                    userScrollEnabled = viewMode == NotebookPageViewMode.Ink,
                 ) { pageIndex ->
                     if (pageIndex < notes.size) {
                         val note = notes[pageIndex]
@@ -237,6 +397,10 @@ private fun ChronicleNotebookHorizontalLayout(
                                 note = note,
                                 isActive = isActive,
                                 activeTool = currentTool,
+                                viewMode = viewMode,
+                                ocrText = if (isActive) ocrText else null,
+                                ocrBusy = isActive && ocrBusy,
+                                topTfIdfTerms = if (isActive) topTfIdfTerms else emptyList(),
                                 chronicleCore = chronicleCore,
                                 chronicleFileSystem = chronicleFileSystem,
                                 notesRoot = notesRoot,
@@ -315,6 +479,10 @@ private fun NotebookHandwrittenPage(
     note: ChronicleNoteMeta,
     isActive: Boolean,
     activeTool: DrawingTool,
+    viewMode: NotebookPageViewMode,
+    ocrText: String?,
+    ocrBusy: Boolean,
+    topTfIdfTerms: List<Pair<String, Double>>,
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
@@ -386,14 +554,82 @@ private fun NotebookHandwrittenPage(
                     )
                 }
             }
+            viewMode == NotebookPageViewMode.Text && isActive -> {
+                NotebookOcrTextPane(
+                    text = ocrText,
+                    busy = ocrBusy,
+                    topTfIdfTerms = topTfIdfTerms,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             else -> {
                 DrawingSurface(
                     modifier = Modifier.fillMaxSize(),
                     strokes = strokes,
                     onStrokeCommitted = handwrittenController::onStrokeCommitted,
+                    onEraseNear = handwrittenController::eraseNear,
+                    tool = activeTool,
                     config = handwrittenController.config,
                     penConfig = penConfig,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotebookOcrTextPane(
+    text: String?,
+    busy: Boolean,
+    topTfIdfTerms: List<Pair<String, Double>>,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .background(ArchivalStudioPalette.PaperIvory)
+            .padding(16.dp),
+    ) {
+        when {
+            busy -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            text.isNullOrBlank() -> {
+                Text(
+                    text = "No OCR text yet — write on the page, wait for autosave (or tap Run OCR), then switch back.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopStart),
+                )
+            }
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (topTfIdfTerms.isNotEmpty()) {
+                        Text(
+                            text = "TF-IDF top terms",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = topTfIdfTerms.joinToString(" · ") { (term, score) ->
+                                "$term (${(score * 1000.0).toInt() / 1000.0})"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
     }
