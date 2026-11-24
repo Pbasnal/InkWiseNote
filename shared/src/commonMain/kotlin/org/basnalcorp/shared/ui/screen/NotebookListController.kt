@@ -15,6 +15,7 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
 import org.basnalcorp.shared.systems.chroniclecore.NotebookAppearance
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.nav.sanitizeNotebookName
 import kotlin.time.Clock
 
 /**
@@ -126,6 +127,37 @@ class NotebookListController(
                 notebookId = notebook.notebookId
             )
         )
+    }
+
+    fun renameChronicleNotebook(notebook: ChronicleNotebook, newName: String) {
+        val newId = sanitizeNotebookName(newName)
+        if (newId == null) {
+            onShowToast?.invoke("Invalid notebook name")
+            return
+        }
+        if (newId == notebook.notebookId) return
+
+        scope.launch {
+            val renameCore = chronicleCore
+            if (renameCore == null) {
+                onShowToast?.invoke("Rename not available")
+                return@launch
+            }
+            when (val result = renameCore.renameNotebook(notebook.notebookId, newId)) {
+                is ChronicleCommandResult.Success -> {
+                    if (stateHolder != null) {
+                        stateHolder.refreshChronicleNotebooks()
+                    } else {
+                        loadNotebooks()
+                    }
+                    onShowToast?.invoke("Renamed to $newId")
+                }
+                is ChronicleCommandResult.Failure ->
+                    onShowToast?.invoke("Rename failed: ${result.message}")
+                is ChronicleCommandResult.FailButRetry ->
+                    onShowToast?.invoke("Rename retry: ${result.message}")
+            }
+        }
     }
 
     fun openSmartNotebook(notebook: SmartNotebook) {

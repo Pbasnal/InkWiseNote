@@ -12,6 +12,7 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNoteMeta
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.nav.sanitizeNotebookName
 import kotlin.time.Clock
 
 /**
@@ -19,14 +20,18 @@ import kotlin.time.Clock
  * Manages the handwritten pages of a Chronicle notebook, page flipping, and adding new pages directly.
  */
 class ChronicleNotebookController(
-    val notebookId: String,
+    notebookId: String,
     val chronicleCore: ChronicleCore?,
     val chronicleFileSystem: ChronicleFileSystem? = null,
     val notesRoot: String? = null,
     val scope: CoroutineScope,
     val onNavigate: (Route) -> Unit,
-    val onShowToast: ((String) -> Unit)? = null
+    val onShowToast: ((String) -> Unit)? = null,
+    private val onNotebookRenamed: ((oldId: String, newId: String, selectedNoteId: Long?) -> Unit)? = null,
 ) {
+    private val _notebookId = MutableStateFlow(notebookId)
+    val notebookId: StateFlow<String> = _notebookId.asStateFlow()
+
     // --- Fine-Grained StateFlows (UI subscribes independently) ---
     private val _notes = MutableStateFlow<List<ChronicleNoteMeta>>(emptyList())
     val notes: StateFlow<List<ChronicleNoteMeta>> = _notes.asStateFlow()
@@ -51,10 +56,11 @@ class ChronicleNotebookController(
         val core = chronicleCore ?: run {
             return
         }
+        val id = _notebookId.value
         scope.launch {
             _isLoading.value = true
             try {
-                val list = core.listNotes(notebookId)
+                val list = core.listNotes(id)
                 if (list.isEmpty()) {
                     // Automatically create Page 1 so the user can start writing immediately!
                     addNewHandwrittenPage()
@@ -73,6 +79,33 @@ class ChronicleNotebookController(
                 onShowToast?.invoke("Error loading notes: ${e.message}")
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    fun renameNotebook(newName: String) {
+        val core = chronicleCore ?: run {
+            onShowToast?.invoke("Rename not available")
+            return
+        }
+        val newId = sanitizeNotebookName(newName) ?: run {
+            onShowToast?.invoke("Invalid notebook name")
+            return
+        }
+        val oldId = _notebookId.value
+        if (newId == oldId) return
+        scope.launch {
+            when (val result = core.renameNotebook(oldId, newId)) {
+                is ChronicleCommandResult.Success -> {
+                    _notebookId.value = newId
+                    val selectedNoteId = _notes.value.getOrNull(_currentPageIndex.value)?.noteId
+                    onNotebookRenamed?.invoke(oldId, newId, selectedNoteId)
+                    onShowToast?.invoke("Renamed to $newId")
+                }
+                is ChronicleCommandResult.Failure ->
+                    onShowToast?.invoke("Rename failed: ${result.message}")
+                is ChronicleCommandResult.FailButRetry ->
+                    onShowToast?.invoke("Rename retry: ${result.message}")
             }
         }
     }
@@ -105,8 +138,9 @@ class ChronicleNotebookController(
             val creationTime = Clock.System.now().toEpochMilliseconds()
             val pageNumber = _notes.value.size + 1
             val title = "Page $pageNumber"
+            val id = _notebookId.value
             when (val result = core.createNote(
-                notebookId = notebookId,
+                notebookId = id,
                 title = title,
                 body = "",
                 optionalFrontmatter = mapOf(
@@ -115,7 +149,7 @@ class ChronicleNotebookController(
                 )
             )) {
                 is ChronicleCommandResult.Success -> {
-                    val list = core.listNotes(notebookId)
+                    val list = core.listNotes(id)
                     _notes.value = list
                     val newIndex = list.indexOfFirst { it.noteId == result.value.noteId }
                     if (newIndex >= 0) {

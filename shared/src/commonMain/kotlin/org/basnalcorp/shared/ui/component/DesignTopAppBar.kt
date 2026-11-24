@@ -27,10 +27,37 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Top app bar per design.json: height 56.dp, transparent bg, title left-aligned, icon size 24.dp.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DesignTopAppBar(
     title: String,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable (() -> Unit)? = null,
+    showArchivalBrandMark: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    DesignTopAppBar(
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium,
+                color = if (showArchivalBrandMark) {
+                    ArchivalStudioPalette.IronGallInk
+                } else {
+                    MaterialTheme.colorScheme.onBackground
+                },
+            )
+        },
+        modifier = modifier,
+        navigationIcon = navigationIcon,
+        showArchivalBrandMark = showArchivalBrandMark,
+        actions = actions,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DesignTopAppBar(
+    title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable (() -> Unit)? = null,
     showArchivalBrandMark: Boolean = false,
@@ -48,15 +75,7 @@ fun DesignTopAppBar(
                             .padding(end = 10.dp),
                     )
                 }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = if (showArchivalBrandMark) {
-                        ArchivalStudioPalette.IronGallInk
-                    } else {
-                        MaterialTheme.colorScheme.onBackground
-                    },
-                )
+                title()
             }
         },
         modifier = modifier.height(DesignComponents.topBarHeight),
@@ -91,4 +110,3 @@ fun TopBarIconButton(
         }
     }
 }
-

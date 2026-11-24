@@ -180,12 +180,14 @@ internal fun NotebookListContent(
             ChronicleNotebookListColumn(
                 notebooks = notebooks,
                 onNotebookClick = controller::openChronicleNotebook,
+                onNotebookRename = controller::renameChronicleNotebook,
                 modifier = modifier
             )
         } else {
             ChronicleNotebookGrid(
                 notebooks = notebooks,
                 onNotebookClick = controller::openChronicleNotebook,
+                onNotebookRename = controller::renameChronicleNotebook,
                 minColumnSize = libraryGridMinDp.dp,
                 modifier = modifier
             )

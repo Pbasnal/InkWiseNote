@@ -17,6 +17,7 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.Platform
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.nav.RootNavGraph
+import org.basnalcorp.shared.ui.nav.rewriteNotebookId
 import com.originb.inkwisenote2.common.ComposeRouteExtras
 import com.originb.inkwisenote2.compose.HandwrittenNoteContentAndroid
 import org.basnalcorp.shared.ui.theme.ThemeId
@@ -75,7 +76,11 @@ class ComposeHostActivity : ComponentActivity() {
                     configurationSystem = shell.configurationSystem,
                     ocrSystem = shell.ocrSystem,
                     tfIdfSystem = shell.tfIdfSystem,
-                    onHandwrittenNoteSaved = { workScheduler.scheduleHandwrittenOcr(it) }
+                    onHandwrittenNoteSaved = { workScheduler.scheduleHandwrittenOcr(it) },
+                    onNotebookRenamed = { oldId, newId, selectedNoteId ->
+                        backStack = backStack.rewriteNotebookId(oldId, newId, selectedNoteId)
+                        shell.notebookListStateHolder.refreshChronicleNotebooks()
+                    },
                 )
             }
         }

@@ -21,6 +21,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,6 +46,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -96,6 +104,7 @@ fun ChronicleNotebookScreen(
     onNavigate: (Route) -> Unit,
     onShowToast: ((String) -> Unit)? = null,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null,
+    onNotebookRenamed: ((oldId: String, newId: String, selectedNoteId: Long?) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
 
@@ -107,7 +116,8 @@ fun ChronicleNotebookScreen(
             notesRoot = notesRoot,
             scope = scope,
             onNavigate = onNavigate,
-            onShowToast = onShowToast
+            onShowToast = onShowToast,
+            onNotebookRenamed = onNotebookRenamed,
         )
     }
 
@@ -153,10 +163,15 @@ private fun ChronicleNotebookHorizontalLayout(
     val isLoading by controller.isLoading.collectAsState()
     val notes by controller.notes.collectAsState()
     val currentTool by controller.currentTool.collectAsState()
+    val notebookId by controller.notebookId.collectAsState()
     var viewMode by remember { mutableStateOf(NotebookPageViewMode.Ink) }
     var ocrText by remember { mutableStateOf<String?>(null) }
     var ocrBusy by remember { mutableStateOf(false) }
     var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
+    var editingTitle by remember { mutableStateOf(false) }
+    var draftTitle by remember(notebookId) { mutableStateOf(notebookId) }
+    var titleHadFocus by remember { mutableStateOf(false) }
+    val titleFocusRequester = remember { FocusRequester() }
 
     val totalPages = notes.size + 1
     val pagerState = rememberPagerState(
@@ -192,7 +207,7 @@ private fun ChronicleNotebookHorizontalLayout(
             ocrText = null
             return
         }
-        ocrText = system.readSidecar(root, controller.notebookId, noteId)?.text
+        ocrText = system.readSidecar(root, notebookId, noteId)?.text
     }
 
     fun refreshTfIdfTerms(noteId: Long) {
@@ -218,12 +233,30 @@ private fun ChronicleNotebookHorizontalLayout(
         }
     }
 
-    val pageTitle = when {
-        !editingPage -> controller.notebookId
-        notes.isEmpty() -> controller.notebookId
+    val pageSuffix = when {
+        !editingPage || notes.isEmpty() -> null
         else -> {
             val page = pagerState.currentPage + 1
-            "${controller.notebookId} · Page $page / ${notes.size}"
+            " · Page $page / ${notes.size}"
+        }
+    }
+
+    fun commitTitleEdit() {
+        if (!editingTitle) return
+        editingTitle = false
+        titleHadFocus = false
+        val next = draftTitle.trim()
+        if (next.isNotEmpty() && next != notebookId) {
+            controller.renameNotebook(next)
+        } else {
+            draftTitle = notebookId
+        }
+    }
+
+    LaunchedEffect(editingTitle) {
+        if (editingTitle) {
+            titleHadFocus = false
+            titleFocusRequester.requestFocus()
         }
     }
 
@@ -231,7 +264,42 @@ private fun ChronicleNotebookHorizontalLayout(
         modifier = modifier.fillMaxSize(),
         topBar = {
             DesignTopAppBar(
-                title = pageTitle,
+                title = {
+                    if (editingTitle) {
+                        BasicTextField(
+                            value = draftTitle,
+                            onValueChange = { draftTitle = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(titleFocusRequester)
+                                .onFocusChanged { state ->
+                                    if (state.isFocused) {
+                                        titleHadFocus = true
+                                    } else if (titleHadFocus) {
+                                        commitTitleEdit()
+                                    }
+                                },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.headlineMedium.copy(
+                                color = MaterialTheme.colorScheme.onBackground,
+                            ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { commitTitleEdit() }),
+                        )
+                    } else {
+                        Text(
+                            text = notebookId + (pageSuffix ?: ""),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.clickable {
+                                draftTitle = notebookId
+                                editingTitle = true
+                            },
+                            maxLines = 1,
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Text("←", style = MaterialTheme.typography.bodyLarge)
@@ -279,7 +347,7 @@ private fun ChronicleNotebookHorizontalLayout(
                                             when (
                                                 val result = system.processHandwrittenNote(
                                                     root,
-                                                    controller.notebookId,
+                                                    notebookId,
                                                     noteId,
                                                 )
                                             ) {
@@ -351,7 +419,7 @@ private fun ChronicleNotebookHorizontalLayout(
                     TopBarIconButton(
                         iconText = "📔",
                         onClick = {
-                            onNavigate(Route.ChronicleNotebookAppearance(notebookId = controller.notebookId))
+                            onNavigate(Route.ChronicleNotebookAppearance(notebookId = notebookId))
                         },
                         contentDescription = "Notebook cover"
                     )
@@ -393,7 +461,7 @@ private fun ChronicleNotebookHorizontalLayout(
                         key(note.noteId) {
                             val isActive = pagerState.currentPage == pageIndex
                             NotebookHandwrittenPage(
-                                notebookId = controller.notebookId,
+                                notebookId = notebookId,
                                 note = note,
                                 isActive = isActive,
                                 activeTool = currentTool,
@@ -412,7 +480,7 @@ private fun ChronicleNotebookHorizontalLayout(
                         }
                     } else {
                         AddPagePaperSheet(
-                            notebookId = controller.notebookId,
+                            notebookId = notebookId,
                             nextNumber = notes.size + 1,
                             onClick = controller::addNewHandwrittenPage,
                             modifier = Modifier.fillMaxSize(),

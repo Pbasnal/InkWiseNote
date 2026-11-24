@@ -65,6 +65,7 @@ fun RootNavGraph(
     ocrSystem: IOcrSystem? = null,
     tfIdfSystem: ITfIdfSystem? = null,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null,
+    onNotebookRenamed: ((oldId: String, newId: String, selectedNoteId: Long?) -> Unit)? = null,
 ) {
     val theme = ThemeRegistry.get(themeId)
     MaterialTheme(colorScheme = theme.colorScheme, typography = theme.typography) {
@@ -178,6 +179,7 @@ fun RootNavGraph(
                 onNavigate = onNavigate,
                 onShowToast = onShowToast,
                 onHandwrittenNoteSaved = onHandwrittenNoteSaved,
+                onNotebookRenamed = onNotebookRenamed,
             )
             is Route.ChronicleNoteDetail -> ChronicleNoteDetailScreen(
                 context = context,

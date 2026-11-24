@@ -17,6 +17,7 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.Platform
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.nav.RootNavGraph
+import org.basnalcorp.shared.ui.nav.rewriteNotebookId
 import org.basnalcorp.shared.ui.theme.ThemeId
 import org.basnalcorp.shared.ui.windowSizeClassFromWidth
 import org.koin.java.KoinJavaComponent.get
@@ -63,6 +64,10 @@ fun main() {
                     configurationSystem = shell.configurationSystem,
                     ocrSystem = shell.ocrSystem,
                     tfIdfSystem = shell.tfIdfSystem,
+                    onNotebookRenamed = { oldId, newId, selectedNoteId ->
+                        backStack = backStack.rewriteNotebookId(oldId, newId, selectedNoteId)
+                        shell.notebookListStateHolder.refreshChronicleNotebooks()
+                    },
                 )
             }
         }

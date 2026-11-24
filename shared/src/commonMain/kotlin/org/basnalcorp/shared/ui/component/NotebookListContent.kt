@@ -26,7 +26,8 @@ fun ChronicleNotebookListColumn(
     notebooks: List<ChronicleNotebook>,
     onNotebookClick: (ChronicleNotebook) -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile)
+    contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile),
+    onNotebookRename: ((ChronicleNotebook, String) -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -41,6 +42,9 @@ fun ChronicleNotebookListColumn(
                 appearance = notebook.appearance,
                 onClick = { onNotebookClick(notebook) },
                 modifier = Modifier.fillMaxWidth(),
+                onRename = onNotebookRename?.let { rename ->
+                    { newName -> rename(notebook, newName) }
+                },
             )
         }
     }
@@ -55,7 +59,8 @@ fun ChronicleNotebookGrid(
     onNotebookClick: (ChronicleNotebook) -> Unit,
     modifier: Modifier = Modifier,
     minColumnSize: Dp = 185.dp,
-    contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile)
+    contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile),
+    onNotebookRename: ((ChronicleNotebook, String) -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = minColumnSize),
@@ -72,6 +77,9 @@ fun ChronicleNotebookGrid(
                 appearance = notebook.appearance,
                 onClick = { onNotebookClick(notebook) },
                 modifier = Modifier.fillMaxWidth(),
+                onRename = onNotebookRename?.let { rename ->
+                    { newName -> rename(notebook, newName) }
+                },
             )
         }
     }
