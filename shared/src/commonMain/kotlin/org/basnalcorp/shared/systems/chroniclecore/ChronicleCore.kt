@@ -206,9 +206,16 @@ class ChronicleCore(
     private fun buildNotebookFromFs(notebookId: String): ChronicleNotebook? {
         val dirPath = notebookPath(notebookId)
         if (!fileSystem.exists(dirPath)) return null
-        val noteIds = db.listNotes(notebookId).map { it.noteId }
+        val notes = db.listNotes(notebookId)
+        val noteIds = notes.map { it.noteId }
+        val lastModified = notes.maxOfOrNull { it.lastModified } ?: 0L
         val appearance = loadNotebookAppearance(fileSystem, notesRoot, notebookId) ?: NotebookAppearance.Default
-        return ChronicleNotebook(notebookId = notebookId, noteIds = noteIds, appearance = appearance)
+        return ChronicleNotebook(
+            notebookId = notebookId,
+            noteIds = noteIds,
+            appearance = appearance,
+            lastModified = lastModified,
+        )
     }
 
     private suspend fun handleCreateNotebook(command: ChronicleCommand.CreateNotebook) {
@@ -585,6 +592,7 @@ class ChronicleCore(
             .filter { it.isDirectory }
             .map { it.name }
             .mapNotNull { id -> buildNotebookFromFs(id) }
+            .sortedByDescending { it.lastModified }
         command.reply.complete(list)
     }
 

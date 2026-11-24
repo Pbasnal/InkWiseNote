@@ -70,9 +70,12 @@ class ChronicleNotebookController(
                         val index = list.indexOfFirst { it.noteId == initialSelectedNoteId }
                         if (index >= 0) {
                             _currentPageIndex.value = index
+                        } else {
+                            _currentPageIndex.value = list.lastIndex
                         }
-                    } else if (_currentPageIndex.value >= list.size) {
-                        _currentPageIndex.value = maxOf(0, list.size - 1)
+                    } else {
+                        // Pages are oldest-first; open on the newest page.
+                        _currentPageIndex.value = list.lastIndex
                     }
                 }
             } catch (e: Exception) {

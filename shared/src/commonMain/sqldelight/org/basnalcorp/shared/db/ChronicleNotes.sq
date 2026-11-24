@@ -16,7 +16,7 @@ SELECT * FROM chronicle_notes WHERE note_id = ?;
 
 listChronicleNotesForNotebook:
 SELECT * FROM chronicle_notes WHERE notebook_id = ?
-ORDER BY creation_time DESC;
+ORDER BY creation_time ASC;
 
 listDistinctNotebookIds:
 SELECT DISTINCT notebook_id FROM chronicle_notes;

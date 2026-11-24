@@ -9,6 +9,8 @@ data class ChronicleNotebook(
     val notebookId: String,
     val noteIds: List<Long>,
     val appearance: NotebookAppearance = NotebookAppearance.Default,
+    /** Max note last_modified in this notebook; used for library ordering. */
+    val lastModified: Long = 0L,
 )
 
 data class ChronicleNoteMeta(
