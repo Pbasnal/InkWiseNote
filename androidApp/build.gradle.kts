@@ -14,6 +14,21 @@ file("secrets.properties").takeIf { it.exists() }?.apply {
     FileInputStream(this).use { properties.load(it) }
 }
 
+/**
+ * Pull Compose Multiplatform resources from `:shared` into this app's Android assets.
+ * Needed because the KMP androidLibrary plugin does not package CMP assets transitively.
+ */
+val composeSharedAssets by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
+val copySharedComposeResourcesIntoAppAssets =
+    tasks.register<Copy>("copySharedComposeResourcesIntoAppAssets") {
+        from(composeSharedAssets)
+        into(layout.buildDirectory.dir("generated/composeSharedAssets"))
+    }
+
 android {
     namespace = "com.originb.inkwisenote2"
     compileSdk = 36
@@ -21,6 +36,10 @@ android {
     buildFeatures {
         buildConfig = true
         compose = true
+    }
+
+    sourceSets.getByName("main") {
+        assets.srcDir(layout.buildDirectory.dir("generated/composeSharedAssets"))
     }
 
     packaging {
@@ -89,7 +108,12 @@ kotlin {
     }
 }
 
+tasks.named("preBuild").configure {
+    dependsOn(copySharedComposeResourcesIntoAppAssets)
+}
+
 dependencies {
+    composeSharedAssets(project(path = ":shared", configuration = "composeAndroidAssetsElements"))
     implementation(project(":shared"))
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
     implementation("com.google.android.gms:play-services-base:18.5.0") // Ensure this is added

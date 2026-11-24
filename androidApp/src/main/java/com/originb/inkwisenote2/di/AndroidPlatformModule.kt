@@ -5,11 +5,13 @@ import com.originb.inkwisenote2.bridge.AndroidPlatformWorkScheduler
 import com.originb.inkwisenote2.config.AndroidInkWiseAppConfig
 import com.originb.inkwisenote2.config.ConfigKeys
 import com.originb.inkwisenote2.config.ConfigReader
+import com.originb.inkwisenote2.modules.ocr.AndroidDigitalInkRecognition
 import com.originb.inkwisenote2.modules.ocr.DigitalInkRecognizerService
 import org.basnalcorp.shared.bootstrap.BootstrapConfig
 import org.basnalcorp.shared.config.FeatureFlags
 import org.basnalcorp.shared.config.InkWiseAppConfig
 import org.basnalcorp.shared.config.PlatformWorkScheduler
+import org.basnalcorp.shared.recognition.setDigitalInkRecognition
 import org.koin.dsl.module
 
 /**
@@ -30,6 +32,9 @@ fun androidPlatformModule(application: Application) = module {
     single<FeatureFlags> { get<InkWiseAppConfig>() }
 
     single { DigitalInkRecognizerService() }
+    single(createdAtStart = true) {
+        AndroidDigitalInkRecognition(get()).also { setDigitalInkRecognition(it) }
+    }
 
     single<PlatformWorkScheduler> {
         AndroidPlatformWorkScheduler(

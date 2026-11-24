@@ -32,6 +32,7 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
+import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.ui.theme.ThemeId
 import org.basnalcorp.shared.ui.theme.ThemeRegistry
 
@@ -60,6 +61,7 @@ fun RootNavGraph(
     chronicleFileSystem: ChronicleFileSystem? = null,
     notesRoot: String? = null,
     configurationSystem: IConfigurationSystem? = null,
+    ocrSystem: IOcrSystem? = null,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)? = null,
 ) {
     val theme = ThemeRegistry.get(themeId)
@@ -190,6 +192,7 @@ fun RootNavGraph(
                 chronicleFileSystem = chronicleFileSystem,
                 notesRoot = notesRoot,
                 configurationSystem = configurationSystem,
+                ocrSystem = ocrSystem,
                 onBack = onBack,
                 onNavigate = onNavigate,
                 onShowToast = onShowToast,

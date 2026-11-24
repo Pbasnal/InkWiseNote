@@ -61,6 +61,7 @@ fun main() {
                     chronicleFileSystem = shell.chronicleFileSystem,
                     notesRoot = shell.notesRoot,
                     configurationSystem = shell.configurationSystem,
+                    ocrSystem = shell.ocrSystem,
                 )
             }
         }

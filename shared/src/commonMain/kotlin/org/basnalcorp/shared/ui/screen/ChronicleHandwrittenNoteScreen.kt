@@ -1,9 +1,16 @@
 package org.basnalcorp.shared.ui.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -13,9 +20,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
@@ -23,9 +35,17 @@ import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
+import org.basnalcorp.shared.systems.ocr.IOcrSystem
+import org.basnalcorp.shared.systems.ocr.OcrProcessResult
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
+
+private enum class NoteViewMode {
+    Ink,
+    Text,
+}
 
 @Composable
 fun ChronicleHandwrittenNoteScreen(
@@ -36,6 +56,7 @@ fun ChronicleHandwrittenNoteScreen(
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
     configurationSystem: IConfigurationSystem? = null,
+    ocrSystem: IOcrSystem? = null,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
     onShowToast: ((String) -> Unit)? = null,
@@ -61,41 +82,112 @@ fun ChronicleHandwrittenNoteScreen(
         )
     }
 
-    // 2. Lifecycle triggers delegated to controller
+    var viewMode by remember { mutableStateOf(NoteViewMode.Ink) }
+    var ocrText by remember { mutableStateOf<String?>(null) }
+    var ocrBusy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun refreshOcrText() {
+        val root = notesRoot
+        val system = ocrSystem
+        if (root == null || system == null) {
+            ocrText = null
+            return
+        }
+        ocrText = system.readSidecar(root, notebookId, noteId)?.text
+    }
+
     LaunchedEffect(controller, notebookId, noteId, chronicleCore) {
         val fallback = chronicleCore?.listNotes(notebookId)?.find { it.noteId == noteId }
         controller.loadNote(fallbackMeta = fallback)
+    }
+
+    LaunchedEffect(viewMode, notebookId, noteId, ocrSystem, notesRoot) {
+        if (viewMode == NoteViewMode.Text) {
+            refreshOcrText()
+        }
     }
 
     DisposableEffect(controller) {
         onDispose { controller.flushOnDispose() }
     }
 
-    // 3. UI Layout (Scaffold never re-runs when title, tool, or strokes change!)
     Scaffold(
         topBar = {
             NoteEditorTopBar(
                 controller = controller,
-                onBack = onBack
+                viewMode = viewMode,
+                ocrAvailable = ocrSystem != null && notesRoot != null,
+                ocrBusy = ocrBusy,
+                onBack = onBack,
+                onToggleViewMode = {
+                    viewMode = if (viewMode == NoteViewMode.Ink) NoteViewMode.Text else NoteViewMode.Ink
+                },
+                onRefreshOcr = { refreshOcrText() },
+                onRunOcrNow = {
+                    val root = notesRoot
+                    val system = ocrSystem
+                    if (root == null || system == null) {
+                        onShowToast?.invoke("OCR not available")
+                        return@NoteEditorTopBar
+                    }
+                    scope.launch {
+                        ocrBusy = true
+                        try {
+                            when (val result = system.processHandwrittenNote(root, notebookId, noteId)) {
+                                is OcrProcessResult.Written -> {
+                                    ocrText = result.sidecar.text
+                                    onShowToast?.invoke("OCR updated")
+                                }
+                                is OcrProcessResult.SkippedUnchanged -> {
+                                    ocrText = result.sidecar.text
+                                    onShowToast?.invoke("OCR already up to date")
+                                }
+                                is OcrProcessResult.SkippedEmptyStrokes -> {
+                                    ocrText = null
+                                    onShowToast?.invoke("No strokes to recognize")
+                                }
+                                is OcrProcessResult.Failed -> {
+                                    onShowToast?.invoke(result.message)
+                                }
+                            }
+                        } finally {
+                            ocrBusy = false
+                        }
+                    }
+                },
             )
         }
     ) { padding: PaddingValues ->
-        NoteEditorContent(
-            controller = controller,
-            modifier = Modifier
-
-                .fillMaxSize()
-                .padding(padding)
-        )
+        when (viewMode) {
+            NoteViewMode.Ink -> NoteEditorContent(
+                controller = controller,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            )
+            NoteViewMode.Text -> OcrTextPane(
+                text = ocrText,
+                busy = ocrBusy,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            )
+        }
     }
 }
 
 @Composable
 private fun NoteEditorTopBar(
     controller: HandwrittenNoteController,
-    onBack: () -> Unit
+    viewMode: NoteViewMode,
+    ocrAvailable: Boolean,
+    ocrBusy: Boolean,
+    onBack: () -> Unit,
+    onToggleViewMode: () -> Unit,
+    onRefreshOcr: () -> Unit,
+    onRunOcrNow: () -> Unit,
 ) {
-    // Only NoteEditorTopBar subscribes to `title` and `currentTool`
     val title by controller.title.collectAsState()
     val currentTool by controller.currentTool.collectAsState()
 
@@ -107,17 +199,37 @@ private fun NoteEditorTopBar(
             }
         },
         actions = {
-            ToolActionText(
-                label = "Pen",
-                isSelected = currentTool == DrawingTool.Pen,
-                onClick = { controller.selectTool(DrawingTool.Pen) }
-            )
-            ToolActionText(
-                label = "Eraser",
-                isSelected = currentTool == DrawingTool.Eraser,
-                onClick = { controller.selectTool(DrawingTool.Eraser) }
-            )
-        }
+            if (viewMode == NoteViewMode.Ink) {
+                ToolActionText(
+                    label = "Pen",
+                    isSelected = currentTool == DrawingTool.Pen,
+                    onClick = { controller.selectTool(DrawingTool.Pen) },
+                )
+                ToolActionText(
+                    label = "Eraser",
+                    isSelected = currentTool == DrawingTool.Eraser,
+                    onClick = { controller.selectTool(DrawingTool.Eraser) },
+                )
+            } else if (ocrAvailable) {
+                ToolActionText(
+                    label = "Refresh",
+                    isSelected = false,
+                    onClick = onRefreshOcr,
+                )
+                ToolActionText(
+                    label = if (ocrBusy) "OCR…" else "Run OCR",
+                    isSelected = false,
+                    onClick = { if (!ocrBusy) onRunOcrNow() },
+                )
+            }
+            if (ocrAvailable) {
+                ToolActionText(
+                    label = if (viewMode == NoteViewMode.Ink) "Text" else "Ink",
+                    isSelected = viewMode == NoteViewMode.Text,
+                    onClick = onToggleViewMode,
+                )
+            }
+        },
     )
 }
 
@@ -143,10 +255,8 @@ private fun NoteEditorContent(
     controller: HandwrittenNoteController,
     modifier: Modifier = Modifier
 ) {
-    // Only NoteEditorContent subscribes to `isLoaded` and `strokes`
     val isLoaded by controller.isLoaded.collectAsState()
     val strokes by controller.strokes.collectAsState()
-    val currentTool by controller.currentTool.collectAsState()
     val penConfig by controller.penConfig.collectAsState()
 
     if (!isLoaded || !controller.isReady) {
@@ -163,5 +273,47 @@ private fun NoteEditorContent(
             config = controller.config,
             penConfig = penConfig,
         )
+    }
+}
+
+@Composable
+private fun OcrTextPane(
+    text: String?,
+    busy: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .background(ArchivalStudioPalette.PaperIvory)
+            .padding(16.dp),
+    ) {
+        when {
+            busy -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            text.isNullOrBlank() -> {
+                Text(
+                    text = "No OCR text yet — write on the page, wait for autosave (or tap Run OCR), then switch back.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopStart),
+                )
+            }
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
     }
 }

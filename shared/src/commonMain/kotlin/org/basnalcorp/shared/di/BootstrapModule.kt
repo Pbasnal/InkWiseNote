@@ -12,6 +12,7 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
+import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -33,6 +34,7 @@ fun appShellModule(): Module = module {
             chronicleFileSystem = get(),
             markdownNoteSystem = get(),
             configurationSystem = get<IConfigurationSystem>(),
+            ocrSystem = get<IOcrSystem>(),
             notesRoot = config.notesRoot,
         )
     }

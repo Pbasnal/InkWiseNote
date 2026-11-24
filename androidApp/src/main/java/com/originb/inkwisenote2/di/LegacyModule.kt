@@ -97,7 +97,6 @@ val legacyModule = module {
             get(),
             get(),
             get(),
-            get(),
         )
     }
 }

@@ -1,3 +1,7 @@
+import org.gradle.api.file.Directory
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Provider
+
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -16,6 +20,10 @@ kotlin {
         namespace = "org.basnalcorp.shared"
         compileSdk = 36
         minSdk = 24
+        // Required for Compose Multiplatform resources on androidLibrary (AGP 8.8+).
+        androidResources {
+            enable = true
+        }
 
         withHostTestBuilder {
         }
@@ -139,5 +147,39 @@ sqldelight {
         create("NotesDatabase") {
             packageName.set("org.basnalcorp.shared.db")
         }
+    }
+}
+
+/**
+ * Workaround: AGP's `com.android.kotlin.multiplatform.library` does not expose
+ * `variant.sources.assets`, so CMP leaves `copyAndroidMainComposeResourcesToAndroidAssets`
+ * with an unset `outputDirectory` and resources never reach the APK.
+ * Set the output dir explicitly and publish it for `:androidApp` to merge as assets.
+ */
+private val composeAndroidAssetsTaskName = "copyAndroidMainComposeResourcesToAndroidAssets"
+private val composeAndroidAssetsDirName = "generated/compose/composeResourcesForAndroidAssets"
+
+tasks.configureEach {
+    if (name == composeAndroidAssetsTaskName) {
+        @Suppress("UNCHECKED_CAST")
+        val outputDirectory =
+            javaClass.getMethod("getOutputDirectory").invoke(this) as DirectoryProperty
+        outputDirectory.set(layout.buildDirectory.dir(composeAndroidAssetsDirName))
+    }
+}
+
+configurations.create("composeAndroidAssetsElements") {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+    val outputDirectory: Provider<Directory> =
+        provider {
+            @Suppress("UNCHECKED_CAST")
+            tasks.getByName(composeAndroidAssetsTaskName)
+                .javaClass
+                .getMethod("getOutputDirectory")
+                .invoke(tasks.getByName(composeAndroidAssetsTaskName)) as DirectoryProperty
+        }.flatMap { it }
+    outgoing.artifact(outputDirectory) {
+        builtBy(composeAndroidAssetsTaskName)
     }
 }
