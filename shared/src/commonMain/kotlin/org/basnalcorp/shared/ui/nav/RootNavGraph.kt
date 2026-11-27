@@ -3,13 +3,10 @@ package org.basnalcorp.shared.ui.nav
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Modifier
 import org.basnalcorp.shared.state.FileExplorerStateHolder
-import org.basnalcorp.shared.state.NoteDetailStateHolder
 import org.basnalcorp.shared.state.NotebookListStateHolder
 import org.basnalcorp.shared.state.QueryListStateHolder
 import org.basnalcorp.shared.state.RelatedNotesStateHolder
-import org.basnalcorp.shared.state.SmartNotebookStateHolder
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.screen.AdminScreen
 import org.basnalcorp.shared.ui.screen.ChronicleHandwrittenNoteScreen
@@ -27,7 +24,6 @@ import org.basnalcorp.shared.ui.screen.QueryListScreen
 import org.basnalcorp.shared.ui.screen.QueryResultsScreen
 import org.basnalcorp.shared.ui.screen.RelatedNotesScreen
 import org.basnalcorp.shared.ui.screen.SearchScreen
-import org.basnalcorp.shared.domain.AtomicNote
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
@@ -44,8 +40,7 @@ import org.basnalcorp.shared.ui.theme.ThemeId
 import org.basnalcorp.shared.ui.theme.ThemeRegistry
 
 /**
- * Root navigation graph (Phase 7.1/7.2): applies theme and renders current screen by [Route].
- * Host provides [context], [currentRoute], [onNavigate], [onBack], and optional state holders.
+ * Root navigation graph: applies theme and renders current screen by [Route].
  */
 @Composable
 fun RootNavGraph(
@@ -56,13 +51,10 @@ fun RootNavGraph(
     themeId: ThemeId = ThemeId.Light,
     notebookListStateHolder: NotebookListStateHolder? = null,
     queryListStateHolder: QueryListStateHolder? = null,
-    smartNotebookStateHolder: SmartNotebookStateHolder? = null,
-    noteDetailStateHolder: NoteDetailStateHolder? = null,
     fileExplorerStateHolder: FileExplorerStateHolder? = null,
     relatedNotesStateHolder: RelatedNotesStateHolder? = null,
     onThemeToggle: (() -> Unit)? = null,
     onShowToast: ((String) -> Unit)? = null,
-    handwrittenNoteContent: (@Composable (Modifier, AtomicNote, Long) -> Unit)? = null,
     chronicleCore: ChronicleCore? = null,
     markdownNoteSystem: MarkdownNoteSystem? = null,
     chronicleFileSystem: ChronicleFileSystem? = null,
@@ -124,8 +116,6 @@ fun RootNavGraph(
                         context = context,
                         workingPath = route.workingPath,
                         chronicleNotebookId = route.chronicleNotebookId,
-                        stateHolder = smartNotebookStateHolder,
-                        noteDetailStateHolder = noteDetailStateHolder,
                         chronicleCore = chronicleCore,
                         markdownNoteSystem = markdownNoteSystem,
                         onNavigate = onNavigate,

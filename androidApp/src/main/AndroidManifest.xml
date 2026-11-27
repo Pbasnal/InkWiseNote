@@ -29,14 +29,6 @@
                 tools:node="remove" />
         </provider>
 
-        <activity android:name=".modules.notesearch.NoteSearchActivity"/>
-        <activity android:name=".modules.smarthome.SmartHomeActivity" />
-        <activity android:name=".modules.queries.ui.QueryResultsActivity"/>
-        <activity
-                android:name=".AppMainActivity"
-                android:exported="true"/>
-
-        <!-- Phase 5.4: Single Compose Activity hosting shared RootNavGraph (default launcher) -->
         <activity
                 android:name=".ComposeHostActivity"
                 android:exported="true"
@@ -46,16 +38,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-
-        <activity
-                android:name=".modules.admin.AdminActivity"
-                android:exported="false">
-        </activity>
-
-        <activity
-                android:name=".modules.queries.ui.QueryCreationActivity"
-                android:label="Search Queries"
-                android:exported="false"/>
 
         <activity
                 android:name=".modules.chronicle.ChronicleTestActivity"

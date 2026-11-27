@@ -46,8 +46,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.flowOf
-import org.basnalcorp.shared.state.NoteDetailStateHolder
-import org.basnalcorp.shared.state.SmartNotebookStateHolder
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.handwritten.setStrokesBlockInBody
@@ -110,8 +108,6 @@ fun InitNoteScreen(
     context: LayoutContext,
     workingPath: String,
     chronicleNotebookId: String? = null,
-    stateHolder: SmartNotebookStateHolder? = null,
-    noteDetailStateHolder: NoteDetailStateHolder? = null,
     chronicleCore: ChronicleCore? = null,
     markdownNoteSystem: MarkdownNoteSystem? = null,
     onNavigate: (Route) -> Unit,
@@ -128,12 +124,6 @@ fun InitNoteScreen(
     }
     var lastCommittedChronicleId by remember(chronicleNotebookId) { mutableStateOf(chronicleNotebookId ?: "") }
     var selectedNoteType by remember { mutableStateOf<String?>(null) }
-    /** When non-null, lower section shows text editor for this (bookId, noteId) instead of cards. */
-    var textEditorNote by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-
-    val notebookFlow = if (isChronicleMode) flowOf(null) else (stateHolder?.notebook ?: flowOf(null))
-    val notebook by notebookFlow.collectAsState(initial = null)
-    var createRequested by remember { mutableStateOf(false) }
 
     fun commitChronicleRename() {
         if (!isChronicleMode || chronicleCore == null) return
@@ -149,30 +139,6 @@ fun InitNoteScreen(
                     onShowToast?.invoke("Rename failed: ${r.message}")
                 is ChronicleCommandResult.FailButRetry ->
                     onShowToast?.invoke("Rename retry: ${r.message}")
-            }
-        }
-    }
-
-    LaunchedEffect(notebook, createRequested) {
-        if (isChronicleMode) return@LaunchedEffect
-        if (!createRequested) return@LaunchedEffect
-        val nb = notebook ?: return@LaunchedEffect
-        val first = nb.atomicNotes.firstOrNull() ?: return@LaunchedEffect
-        createRequested = false
-        when (first.noteType) {
-            "text_note" -> {
-                textEditorNote = nb.smartBook.bookId to first.noteId
-            }
-            else -> {
-                onBack()
-                onNavigate(Route.SmartNotebook(bookId = nb.smartBook.bookId))
-                onNavigate(
-                    Route.NoteDetail(
-                        bookId = nb.smartBook.bookId,
-                        noteId = first.noteId,
-                        isHandwritten = first.noteType == "handwritten_png"
-                    )
-                )
             }
         }
     }
@@ -193,64 +159,18 @@ fun InitNoteScreen(
                 onNotebookTitleChange = { notebookTitle = it },
                 selectedNoteType = selectedNoteType,
                 onBack = onBack,
-                onAddClick = {
-                    if (isChronicleMode) return@TopControlBar
-                    val type = selectedNoteType ?: return@TopControlBar
-                    createRequested = true
-                    stateHolder?.createNotebookWithFirstNote(
-                        notebookTitle.trim(),
-                        workingPath,
-                        type
-                    )
-                },
+                onAddClick = {},
                 isChronicleMode = isChronicleMode,
                 onPillCommit = ::commitChronicleRename
             )
 
-            if (textEditorNote != null && !isChronicleMode) {
-                val (bookId, noteId) = textEditorNote!!
-                InitNoteTextEditorSection(
-                    bookId = bookId,
-                    noteId = noteId,
-                    noteDetailStateHolder = noteDetailStateHolder,
-                    onShowToast = onShowToast,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+            if (!isChronicleMode) {
+                Text(
+                    text = "Legacy note create is retired — use Chronicle notebooks",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            } else if (!isChronicleMode) {
-                MetadataSection()
-
-                PrimaryNoteCard(
-                    text = "Handwritten Note",
-                    selected = selectedNoteType == "handwritten_png",
-                    onClick = {
-                        selectedNoteType = "handwritten_png"
-                        createRequested = true
-                        stateHolder?.createNotebookWithFirstNote(
-                            notebookTitle.trim(),
-                            workingPath,
-                            "handwritten_png"
-                        )
-                    }
-                )
-
-                SecondaryNoteCard(
-                    text = "New Text Note",
-                    selected = selectedNoteType == "text_note",
-                    onClick = {
-                        selectedNoteType = "text_note"
-                        createRequested = true
-                        stateHolder?.createNotebookWithFirstNote(
-                            notebookTitle.trim(),
-                            workingPath,
-                            "text_note"
-                        )
-                    }
-                )
-
-                FooterMeta()
-            } else if (isChronicleMode) {
+            } else {
                 MetadataSection()
                 SecondaryNoteCard(
                     text = "New Markdown Note",
@@ -314,61 +234,6 @@ fun InitNoteScreen(
                     modifier = Modifier.padding(vertical = t.footerPaddingTop)
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun InitNoteTextEditorSection(
-    bookId: Long,
-    noteId: Long,
-    noteDetailStateHolder: NoteDetailStateHolder?,
-    onShowToast: ((String) -> Unit)?,
-    modifier: Modifier = Modifier
-) {
-    val t = NewNotePageTokens
-    LaunchedEffect(bookId, noteId) {
-        noteDetailStateHolder?.load(bookId, noteId)
-    }
-    val textContent by noteDetailStateHolder?.textContent?.collectAsState(initial = "") ?: remember { mutableStateOf("") }
-    var localText by remember(textContent) { mutableStateOf(textContent) }
-    var userHasEdited by remember { mutableStateOf(false) }
-    LaunchedEffect(textContent) { localText = textContent }
-
-    LaunchedEffect(localText) {
-        if (!userHasEdited) return@LaunchedEffect
-        delay(500)
-        noteDetailStateHolder?.saveText(localText)
-    }
-
-    DisposableEffect(bookId, noteId) {
-        onDispose {
-            if (userHasEdited) noteDetailStateHolder?.saveText(localText)
-        }
-    }
-
-    Column(modifier = modifier) {
-        DesignCard(
-            modifier = Modifier.fillMaxSize(),
-            onClick = null
-        ) {
-            BasicTextField(
-                value = localText,
-                onValueChange = {
-                    localText = it
-                    userHasEdited = true
-                    noteDetailStateHolder?.updateTextContentLocally(it)
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = t.textPrimary,
-                    fontSize = t.bodySize
-                ),
-                cursorBrush = SolidColor(t.primary),
-                singleLine = false
-            )
         }
     }
 }

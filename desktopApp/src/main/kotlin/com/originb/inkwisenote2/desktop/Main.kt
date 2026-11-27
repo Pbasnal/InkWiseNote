@@ -51,8 +51,6 @@ fun main() {
                     themeId = themeId,
                     notebookListStateHolder = shell.notebookListStateHolder,
                     queryListStateHolder = shell.queryListStateHolder,
-                    smartNotebookStateHolder = shell.smartNotebookStateHolder,
-                    noteDetailStateHolder = shell.noteDetailStateHolder,
                     fileExplorerStateHolder = shell.fileExplorerStateHolder,
                     relatedNotesStateHolder = shell.relatedNotesStateHolder,
                     onThemeToggle = { themeId = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light },

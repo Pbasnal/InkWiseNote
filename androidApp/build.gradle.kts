@@ -128,10 +128,7 @@ dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind:2.13.3")
     implementation("androidx.work:work-runtime:2.9.0")
     implementation("app.cash.sqldelight:android-driver:2.0.2")
-    implementation("androidx.room:room-runtime:2.8.4")
-    implementation("androidx.room:room-ktx:2.8.4")
     implementation("io.noties.markwon:core:4.6.2")
-    implementation("org.greenrobot:eventbus:3.3.1")
 
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.9.22"))
     implementation("org.jetbrains.kotlin:kotlin-stdlib")
@@ -155,7 +152,6 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.8.2")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.1")
-    implementation("androidx.room:room-compiler:2.8.4")
 
     // Compose testing
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.08.01"))
@@ -167,7 +163,6 @@ dependencies {
     compileOnly("org.projectlombok:lombok:1.18.38")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
-    kapt("androidx.room:room-compiler:2.8.4")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.13.3")

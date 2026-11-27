@@ -12,16 +12,13 @@ import com.google.mlkit.vision.digitalink.DigitalInkRecognizerOptions
 import com.google.mlkit.vision.digitalink.Ink
 import com.google.mlkit.vision.digitalink.RecognitionResult
 import com.originb.inkwisenote2.common.Logger
-import com.originb.inkwisenote2.modules.handwrittennotes.data.Stroke
-import com.originb.inkwisenote2.modules.handwrittennotes.data.StrokePoint
-import org.basnalcorp.shared.systems.handwritten.Stroke as SharedStroke
-import org.basnalcorp.shared.systems.handwritten.StrokePoint as SharedStrokePoint
+import org.basnalcorp.shared.systems.handwritten.Stroke
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 /**
- * ML Kit digital ink recognition shared by legacy and Chronicle OCR workers.
+ * ML Kit digital ink recognition for Chronicle OCR workers.
  */
 class DigitalInkRecognizerService {
     private val logger = Logger("DigitalInkRecognizerService")
@@ -31,19 +28,10 @@ class DigitalInkRecognizerService {
         initializeRecognizer()
     }
 
-    fun recognize(strokes: List<SharedStroke>): String? {
+    fun recognize(strokes: List<Stroke>): String? {
         if (strokes.isEmpty()) return null
-        return recognizeInkText(toLegacyStrokes(strokes))
+        return recognizeInkText(strokes)
     }
-
-    private fun toLegacyStrokes(strokes: List<SharedStroke>): MutableList<Stroke> =
-        strokes.map { shared ->
-            Stroke(shared.color.toInt(), shared.width).apply {
-                shared.points.forEach { p ->
-                    addPoint(StrokePoint(p.x, p.y, p.pressure, p.timestamp))
-                }
-            }
-        }.toMutableList()
 
     private fun initializeRecognizer() {
         try {
@@ -95,18 +83,18 @@ class DigitalInkRecognizerService {
             .addOnFailureListener { resultFuture.complete(false) }
     }
 
-    private fun recognizeInkText(appStrokes: MutableList<Stroke>): String? {
+    private fun recognizeInkText(strokes: List<Stroke>): String? {
         if (recognizer == null) {
             initializeRecognizer()
             if (recognizer == null) return null
         }
         return try {
             val inkBuilder = Ink.builder()
-            for (appStroke in appStrokes) {
+            for (stroke in strokes) {
                 val strokeBuilder = Ink.Stroke.builder()
-                for (appPoint in appStroke.points) {
+                for (point in stroke.points) {
                     strokeBuilder.addPoint(
-                        Ink.Point.create(appPoint.x, appPoint.y, appPoint.timestamp)
+                        Ink.Point.create(point.x, point.y, point.timestamp)
                     )
                 }
                 inkBuilder.addStroke(strokeBuilder.build())

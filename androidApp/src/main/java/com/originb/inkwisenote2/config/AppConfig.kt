@@ -1,6 +1,5 @@
 package com.originb.inkwisenote2.config
 
-import com.originb.inkwisenote2.modules.handwrittennotes.data.PageTemplate
 
 class AppConfig {
     var enabledFeatures: MutableList<Feature> = ArrayList()

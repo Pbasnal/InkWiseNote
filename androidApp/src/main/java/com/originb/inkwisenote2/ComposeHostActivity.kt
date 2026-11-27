@@ -19,14 +19,12 @@ import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.nav.RootNavGraph
 import org.basnalcorp.shared.ui.nav.rewriteNotebookId
 import com.originb.inkwisenote2.common.ComposeRouteExtras
-import com.originb.inkwisenote2.compose.HandwrittenNoteContentAndroid
 import org.basnalcorp.shared.ui.theme.ThemeId
 import org.basnalcorp.shared.ui.windowSizeClassFromWidth
 import org.koin.java.KoinJavaComponent.get
 
 /**
- * Single Compose Activity hosting shared RootNavGraph (Phase 5.4 / 6.2).
- * Phase 7.2: Back stack in state; onBack pops; all navigation via onNavigate.
+ * Single Compose Activity hosting shared RootNavGraph.
  */
 class ComposeHostActivity : ComponentActivity() {
 
@@ -56,8 +54,6 @@ class ComposeHostActivity : ComponentActivity() {
                     themeId = themeId,
                     notebookListStateHolder = shell.notebookListStateHolder,
                     queryListStateHolder = shell.queryListStateHolder,
-                    smartNotebookStateHolder = shell.smartNotebookStateHolder,
-                    noteDetailStateHolder = shell.noteDetailStateHolder,
                     fileExplorerStateHolder = shell.fileExplorerStateHolder,
                     relatedNotesStateHolder = shell.relatedNotesStateHolder,
                     onThemeToggle = { themeId = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light },
@@ -65,13 +61,6 @@ class ComposeHostActivity : ComponentActivity() {
                         runOnUiThread {
                             Toast.makeText(androidContext, msg, Toast.LENGTH_SHORT).show()
                         }
-                    },
-                    handwrittenNoteContent = { modifier, atomicNote, bookId ->
-                        HandwrittenNoteContentAndroid(
-                            modifier = modifier,
-                            note = atomicNote,
-                            bookId = bookId
-                        )
                     },
                     chronicleCore = shell.chronicleCore,
                     markdownNoteSystem = shell.markdownNoteSystem,
@@ -111,7 +100,6 @@ class ComposeHostActivity : ComponentActivity() {
                 }
             }
             ComposeRouteExtras.ROUTE_SMART_NOTEBOOK -> {
-                // Legacy SmartNotebook deep links land on Chronicle home.
                 return listOf(Route.Home)
             }
             else -> return listOf(Route.Home)

@@ -1,6 +1,6 @@
 package com.originb.inkwisenote2.config
 
-import com.originb.inkwisenote2.modules.handwrittennotes.PageBackgroundType
+import com.originb.inkwisenote2.config.PageBackgroundType
 import org.basnalcorp.shared.config.AppFeature
 import org.basnalcorp.shared.config.InkWiseAppConfig
 

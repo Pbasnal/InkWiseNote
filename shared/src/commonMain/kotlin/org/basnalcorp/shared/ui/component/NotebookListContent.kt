@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.basnalcorp.shared.domain.SmartNotebook
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
 import org.basnalcorp.shared.ui.component.archival.BoundNotebookCoverCard
 import org.basnalcorp.shared.ui.theme.DesignSpacing
@@ -96,59 +95,6 @@ fun ChronicleNotebookGrid(
                 onDeleteClick = onNotebookDeleteClick?.let { delete ->
                     { delete(notebook) }
                 },
-            )
-        }
-    }
-}
-
-/**
- * Displays a single-column scrollable list of legacy SmartNotebooks.
- */
-@Composable
-fun SmartNotebookListColumn(
-    notebooks: List<SmartNotebook>,
-    onNotebookClick: (SmartNotebook) -> Unit,
-    modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile)
-) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(DesignSpacing.sectionSpacing)
-    ) {
-        items(notebooks, key = { it.smartBook.bookId }) { notebook ->
-            NotebookCard(
-                notebook = notebook,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { onNotebookClick(notebook) }
-            )
-        }
-    }
-}
-
-/**
- * Displays an adaptive multi-column grid of legacy SmartNotebooks.
- */
-@Composable
-fun SmartNotebookGrid(
-    notebooks: List<SmartNotebook>,
-    onNotebookClick: (SmartNotebook) -> Unit,
-    modifier: Modifier = Modifier,
-    minColumnSize: Dp = 280.dp,
-    contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile)
-) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = minColumnSize),
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.sectionSpacing),
-        verticalArrangement = Arrangement.spacedBy(DesignSpacing.sectionSpacing)
-    ) {
-        items(notebooks, key = { it.smartBook.bookId }) { notebook ->
-            NotebookCard(
-                notebook = notebook,
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { onNotebookClick(notebook) }
             )
         }
     }

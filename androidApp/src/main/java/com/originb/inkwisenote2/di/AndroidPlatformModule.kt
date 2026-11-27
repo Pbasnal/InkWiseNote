@@ -7,11 +7,13 @@ import com.originb.inkwisenote2.config.ConfigKeys
 import com.originb.inkwisenote2.config.ConfigReader
 import com.originb.inkwisenote2.modules.ocr.AndroidDigitalInkRecognition
 import com.originb.inkwisenote2.modules.ocr.DigitalInkRecognizerService
+import com.originb.inkwisenote2.modules.ocr.worker.ChronicleHandwrittenOcrWorker
 import org.basnalcorp.shared.bootstrap.BootstrapConfig
 import org.basnalcorp.shared.config.FeatureFlags
 import org.basnalcorp.shared.config.InkWiseAppConfig
 import org.basnalcorp.shared.config.PlatformWorkScheduler
 import org.basnalcorp.shared.recognition.setDigitalInkRecognition
+import org.koin.androidx.workmanager.dsl.worker
 import org.koin.dsl.module
 
 /**
@@ -32,6 +34,7 @@ fun androidPlatformModule(application: Application) = module {
     single<FeatureFlags> { get<InkWiseAppConfig>() }
 
     single { DigitalInkRecognizerService() }
+    // Registers ML Kit into RecognitionHolder before OCR runs (proxy reads holder at call time).
     single(createdAtStart = true) {
         AndroidDigitalInkRecognition(get()).also { setDigitalInkRecognition(it) }
     }
@@ -40,6 +43,16 @@ fun androidPlatformModule(application: Application) = module {
         AndroidPlatformWorkScheduler(
             context = application,
             bootstrapConfig = get<BootstrapConfig>(),
+        )
+    }
+
+    worker {
+        ChronicleHandwrittenOcrWorker(
+            get(),
+            get(),
+            get(),
+            get(),
+            get(),
         )
     }
 }

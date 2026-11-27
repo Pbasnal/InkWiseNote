@@ -17,11 +17,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
+import org.basnalcorp.shared.systems.chroniclecore.NotebookAppearance
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.Platform
 import org.basnalcorp.shared.ui.WindowSizeClass
-import org.basnalcorp.shared.ui.component.NotebookCard
 import org.basnalcorp.shared.ui.component.NotebookListTopAppBar
+import org.basnalcorp.shared.ui.component.archival.BoundNotebookCoverCard
 import org.basnalcorp.shared.ui.theme.ThemeId
 import org.basnalcorp.shared.ui.theme.ThemeRegistry
 
@@ -130,19 +131,18 @@ fun NotebookListEmptyStatePreview() {
 }
 
 /**
- * Standalone preview for [NotebookCard].
+ * Standalone preview for [BoundNotebookCoverCard].
  */
 @Preview
 @Composable
-fun NotebookCardStandalonePreview() {
+fun NotebookCoverCardStandalonePreview() {
     InteractivePreviewContainer(initialTheme = ThemeId.Light) { _, _ ->
         Box(modifier = Modifier.padding(16.dp)) {
-            NotebookCard(
-                notebook = ChronicleNotebook(
-                    notebookId = "Design System Notes",
-                    noteIds = listOf(1L, 2L, 3L)
-                ),
-                onClick = {}
+            BoundNotebookCoverCard(
+                title = "Design System Notes",
+                pageCount = 3,
+                appearance = NotebookAppearance.Default,
+                onClick = {},
             )
         }
     }

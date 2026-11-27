@@ -3,7 +3,6 @@ package com.originb.inkwisenote2.config
 import android.util.Log
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.originb.inkwisenote2.BuildConfig
-import com.originb.inkwisenote2.common.isNotEmpty
 import java.io.InputStream
 import java.io.InputStreamReader
 
@@ -15,8 +14,8 @@ class AppSecrets(var visionApi: VisionApi? = null) {
     )
 
     val isAzureOcrEnabled: Boolean
-        get() = isNotEmpty(visionApi!!.visionApiEndpoint!!) &&
-                isNotEmpty(visionApi!!.visionApiKey!!)
+        get() = !visionApi?.visionApiEndpoint.isNullOrBlank() &&
+                !visionApi?.visionApiKey.isNullOrBlank()
 
     override fun toString(): String {
         return visionApi!!.visionApiKey + " | " + visionApi!!.visionApiEndpoint

@@ -22,8 +22,6 @@ import org.basnalcorp.shared.ui.component.ChronicleNotebookListColumn
 import org.basnalcorp.shared.ui.component.DesignFloatingActionButton
 import org.basnalcorp.shared.ui.component.EmptyStateView
 import org.basnalcorp.shared.ui.component.NotebookListTopAppBar
-import org.basnalcorp.shared.ui.component.SmartNotebookGrid
-import org.basnalcorp.shared.ui.component.SmartNotebookListColumn
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.draftingMatSurface
 
