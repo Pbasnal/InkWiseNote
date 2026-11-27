@@ -28,8 +28,19 @@ import org.basnalcorp.shared.systems.configurations.asConfigFileAccess
 import org.basnalcorp.shared.recognition.DigitalInkRecognition
 import org.basnalcorp.shared.recognition.createDigitalInkRecognition
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
+import org.basnalcorp.shared.systems.cascade.DeleteCascadeCoordinator
+import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
+import org.basnalcorp.shared.systems.cascade.NotebookDeleteSystem
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrSystem
+import org.basnalcorp.shared.systems.pagesurface.IPageSurfaceSystem
+import org.basnalcorp.shared.systems.pagesurface.PageSurfaceSystem
+import org.basnalcorp.shared.systems.query.IQuerySystem
+import org.basnalcorp.shared.systems.query.QuerySystem
+import org.basnalcorp.shared.systems.relations.IRelationDiscoverySystem
+import org.basnalcorp.shared.systems.relations.RelationDiscoverySystem
+import org.basnalcorp.shared.systems.search.ISearchSystem
+import org.basnalcorp.shared.systems.search.SearchSystem
 import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
 import org.basnalcorp.shared.systems.tfidf.TfIdfSystem
 import org.basnalcorp.shared.writeTextFile
@@ -71,10 +82,36 @@ fun infrastructureModule(): Module = module {
             scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
         )
     }
-    single { MarkdownNoteSystem(get()) }
+    single { MarkdownNoteSystem(get(), get()) }
     single<DigitalInkRecognition> { createDigitalInkRecognition() }
     single { OcrSystem(get(), get()) }.bind<IOcrSystem>()
     single { TfIdfSystem(get(), get(), get()) }.bind<ITfIdfSystem>()
+    single { RelationDiscoverySystem(get(), get(), get(), get()) }.bind<IRelationDiscoverySystem>()
+    single { QuerySystem(get(), get(), get()) }.bind<IQuerySystem>()
+    single { SearchSystem(get(), get()) }.bind<ISearchSystem>()
+    single {
+        val bootstrap = get<BootstrapConfig>()
+        NotebookDeleteSystem(
+            chronicleCore = get(),
+            fileSystem = get(),
+            notesRoot = bootstrap.notesRoot,
+            tfIdfSystem = get(),
+            relationDiscoverySystem = get(),
+            logger = get(),
+        )
+    }.bind<INotebookDeleteSystem>()
+    single(createdAtStart = true) {
+        val bootstrap = get<BootstrapConfig>()
+        DeleteCascadeCoordinator(
+            chronicleCore = get(),
+            tfIdfSystem = get(),
+            relationDiscoverySystem = get(),
+            ocrSystem = get(),
+            notesRoot = bootstrap.notesRoot,
+            logger = get(),
+            scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
+        )
+    }
     single<IConfigurationSystem> {
         val bootstrap = get<BootstrapConfig>()
         ConfigurationSystem(
@@ -83,4 +120,13 @@ fun infrastructureModule(): Module = module {
             platform = bootstrap.platform,
         )
     }
+    single {
+        val bootstrap = get<BootstrapConfig>()
+        PageSurfaceSystem(
+            configuration = get(),
+            fileSystem = get(),
+            notesRoot = bootstrap.notesRoot,
+            storageRoot = bootstrap.storageRoot,
+        )
+    }.bind<IPageSurfaceSystem>()
 }

@@ -57,7 +57,12 @@ private fun QueryListCompactLayout(
         topBar = {
             DesignTopAppBar(
                 title = "Saved queries",
-                navigationIcon = { IconButton(onClick = onBack) { Text("←") } }
+                navigationIcon = { IconButton(onClick = onBack) { Text("←") } },
+                actions = {
+                    IconButton(onClick = { onNavigate(Route.QueryCreation) }) {
+                        Text("+", style = MaterialTheme.typography.titleLarge)
+                    }
+                },
             )
         }
     ) { padding ->
@@ -94,7 +99,12 @@ private fun QueryListExpandedLayout(
         topBar = {
             DesignTopAppBar(
                 title = "Saved queries",
-                navigationIcon = { IconButton(onClick = onBack) { Text("←") } }
+                navigationIcon = { IconButton(onClick = onBack) { Text("←") } },
+                actions = {
+                    IconButton(onClick = { onNavigate(Route.QueryCreation) }) {
+                        Text("+", style = MaterialTheme.typography.titleLarge)
+                    }
+                },
             )
         }
     ) { padding ->

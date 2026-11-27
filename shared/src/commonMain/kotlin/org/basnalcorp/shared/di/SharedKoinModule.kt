@@ -60,5 +60,10 @@ fun sharedModule(): Module = module {
     singleOf(::SmartNotebookStateHolder)
     singleOf(::NoteDetailStateHolder)
     singleOf(::FileExplorerStateHolder)
-    singleOf(::RelatedNotesStateHolder)
+    single {
+        RelatedNotesStateHolder(
+            relationDiscoverySystem = get(),
+            chronicleCore = get(),
+        )
+    }
 }

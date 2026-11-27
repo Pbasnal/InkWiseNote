@@ -44,6 +44,9 @@ class HandwrittenNoteController(
     private val _strokes = MutableStateFlow<List<Stroke>>(emptyList())
     val strokes: StateFlow<List<Stroke>> = _strokes.asStateFlow()
 
+    private val _frontmatter = MutableStateFlow<Map<String, String>>(emptyMap())
+    val frontmatter: StateFlow<Map<String, String>> = _frontmatter.asStateFlow()
+
     val config: HandwrittenConfig =
         configuration?.let { HandwrittenConfig.from(it) } ?: HandwrittenConfig.default()
 
@@ -71,6 +74,14 @@ class HandwrittenNoteController(
 
     val isReady: Boolean
         get() = chronicleCore != null && chronicleFileSystem != null && !notesRoot.isNullOrBlank()
+
+    /** Toasts must run on Main (Android Toast requires a Looper). */
+    private suspend fun toast(message: String) {
+        val callback = onShowToast ?: return
+        withContext(Dispatchers.Main.immediate) {
+            callback(message)
+        }
+    }
 
     // --- Actions ---
     fun selectTool(tool: DrawingTool) {
@@ -116,19 +127,21 @@ class HandwrittenNoteController(
             _title.value = note.title
             body = note.body
             unknownFrontmatter = note.unknownFrontmatter
+            _frontmatter.value = note.unknownFrontmatter
             expectedLastModified = note.lastModified
         } else if (fallbackMeta != null) {
             _title.value = fallbackMeta.title
             body = ""
             unknownFrontmatter = emptyMap()
+            _frontmatter.value = emptyMap()
             expectedLastModified = fallbackMeta.lastModified
         } else {
-            onShowToast?.invoke("Could not load note metadata")
+            toast("Could not load note metadata")
             return
         }
 
         if (expectedLastModified == 0L) {
-            onShowToast?.invoke("Note is missing save metadata")
+            toast("Note is missing save metadata")
             return
         }
 
@@ -142,6 +155,52 @@ class HandwrittenNoteController(
         _strokes.value = loadedStrokes
         lastSavedHash = StrokeStorage.strokesHash(loadedStrokes)
         _isLoaded.value = true
+    }
+
+    /**
+     * Applies a frontmatter patch (e.g. page surface keys) and persists note metadata.
+     * Null values in [patch] remove keys (inherit).
+     */
+    fun applyFrontmatterPatch(patch: Map<String, String?>) {
+        if (!_isLoaded.value || chronicleCore == null) return
+        val next = unknownFrontmatter.toMutableMap()
+        for ((key, value) in patch) {
+            if (value == null) next.remove(key) else next[key] = value
+        }
+        unknownFrontmatter = next
+        _frontmatter.value = next
+        persistenceScope.launch {
+            saveMetadataOnly()
+        }
+    }
+
+    private suspend fun saveMetadataOnly() {
+        val core = chronicleCore ?: return
+        if (expectedLastModified == 0L) return
+        val preserveKeys = unknownFrontmatter.toMutableMap().apply {
+            put("note_type", "handwritten")
+        }
+        when (
+            val result = core.updateNote(
+                noteId = noteId,
+                notebookId = notebookId,
+                updatedTitle = _title.value,
+                updatedBody = body,
+                expectedLastModified = expectedLastModified,
+                preserveUnknownKeys = preserveKeys,
+            )
+        ) {
+            is ChronicleCommandResult.Success -> {
+                expectedLastModified = result.value.lastModified
+                unknownFrontmatter = result.value.unknownFrontmatter
+                _frontmatter.value = result.value.unknownFrontmatter
+                toast("Page style saved")
+            }
+            is ChronicleCommandResult.Failure ->
+                toast("Save failed: ${result.message}")
+            is ChronicleCommandResult.FailButRetry ->
+                toast("Conflict: ${result.message}")
+        }
     }
 
     private fun scheduleDebouncedAutosave() {
@@ -204,11 +263,12 @@ class HandwrittenNoteController(
                 expectedLastModified = result.value.lastModified
                 body = newBody
                 unknownFrontmatter = result.value.unknownFrontmatter
+                _frontmatter.value = result.value.unknownFrontmatter
                 onHandwrittenNoteSaved?.invoke(HandwrittenNoteSaved(noteId, notebookId, isAutosave))
-                if (!isAutosave) onShowToast?.invoke("Saved")
+                if (!isAutosave) toast("Saved")
             }
             is ChronicleCommandResult.Failure ->
-                onShowToast?.invoke("Save failed: ${result.message}")
+                toast("Save failed: ${result.message}")
             is ChronicleCommandResult.FailButRetry -> {
                 if (allowConflictRetry) {
                     val refreshed = core.getNote(notebookId, noteId)
@@ -216,11 +276,12 @@ class HandwrittenNoteController(
                         expectedLastModified = refreshed.lastModified
                         body = refreshed.body
                         unknownFrontmatter = refreshed.unknownFrontmatter
+                        _frontmatter.value = refreshed.unknownFrontmatter
                         saveNow(isAutosave = isAutosave, allowConflictRetry = false)
                         return
                     }
                 }
-                onShowToast?.invoke("Conflict: ${result.message}")
+                toast("Conflict: ${result.message}")
             }
         }
     }

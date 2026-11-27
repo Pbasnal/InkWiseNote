@@ -18,4 +18,9 @@ object ConfigurationKeys {
     const val NOTEBOOK_DEFAULT_TITLE_ALIGN = "notebook.appearance.titleAlign"
     const val NOTEBOOK_DEFAULT_COVER_SHADOW_DP = "notebook.appearance.shadowDp"
     const val NOTEBOOK_DEFAULT_TITLE_FONT = "notebook.appearance.titleFont"
+
+    const val PAGE_SURFACE_PATTERN = "page.surface.pattern"
+    const val PAGE_SURFACE_TEXTURE = "page.surface.texture"
+    const val PAGE_SURFACE_CUSTOM_TEXTURE = "page.surface.customTexture"
+    const val PAGE_SURFACE_PAPER_COLOR = "page.surface.paperColor"
 }

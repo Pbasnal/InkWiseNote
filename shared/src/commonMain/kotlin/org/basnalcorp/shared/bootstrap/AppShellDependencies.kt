@@ -10,7 +10,12 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
+import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
+import org.basnalcorp.shared.systems.pagesurface.IPageSurfaceSystem
+import org.basnalcorp.shared.systems.query.IQuerySystem
+import org.basnalcorp.shared.systems.relations.IRelationDiscoverySystem
+import org.basnalcorp.shared.systems.search.ISearchSystem
 import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
 
 /**
@@ -29,5 +34,11 @@ data class AppShellDependencies(
     val configurationSystem: IConfigurationSystem,
     val ocrSystem: IOcrSystem,
     val tfIdfSystem: ITfIdfSystem,
+    val relationDiscoverySystem: IRelationDiscoverySystem,
+    val querySystem: IQuerySystem,
+    val searchSystem: ISearchSystem,
+    val notebookDeleteSystem: INotebookDeleteSystem,
+    val pageSurfaceSystem: IPageSurfaceSystem,
     val notesRoot: String,
+    val storageRoot: String,
 )

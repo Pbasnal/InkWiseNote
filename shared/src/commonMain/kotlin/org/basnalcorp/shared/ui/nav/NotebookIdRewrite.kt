@@ -22,9 +22,13 @@ fun List<Route>.rewriteNotebookId(
                 }
             is Route.ChronicleNotebookAppearance ->
                 if (route.notebookId == oldNotebookId) route.copy(notebookId = newNotebookId) else route
+            is Route.ChronicleNotebookPageSurface ->
+                if (route.notebookId == oldNotebookId) route.copy(notebookId = newNotebookId) else route
             is Route.ChronicleNoteDetail ->
                 if (route.notebookId == oldNotebookId) route.copy(notebookId = newNotebookId) else route
             is Route.ChronicleHandwrittenNoteDetail ->
+                if (route.notebookId == oldNotebookId) route.copy(notebookId = newNotebookId) else route
+            is Route.RelatedNotes ->
                 if (route.notebookId == oldNotebookId) route.copy(notebookId = newNotebookId) else route
             else -> route
         }

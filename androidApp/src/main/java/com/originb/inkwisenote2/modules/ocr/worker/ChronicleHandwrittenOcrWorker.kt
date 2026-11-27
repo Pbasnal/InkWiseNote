@@ -6,6 +6,8 @@ import androidx.work.WorkerParameters
 import com.originb.inkwisenote2.common.Logger
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrProcessResult
+import org.basnalcorp.shared.systems.relations.IRelationDiscoverySystem
+import org.basnalcorp.shared.systems.relations.RelationDiscoverResult
 import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
 import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
 import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
@@ -13,13 +15,14 @@ import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 
 /**
  * OCR worker for Chronicle handwritten notes. Delegates to shared [IOcrSystem].
- * On [OcrProcessResult.Written], indexes OCR text into [ITfIdfSystem].
+ * On [OcrProcessResult.Written], indexes OCR text and discovers relations when newly indexed.
  */
 class ChronicleHandwrittenOcrWorker(
     context: Context,
     workerParams: WorkerParameters,
     private val ocrSystem: IOcrSystem,
     private val tfIdfSystem: ITfIdfSystem,
+    private val relationDiscoverySystem: IRelationDiscoverySystem,
 ) : CoroutineWorker(context, workerParams) {
     private val logger = Logger("ChronicleHandwrittenOcrWorker")
 
@@ -42,8 +45,19 @@ class ChronicleHandwrittenOcrWorker(
                         )
                     )
                 ) {
-                    is TfIdfIndexResult.Indexed ->
+                    is TfIdfIndexResult.Indexed -> {
                         logger.debug("TF-IDF indexed note $noteId terms=${indexResult.termCount}")
+                        when (
+                            val discovered = relationDiscoverySystem.discoverForNote(notebookId, noteId)
+                        ) {
+                            is RelationDiscoverResult.Updated ->
+                                logger.debug("Relations updated for note $noteId count=${discovered.relatedNoteCount}")
+                            is RelationDiscoverResult.Cleared ->
+                                logger.debug("No related notes for note $noteId")
+                            is RelationDiscoverResult.Failed ->
+                                logger.error("Relation discovery failed for note $noteId: ${discovered.message}")
+                        }
+                    }
                     is TfIdfIndexResult.SkippedUnchanged ->
                         logger.debug("TF-IDF skipped unchanged note $noteId")
                     is TfIdfIndexResult.Failed ->

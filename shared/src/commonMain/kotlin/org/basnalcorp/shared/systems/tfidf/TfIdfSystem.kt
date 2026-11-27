@@ -54,9 +54,12 @@ class TfIdfSystem(
 
     override fun getTfIdf(noteId: Long): Map<String, Double> = logic.getTfIdf(noteId)
 
-    override fun getRelatedNoteIds(noteId: Long, minScore: Double): Set<Long> {
+    override fun getRelatedNoteIds(noteId: Long, minScore: Double): Set<Long> =
+        getRelatedNoteScores(noteId, minScore).keys
+
+    override fun getRelatedNoteScores(noteId: Long, minScore: Double): Map<Long, Double> {
         val tfidf = getTfIdf(noteId)
-        if (tfidf.isEmpty()) return emptySet()
+        if (tfidf.isEmpty()) return emptyMap()
         val termNoteIds = logic.getRelatedDocuments(tfidf.keys)
         val scores = mutableMapOf<Long, Double>()
         for ((term, noteIds) in termNoteIds) {
@@ -66,7 +69,7 @@ class TfIdfSystem(
                 scores[otherId] = (scores[otherId] ?: 0.0) + weight
             }
         }
-        return scores.filterValues { it >= minScore }.keys
+        return scores.filterValues { it >= minScore }
     }
 
     override fun needsReindex(noteId: Long, contentHash: String): Boolean {

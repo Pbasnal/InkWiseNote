@@ -138,9 +138,6 @@ private fun SmartNotebookLayout(
                         }) {
                             Text("+", style = MaterialTheme.typography.titleLarge)
                         }
-                        IconButton(onClick = { onNavigate(Route.RelatedNotes(bookId)) }) {
-                            Text("Related", style = MaterialTheme.typography.bodyMedium)
-                        }
                     }
                 }
             )

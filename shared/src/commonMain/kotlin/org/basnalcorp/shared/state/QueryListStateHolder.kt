@@ -12,7 +12,10 @@ import org.basnalcorp.shared.domain.Query
 class QueryListStateHolder(
     private val queryRepository: QueryRepository
 ) {
+    /** Cold flow: emits current queries once per collection (reloads when screen remounts). */
     val queries: Flow<List<Query>> = flow {
         emit(queryRepository.getAll())
     }
+
+    fun listNow(): List<Query> = queryRepository.getAll()
 }

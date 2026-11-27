@@ -59,6 +59,17 @@ class OcrSystem(
         val path = OcrSidecarIo.ocrPath(notesRoot, notebookId, noteId)
         return OcrSidecarIo.read(fileSystem, path)
     }
+
+    override fun deleteSidecars(
+        notesRoot: String,
+        notebookId: String,
+        noteId: Long,
+    ) {
+        val strokes = OcrSidecarIo.strokesPath(notesRoot, notebookId, noteId)
+        val ocr = OcrSidecarIo.ocrPath(notesRoot, notebookId, noteId)
+        if (fileSystem.exists(strokes)) fileSystem.deleteFile(strokes)
+        if (fileSystem.exists(ocr)) fileSystem.deleteFile(ocr)
+    }
 }
 
 private fun List<Stroke>.toInkStrokes(): List<InkStroke> =

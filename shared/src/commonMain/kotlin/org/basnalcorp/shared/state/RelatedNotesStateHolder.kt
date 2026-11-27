@@ -7,48 +7,51 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.basnalcorp.shared.data.repository.SmartNotebookRepository
-import org.basnalcorp.shared.db.NotesDatabase
-import org.basnalcorp.shared.domain.SmartNotebook
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
+import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
+import org.basnalcorp.shared.systems.relations.IRelationDiscoverySystem
+import org.basnalcorp.shared.systems.relations.RelatedNotebook
+
+data class RelatedNotebookItem(
+    val notebookId: String,
+    val pageCount: Int,
+    val score: Double,
+)
 
 /**
- * State holder for RelatedNotesScreen (Phase 5).
- * Loads root notebook and related notebooks (via note_relation) for a given [bookId].
- * Call [load] when the route appears (e.g. LaunchedEffect(bookId) { load(bookId) }).
+ * Loads related Chronicle notebooks for [notebookId] via [IRelationDiscoverySystem].
  */
 class RelatedNotesStateHolder(
-    private val db: NotesDatabase,
-    private val smartNotebookRepository: SmartNotebookRepository
+    private val relationDiscoverySystem: IRelationDiscoverySystem,
+    private val chronicleCore: ChronicleCore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val _rootNotebook = MutableStateFlow<SmartNotebook?>(null)
-    val rootNotebook: StateFlow<SmartNotebook?> = _rootNotebook.asStateFlow()
-    private val _relatedNotebooks = MutableStateFlow<List<SmartNotebook>>(emptyList())
-    val relatedNotebooks: StateFlow<List<SmartNotebook>> = _relatedNotebooks.asStateFlow()
+
+    private val _rootNotebookId = MutableStateFlow<String?>(null)
+    val rootNotebookId: StateFlow<String?> = _rootNotebookId.asStateFlow()
+
+    private val _related = MutableStateFlow<List<RelatedNotebookItem>>(emptyList())
+    val related: StateFlow<List<RelatedNotebookItem>> = _related.asStateFlow()
+
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    fun load(bookId: Long) {
+    fun load(notebookId: String) {
         scope.launch {
             _isLoading.value = true
-            val root = smartNotebookRepository.getByBookId(bookId)
-            _rootNotebook.value = root
-            val related = if (root == null) emptyList() else loadRelatedNotebooks(bookId, root)
-            _relatedNotebooks.value = related
+            _rootNotebookId.value = notebookId
+            val relatedRows = relationDiscoverySystem.getRelatedNotebookIds(notebookId)
+            _related.value = relatedRows.map { row -> row.toItem() }
             _isLoading.value = false
         }
     }
 
-    private fun loadRelatedNotebooks(rootBookId: Long, root: SmartNotebook): List<SmartNotebook> {
-        val noteIds = root.atomicNotes.map { it.noteId }
-        val relatedBookIds = mutableSetOf<Long>()
-        for (noteId in noteIds) {
-            db.noteRelationQueries.getNoteRelationsForNote(noteId).executeAsList().forEach { rel ->
-                relatedBookIds.add(rel.book_id)
-                relatedBookIds.add(rel.related_book_id)
-            }
-        }
-        relatedBookIds.remove(rootBookId)
-        return relatedBookIds.mapNotNull { smartNotebookRepository.getByBookId(it) }
+    private suspend fun RelatedNotebook.toItem(): RelatedNotebookItem {
+        val notebook: ChronicleNotebook? = chronicleCore.getNotebook(notebookId)
+        return RelatedNotebookItem(
+            notebookId = notebookId,
+            pageCount = notebook?.noteIds?.size ?: noteCount,
+            score = score,
+        )
     }
 }

@@ -16,4 +16,11 @@ interface IOcrSystem {
         notebookId: String,
         noteId: Long,
     ): OcrSidecar?
+
+    /** Deletes OCR and strokes sidecar files for a note if they exist. */
+    fun deleteSidecars(
+        notesRoot: String,
+        notebookId: String,
+        noteId: Long,
+    )
 }

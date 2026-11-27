@@ -13,6 +13,7 @@ object ComposeRouteExtras {
     const val ROUTE_FILE_EXPLORER = "file_explorer"
     const val ROUTE_RELATED_NOTES = "related_notes"
     const val BOOK_ID = "book_id"
+    const val NOTEBOOK_ID = "notebook_id"
     const val WORKING_PATH = "working_path"
     const val BOOK_TITLE = "book_title"
     const val NOTE_IDS = "note_ids"
@@ -21,23 +22,19 @@ object ComposeRouteExtras {
 }
 
 class Routing {
-    /** Launches ComposeHostActivity with SmartNotebook route (Phase 1: legacy SmartNotebookActivity removed). */
+    /**
+     * Legacy SmartNotebook entry points now open Compose home (Chronicle-only).
+     * Overloads kept for call-site compatibility until Room retirement.
+     */
     object SmartNotebookActivity {
         @JvmStatic
         fun newNoteIntent(packageContext: Context, currentDirectoryPath: String?) {
-            val intent = Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
-            intent.putExtra(ComposeRouteExtras.ROUTE, ComposeRouteExtras.ROUTE_SMART_NOTEBOOK)
-            intent.putExtra(ComposeRouteExtras.WORKING_PATH, currentDirectoryPath)
-            packageContext.startActivity(intent)
+            openHome(packageContext)
         }
 
         @JvmStatic
         fun openNotebookIntent(packageContext: Context, currentDirectoryPath: String?, bookId: Long?) {
-            val intent = Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
-            intent.putExtra(ComposeRouteExtras.ROUTE, ComposeRouteExtras.ROUTE_SMART_NOTEBOOK)
-            intent.putExtra(ComposeRouteExtras.WORKING_PATH, currentDirectoryPath)
-            intent.putExtra(ComposeRouteExtras.BOOK_ID, bookId ?: -1L)
-            packageContext.startActivity(intent)
+            openHome(packageContext)
         }
 
         @JvmStatic
@@ -47,12 +44,7 @@ class Routing {
             bookTitle: String?,
             commaSeparatedNoteIds: String?
         ) {
-            val intent = Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
-            intent.putExtra(ComposeRouteExtras.ROUTE, ComposeRouteExtras.ROUTE_SMART_NOTEBOOK)
-            intent.putExtra(ComposeRouteExtras.WORKING_PATH, currentDirectoryPath)
-            intent.putExtra(ComposeRouteExtras.BOOK_TITLE, bookTitle)
-            intent.putExtra(ComposeRouteExtras.NOTE_IDS, commaSeparatedNoteIds)
-            packageContext.startActivity(intent)
+            openHome(packageContext)
         }
 
         @JvmStatic
@@ -63,23 +55,31 @@ class Routing {
             commaSeparatedNoteIds: String?,
             selectedNoteId: Long
         ) {
-            val intent = Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
-            intent.putExtra(ComposeRouteExtras.ROUTE, ComposeRouteExtras.ROUTE_SMART_NOTEBOOK)
-            intent.putExtra(ComposeRouteExtras.WORKING_PATH, currentDirectoryPath)
-            intent.putExtra(ComposeRouteExtras.BOOK_TITLE, bookTitle)
-            intent.putExtra(ComposeRouteExtras.NOTE_IDS, commaSeparatedNoteIds)
-            intent.putExtra(ComposeRouteExtras.SELECTED_NOTE_ID, selectedNoteId)
-            packageContext.startActivity(intent)
+            openHome(packageContext)
+        }
+
+        private fun openHome(packageContext: Context) {
+            packageContext.startActivity(
+                Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
+            )
         }
     }
 
-    /** Phase 5: Launches ComposeHostActivity with RelatedNotes route (legacy RelatedNotesActivity removed). */
+    /** Launches ComposeHostActivity with RelatedNotes route for a Chronicle notebook. */
     object RelatedNotesActivity {
         @JvmStatic
-        fun openRelatedNotesIntent(packageContext: Context, bookId: Long?) {
+        fun openRelatedNotesIntent(packageContext: Context, notebookId: String) {
             val intent = Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
             intent.putExtra(ComposeRouteExtras.ROUTE, ComposeRouteExtras.ROUTE_RELATED_NOTES)
-            intent.putExtra(ComposeRouteExtras.BOOK_ID, bookId ?: -1L)
+            intent.putExtra(ComposeRouteExtras.NOTEBOOK_ID, notebookId)
+            packageContext.startActivity(intent)
+        }
+
+        @JvmStatic
+        @Deprecated("Use notebookId overload")
+        fun openRelatedNotesIntent(packageContext: Context, bookId: Long?) {
+            // Legacy bookId deep-link no longer maps to Chronicle related notes.
+            val intent = Intent(packageContext, com.originb.inkwisenote2.ComposeHostActivity::class.java)
             packageContext.startActivity(intent)
         }
     }

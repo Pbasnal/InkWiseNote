@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
@@ -28,6 +29,8 @@ class ChronicleNotebookController(
     val onNavigate: (Route) -> Unit,
     val onShowToast: ((String) -> Unit)? = null,
     private val onNotebookRenamed: ((oldId: String, newId: String, selectedNoteId: Long?) -> Unit)? = null,
+    private val notebookDeleteSystem: INotebookDeleteSystem? = null,
+    private val onNotebookDeleted: (() -> Unit)? = null,
 ) {
     private val _notebookId = MutableStateFlow(notebookId)
     val notebookId: StateFlow<String> = _notebookId.asStateFlow()
@@ -109,6 +112,26 @@ class ChronicleNotebookController(
                     onShowToast?.invoke("Rename failed: ${result.message}")
                 is ChronicleCommandResult.FailButRetry ->
                     onShowToast?.invoke("Rename retry: ${result.message}")
+            }
+        }
+    }
+
+    fun deleteNotebook() {
+        val deleter = notebookDeleteSystem ?: run {
+            onShowToast?.invoke("Delete not available")
+            return
+        }
+        val id = _notebookId.value
+        scope.launch {
+            when (val result = deleter.deleteNotebook(id)) {
+                is ChronicleCommandResult.Success -> {
+                    onShowToast?.invoke("Deleted $id")
+                    onNotebookDeleted?.invoke() ?: onNavigate(Route.Home)
+                }
+                is ChronicleCommandResult.Failure ->
+                    onShowToast?.invoke("Delete failed: ${result.message}")
+                is ChronicleCommandResult.FailButRetry ->
+                    onShowToast?.invoke("Delete retry: ${result.message}")
             }
         }
     }

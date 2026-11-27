@@ -28,6 +28,8 @@ fun ChronicleNotebookListColumn(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile),
     onNotebookRename: ((ChronicleNotebook, String) -> Unit)? = null,
+    onNotebookRelatedClick: ((ChronicleNotebook) -> Unit)? = null,
+    onNotebookDeleteClick: ((ChronicleNotebook) -> Unit)? = null,
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -45,6 +47,12 @@ fun ChronicleNotebookListColumn(
                 onRename = onNotebookRename?.let { rename ->
                     { newName -> rename(notebook, newName) }
                 },
+                onRelatedClick = onNotebookRelatedClick?.let { related ->
+                    { related(notebook) }
+                },
+                onDeleteClick = onNotebookDeleteClick?.let { delete ->
+                    { delete(notebook) }
+                },
             )
         }
     }
@@ -61,6 +69,8 @@ fun ChronicleNotebookGrid(
     minColumnSize: Dp = 185.dp,
     contentPadding: PaddingValues = PaddingValues(DesignSpacing.layoutPaddingMobile),
     onNotebookRename: ((ChronicleNotebook, String) -> Unit)? = null,
+    onNotebookRelatedClick: ((ChronicleNotebook) -> Unit)? = null,
+    onNotebookDeleteClick: ((ChronicleNotebook) -> Unit)? = null,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = minColumnSize),
@@ -79,6 +89,12 @@ fun ChronicleNotebookGrid(
                 modifier = Modifier.fillMaxWidth(),
                 onRename = onNotebookRename?.let { rename ->
                     { newName -> rename(notebook, newName) }
+                },
+                onRelatedClick = onNotebookRelatedClick?.let { related ->
+                    { related(notebook) }
+                },
+                onDeleteClick = onNotebookDeleteClick?.let { delete ->
+                    { delete(notebook) }
                 },
             )
         }

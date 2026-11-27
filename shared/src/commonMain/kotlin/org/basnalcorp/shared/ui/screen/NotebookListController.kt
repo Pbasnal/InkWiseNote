@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.basnalcorp.shared.appStorageRoot
 import org.basnalcorp.shared.domain.SmartNotebook
 import org.basnalcorp.shared.state.NotebookListStateHolder
+import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
@@ -29,6 +29,7 @@ class NotebookListController(
     private val onNavigate: (Route) -> Unit,
     private val onShowToast: ((String) -> Unit)? = null,
     private val configurationSystem: IConfigurationSystem? = null,
+    private val notebookDeleteSystem: INotebookDeleteSystem? = null,
 ) {
     var isChronicle: Boolean = chronicleCore != null || (stateHolder?.isChronicleAvailable == true)
 
@@ -88,7 +89,7 @@ class NotebookListController(
                             )
                         )
                     } else {
-                        onNavigate(Route.InitNote(workingPath = appStorageRoot()))
+                        onShowToast?.invoke("Could not create Chronicle notebook")
                     }
                 },
                 onError = { message ->
@@ -117,7 +118,7 @@ class NotebookListController(
                 }
             }
         } else {
-            onNavigate(Route.InitNote(workingPath = appStorageRoot()))
+            onShowToast?.invoke("Chronicle unavailable")
         }
     }
 
@@ -127,6 +128,34 @@ class NotebookListController(
                 notebookId = notebook.notebookId
             )
         )
+    }
+
+    fun openRelatedNotes(notebook: ChronicleNotebook) {
+        onNavigate(Route.RelatedNotes(notebookId = notebook.notebookId))
+    }
+
+    fun deleteChronicleNotebook(notebook: ChronicleNotebook) {
+        scope.launch {
+            val deleter = notebookDeleteSystem
+            if (deleter == null) {
+                onShowToast?.invoke("Delete not available")
+                return@launch
+            }
+            when (val result = deleter.deleteNotebook(notebook.notebookId)) {
+                is ChronicleCommandResult.Success -> {
+                    if (stateHolder != null) {
+                        stateHolder.refreshChronicleNotebooks()
+                    } else {
+                        loadNotebooks()
+                    }
+                    onShowToast?.invoke("Deleted ${notebook.notebookId}")
+                }
+                is ChronicleCommandResult.Failure ->
+                    onShowToast?.invoke("Delete failed: ${result.message}")
+                is ChronicleCommandResult.FailButRetry ->
+                    onShowToast?.invoke("Delete retry: ${result.message}")
+            }
+        }
     }
 
     fun renameChronicleNotebook(notebook: ChronicleNotebook, newName: String) {

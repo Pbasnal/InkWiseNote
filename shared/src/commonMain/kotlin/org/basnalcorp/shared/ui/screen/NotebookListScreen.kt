@@ -40,6 +40,7 @@ fun NotebookListScreen(
     stateHolder: NotebookListStateHolder? = null,
     chronicleCore: ChronicleCore? = null,
     configurationSystem: IConfigurationSystem? = null,
+    notebookDeleteSystem: org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem? = null,
     controller: NotebookListController? = null,
     onNavigate: (Route) -> Unit = {},
     onThemeToggle: (() -> Unit)? = null,
@@ -51,7 +52,13 @@ fun NotebookListScreen(
     }
 
     // 1. Retain pure Kotlin controller across recompositions (or use passed controller for previews)
-    val activeController = controller ?: remember(stateHolder, chronicleCore, onNavigate, onShowToast) {
+    val activeController = controller ?: remember(
+        stateHolder,
+        chronicleCore,
+        notebookDeleteSystem,
+        onNavigate,
+        onShowToast,
+    ) {
         NotebookListController(
             chronicleCore = chronicleCore,
             stateHolder = stateHolder,
@@ -59,6 +66,7 @@ fun NotebookListScreen(
             onNavigate = onNavigate,
             onShowToast = onShowToast,
             configurationSystem = configurationSystem,
+            notebookDeleteSystem = notebookDeleteSystem,
         )
     }
 
@@ -181,6 +189,8 @@ internal fun NotebookListContent(
                 notebooks = notebooks,
                 onNotebookClick = controller::openChronicleNotebook,
                 onNotebookRename = controller::renameChronicleNotebook,
+                onNotebookRelatedClick = controller::openRelatedNotes,
+                onNotebookDeleteClick = controller::deleteChronicleNotebook,
                 modifier = modifier
             )
         } else {
@@ -188,24 +198,17 @@ internal fun NotebookListContent(
                 notebooks = notebooks,
                 onNotebookClick = controller::openChronicleNotebook,
                 onNotebookRename = controller::renameChronicleNotebook,
+                onNotebookRelatedClick = controller::openRelatedNotes,
+                onNotebookDeleteClick = controller::deleteChronicleNotebook,
                 minColumnSize = libraryGridMinDp.dp,
                 modifier = modifier
             )
         }
     } else {
-        val smartNotebooks by controller.smartNotebooks.collectAsState()
-        if (isCompact) {
-            SmartNotebookListColumn(
-                notebooks = smartNotebooks,
-                onNotebookClick = controller::openSmartNotebook,
-                modifier = modifier
-            )
-        } else {
-            SmartNotebookGrid(
-                notebooks = smartNotebooks,
-                onNotebookClick = controller::openSmartNotebook,
-                modifier = modifier
-            )
-        }
+        // Chronicle-only happy path: legacy SmartNotebook list is no longer shown.
+        EmptyStateView(
+            message = "Chronicle unavailable",
+            modifier = modifier
+        )
     }
 }

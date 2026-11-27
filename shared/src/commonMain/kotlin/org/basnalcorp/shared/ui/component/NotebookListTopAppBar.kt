@@ -14,6 +14,7 @@ fun NotebookListTopAppBar(
     onQueryListClick: () -> Unit,
     onFileExplorerClick: () -> Unit,
     onNotebookAppearanceClick: () -> Unit,
+    onPageSurfaceClick: () -> Unit,
     onAdminClick: () -> Unit,
     onChronicleTestClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -45,6 +46,11 @@ fun NotebookListTopAppBar(
                 iconText = "📔",
                 onClick = onNotebookAppearanceClick,
                 contentDescription = "Notebook cover defaults"
+            )
+            TopBarIconButton(
+                iconText = "▦",
+                onClick = onPageSurfaceClick,
+                contentDescription = "Default page surface"
             )
             TopBarIconButton(
                 iconText = "⚙",
@@ -85,6 +91,7 @@ fun NotebookListTopAppBar(
         onQueryListClick = { onNavigate(Route.QueryList) },
         onFileExplorerClick = { onNavigate(Route.FileExplorer(initialPath = null)) },
         onNotebookAppearanceClick = { onNavigate(Route.NotebookLibraryAppearance) },
+        onPageSurfaceClick = { onNavigate(Route.NotebookLibraryPageSurface) },
         onAdminClick = { onNavigate(Route.Admin) },
         onChronicleTestClick = { onNavigate(Route.ChronicleTest) },
         onThemeToggle = onThemeToggle

@@ -156,9 +156,8 @@ private fun FileExplorerLayout(
                                 if (item.isDirectory) {
                                     stateHolder?.navigateInto(item.path)
                                 } else {
-                                    currentPath?.let { dir ->
-                                        onNavigate(Route.InitNote(workingPath = dir))
-                                    }
+                                    // Chronicle-only: browsing files no longer opens legacy InitNote.
+                                    onNavigate(Route.Home)
                                 }
                             },
                             showDivider = true

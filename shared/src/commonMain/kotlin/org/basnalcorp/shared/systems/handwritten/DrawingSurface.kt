@@ -5,10 +5,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import org.basnalcorp.shared.ui.resources.ArchivalImageResources
-import org.basnalcorp.shared.ui.resources.rememberTiledBrush
-import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
-import org.basnalcorp.shared.ui.theme.drawArchivalDotGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -26,13 +22,19 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import kotlin.time.Clock
+import org.basnalcorp.shared.systems.pagesurface.PageSurfaceStyle
+import org.basnalcorp.shared.systems.pagesurface.render.drawPagePattern
+import org.basnalcorp.shared.systems.pagesurface.render.rememberPageTextureBrush
+import org.basnalcorp.shared.systems.pagesurface.render.toComposePaperColor
+import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 
-private val DotGridSpacing = 24.dp
 private const val DefaultEraserRadiusPx = 30f
 
 /**
  * Chronicle handwritten surface. Strokes are stored in a fixed logical page ([HandwrittenConfig.canvasWidth] × [HandwrittenConfig.canvasHeight]),
  * letterboxed inside the available viewport (card / screen) so ink does not stretch with the card size.
+ *
+ * Page paper/pattern/texture come from [style] (resolved by [org.basnalcorp.shared.systems.pagesurface.IPageSurfaceSystem]).
  */
 @Composable
 fun DrawingSurface(
@@ -43,12 +45,17 @@ fun DrawingSurface(
     tool: DrawingTool = DrawingTool.Pen,
     config: HandwrittenConfig = HandwrittenConfig.default(),
     penConfig: PenConfig = PenConfig(config.defaultColor, config.defaultThickness),
+    style: PageSurfaceStyle = PageSurfaceStyle.BuiltIn,
+    notesRoot: String? = null,
+    storageRoot: String? = null,
 ) {
     val logicalSize = remember(config) {
         Size(config.canvasWidth.toFloat(), config.canvasHeight.toFloat())
     }
     val chromeColor = ArchivalStudioPalette.MatCenter
-    val paperGrainBrush = rememberTiledBrush(ArchivalImageResources.PaperGrain)
+    val textureBrush = rememberPageTextureBrush(style, notesRoot, storageRoot)
+    val paperColor = remember(style.paperColorArgb) { style.paperColorArgb.toComposePaperColor() }
+    val spacingDp = style.patternSpacingDp.dp
     val inProgress = remember { mutableStateListOf<StrokePoint>() }
     val eraserRadius = remember(penConfig.width) {
         maxOf(penConfig.width * 4f, DefaultEraserRadiusPx)
@@ -125,15 +132,17 @@ fun DrawingSurface(
                 translate(left = transform.offsetX, top = transform.offsetY)
                 scale(transform.scale, transform.scale, pivot = Offset.Zero)
             }) {
-                drawRect(ArchivalStudioPalette.PaperIvory, topLeft = Offset.Zero, size = logicalSize)
-                drawRect(
-                    brush = paperGrainBrush,
-                    topLeft = Offset.Zero,
-                    size = logicalSize,
-                    alpha = 0.18f,
-                )
+                drawRect(paperColor, topLeft = Offset.Zero, size = logicalSize)
+                if (textureBrush != null) {
+                    drawRect(
+                        brush = textureBrush,
+                        topLeft = Offset.Zero,
+                        size = logicalSize,
+                        alpha = 0.18f,
+                    )
+                }
                 clipRect(0f, 0f, logicalSize.width, logicalSize.height) {
-                    drawArchivalDotGrid(DotGridSpacing.toPx())
+                    drawPagePattern(style.pattern, logicalSize, spacingDp.toPx())
                     strokes.forEach { stroke -> drawStroke(stroke) }
                     if (tool == DrawingTool.Pen && inProgress.isNotEmpty()) {
                         drawStroke(

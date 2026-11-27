@@ -17,7 +17,9 @@ sealed class ChronicleEvent {
     ) : ChronicleEvent()
 
     data class NotebookDeleted(
-        val notebookId: String
+        val notebookId: String,
+        /** Note IDs that belonged to the notebook before DB cleanup (for index cascade). */
+        val noteIds: List<Long> = emptyList(),
     ) : ChronicleEvent()
 
     data class NoteCreated(

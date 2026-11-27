@@ -2,6 +2,7 @@ package org.basnalcorp.shared.systems.tfidf
 
 enum class TfIdfSource {
     OcrSidecar,
+    MarkdownBody,
 }
 
 data class TfIdfDocument(

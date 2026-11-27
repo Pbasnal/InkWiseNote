@@ -25,5 +25,11 @@ object ConfigurationDefaults {
         notebook.appearance.titleAlign=center
         notebook.appearance.shadowDp=4
         notebook.appearance.titleFont=serif
+        
+        # Default handwritten page surface (empty = inherit built-in at resolve)
+        page.surface.pattern=
+        page.surface.texture=
+        page.surface.customTexture=
+        page.surface.paperColor=
     """.trimIndent()
 }

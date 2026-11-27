@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -34,10 +36,13 @@ fun BoundNotebookCoverCard(
     modifier: Modifier = Modifier,
     showPageCount: Boolean = true,
     onRename: ((String) -> Unit)? = null,
+    onRelatedClick: (() -> Unit)? = null,
+    onDeleteClick: (() -> Unit)? = null,
 ) {
     var editing by remember { mutableStateOf(false) }
     var draftTitle by remember(title) { mutableStateOf(title) }
     var hadFocus by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val style = appearance.toLayeredStyle(if (editing) draftTitle else title)
 
@@ -64,7 +69,7 @@ fun BoundNotebookCoverCard(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (showPageCount) {
+        if (showPageCount || onRelatedClick != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -72,14 +77,16 @@ fun BoundNotebookCoverCard(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "$pageCount PAGES",
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.2.sp,
-                    color = ArchivalStudioPalette.MutedGraphite,
-                )
+                if (showPageCount) {
+                    Text(
+                        text = "$pageCount PAGES",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        letterSpacing = 1.2.sp,
+                        color = ArchivalStudioPalette.MutedGraphite,
+                    )
+                }
                 if (onRename != null && !editing) {
                     Text(
                         text = "Edit",
@@ -96,7 +103,57 @@ fun BoundNotebookCoverCard(
                         color = ArchivalStudioPalette.IronGallInk,
                     )
                 }
+                if (onRelatedClick != null) {
+                    Text(
+                        text = "🔗",
+                        modifier = Modifier
+                            .padding(start = 10.dp)
+                            .clickable(onClick = onRelatedClick),
+                        fontSize = 14.sp,
+                        color = ArchivalStudioPalette.IronGallInk,
+                    )
+                }
+                if (onDeleteClick != null) {
+                    Text(
+                        text = "Delete",
+                        modifier = Modifier
+                            .padding(start = 10.dp)
+                            .clickable { confirmDelete = true },
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        letterSpacing = 1.2.sp,
+                        color = ArchivalStudioPalette.IronGallInk,
+                    )
+                }
             }
+        }
+
+        if (confirmDelete && onDeleteClick != null) {
+            AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                title = { Text("Delete notebook?") },
+                text = {
+                    Text(
+                        "This permanently deletes \"$title\" and all pages, OCR text, strokes, and search index data."
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmDelete = false
+                            onDeleteClick()
+                        },
+                    ) {
+                        Text("Delete")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDelete = false }) {
+                        Text("Cancel")
+                    }
+                },
+            )
         }
 
         key(

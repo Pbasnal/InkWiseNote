@@ -52,14 +52,22 @@ sealed class Route {
         val notebookId: String,
     ) : Route()
 
+    /** Default page surface (pattern + texture) for the library. */
+    data object NotebookLibraryPageSurface : Route()
+
+    /** Per-notebook page surface default. */
+    data class ChronicleNotebookPageSurface(
+        val notebookId: String,
+    ) : Route()
+
     /** Admin / debug. */
     data object Admin : Route()
 
     /** File explorer. */
     data class FileExplorer(val initialPath: String? = null) : Route()
 
-    /** Related notes for a book. */
-    data class RelatedNotes(val bookId: Long) : Route()
+    /** Related notebooks for a Chronicle notebook. */
+    data class RelatedNotes(val notebookId: String) : Route()
 
     /** Chronicle test: add notebook / add note (for FS verification). */
     data object ChronicleTest : Route()

@@ -61,7 +61,11 @@ class ComposeHostActivity : ComponentActivity() {
                     fileExplorerStateHolder = shell.fileExplorerStateHolder,
                     relatedNotesStateHolder = shell.relatedNotesStateHolder,
                     onThemeToggle = { themeId = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light },
-                    onShowToast = { msg -> Toast.makeText(androidContext, msg, Toast.LENGTH_SHORT).show() },
+                    onShowToast = { msg ->
+                        runOnUiThread {
+                            Toast.makeText(androidContext, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    },
                     handwrittenNoteContent = { modifier, atomicNote, bookId ->
                         HandwrittenNoteContentAndroid(
                             modifier = modifier,
@@ -73,9 +77,15 @@ class ComposeHostActivity : ComponentActivity() {
                     markdownNoteSystem = shell.markdownNoteSystem,
                     chronicleFileSystem = shell.chronicleFileSystem,
                     notesRoot = shell.notesRoot,
+                    storageRoot = shell.storageRoot,
                     configurationSystem = shell.configurationSystem,
                     ocrSystem = shell.ocrSystem,
                     tfIdfSystem = shell.tfIdfSystem,
+                    relationDiscoverySystem = shell.relationDiscoverySystem,
+                    querySystem = shell.querySystem,
+                    searchSystem = shell.searchSystem,
+                    notebookDeleteSystem = shell.notebookDeleteSystem,
+                    pageSurfaceSystem = shell.pageSurfaceSystem,
                     onHandwrittenNoteSaved = { workScheduler.scheduleHandwrittenOcr(it) },
                     onNotebookRenamed = { oldId, newId, selectedNoteId ->
                         backStack = backStack.rewriteNotebookId(oldId, newId, selectedNoteId)
@@ -93,23 +103,16 @@ class ComposeHostActivity : ComponentActivity() {
                 return listOf(Route.Home, Route.FileExplorer(initialPath = initialPath))
             }
             ComposeRouteExtras.ROUTE_RELATED_NOTES -> {
-                val bookId = intent.getLongExtra(ComposeRouteExtras.BOOK_ID, -1L)
-                return listOf(Route.Home, Route.RelatedNotes(bookId = if (bookId != -1L) bookId else 0L))
+                val notebookId = intent.getStringExtra(ComposeRouteExtras.NOTEBOOK_ID)?.takeIf { it.isNotBlank() }
+                return if (notebookId != null) {
+                    listOf(Route.Home, Route.RelatedNotes(notebookId = notebookId))
+                } else {
+                    listOf(Route.Home)
+                }
             }
             ComposeRouteExtras.ROUTE_SMART_NOTEBOOK -> {
-                val bookId = intent.getLongExtra(ComposeRouteExtras.BOOK_ID, -1L)
-                val workingPath = intent.getStringExtra(ComposeRouteExtras.WORKING_PATH)
-                if (bookId == -1L && workingPath != null) {
-                    return listOf(Route.Home, Route.InitNote(workingPath = workingPath))
-                }
-                val route = Route.SmartNotebook(
-                    bookId = if (bookId != -1L) bookId else null,
-                    workingPath = workingPath,
-                    bookTitle = intent.getStringExtra(ComposeRouteExtras.BOOK_TITLE),
-                    noteIds = intent.getStringExtra(ComposeRouteExtras.NOTE_IDS),
-                    selectedNoteId = intent.getLongExtra(ComposeRouteExtras.SELECTED_NOTE_ID, -1L).takeIf { it != -1L }
-                )
-                return listOf(Route.Home, route)
+                // Legacy SmartNotebook deep links land on Chronicle home.
+                return listOf(Route.Home)
             }
             else -> return listOf(Route.Home)
         }

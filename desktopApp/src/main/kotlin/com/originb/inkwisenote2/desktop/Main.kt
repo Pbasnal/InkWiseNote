@@ -61,9 +61,15 @@ fun main() {
                     markdownNoteSystem = shell.markdownNoteSystem,
                     chronicleFileSystem = shell.chronicleFileSystem,
                     notesRoot = shell.notesRoot,
+                    storageRoot = shell.storageRoot,
                     configurationSystem = shell.configurationSystem,
                     ocrSystem = shell.ocrSystem,
                     tfIdfSystem = shell.tfIdfSystem,
+                    relationDiscoverySystem = shell.relationDiscoverySystem,
+                    querySystem = shell.querySystem,
+                    searchSystem = shell.searchSystem,
+                    notebookDeleteSystem = shell.notebookDeleteSystem,
+                    pageSurfaceSystem = shell.pageSurfaceSystem,
                     onNotebookRenamed = { oldId, newId, selectedNoteId ->
                         backStack = backStack.rewriteNotebookId(oldId, newId, selectedNoteId)
                         shell.notebookListStateHolder.refreshChronicleNotebooks()

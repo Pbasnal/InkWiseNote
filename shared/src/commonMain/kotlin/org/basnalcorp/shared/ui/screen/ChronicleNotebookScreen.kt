@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -62,8 +64,12 @@ import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
+import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrProcessResult
+import org.basnalcorp.shared.systems.pagesurface.IPageSurfaceSystem
+import org.basnalcorp.shared.systems.pagesurface.PageSurfaceStyle
+import org.basnalcorp.shared.systems.relations.IRelationDiscoverySystem
 import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
 import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
 import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
@@ -72,6 +78,7 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
+import org.basnalcorp.shared.ui.component.PageSurfaceEditor
 import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
@@ -96,9 +103,13 @@ fun ChronicleNotebookScreen(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem? = null,
     notesRoot: String? = null,
+    storageRoot: String? = null,
     configurationSystem: IConfigurationSystem? = null,
     ocrSystem: IOcrSystem? = null,
     tfIdfSystem: ITfIdfSystem? = null,
+    relationDiscoverySystem: IRelationDiscoverySystem? = null,
+    notebookDeleteSystem: INotebookDeleteSystem? = null,
+    pageSurfaceSystem: IPageSurfaceSystem? = null,
     controller: ChronicleNotebookController? = null,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
@@ -108,7 +119,13 @@ fun ChronicleNotebookScreen(
 ) {
     val scope = rememberCoroutineScope()
 
-    val activeController = controller ?: remember(notebookId, chronicleCore, chronicleFileSystem, notesRoot) {
+    val activeController = controller ?: remember(
+        notebookId,
+        chronicleCore,
+        chronicleFileSystem,
+        notesRoot,
+        notebookDeleteSystem,
+    ) {
         ChronicleNotebookController(
             notebookId = notebookId,
             chronicleCore = chronicleCore,
@@ -118,6 +135,8 @@ fun ChronicleNotebookScreen(
             onNavigate = onNavigate,
             onShowToast = onShowToast,
             onNotebookRenamed = onNotebookRenamed,
+            notebookDeleteSystem = notebookDeleteSystem,
+            onNotebookDeleted = onBack,
         )
     }
 
@@ -132,9 +151,12 @@ fun ChronicleNotebookScreen(
         chronicleCore = chronicleCore,
         chronicleFileSystem = chronicleFileSystem,
         notesRoot = notesRoot,
+        storageRoot = storageRoot,
         configurationSystem = configurationSystem,
         ocrSystem = ocrSystem,
         tfIdfSystem = tfIdfSystem,
+        relationDiscoverySystem = relationDiscoverySystem,
+        pageSurfaceSystem = pageSurfaceSystem,
         isCompact = isCompact,
         onBack = onBack,
         onNavigate = onNavigate,
@@ -149,9 +171,12 @@ private fun ChronicleNotebookHorizontalLayout(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
+    storageRoot: String?,
     configurationSystem: IConfigurationSystem?,
     ocrSystem: IOcrSystem?,
     tfIdfSystem: ITfIdfSystem?,
+    relationDiscoverySystem: IRelationDiscoverySystem?,
+    pageSurfaceSystem: IPageSurfaceSystem?,
     isCompact: Boolean,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
@@ -171,6 +196,8 @@ private fun ChronicleNotebookHorizontalLayout(
     var editingTitle by remember { mutableStateOf(false) }
     var draftTitle by remember(notebookId) { mutableStateOf(notebookId) }
     var titleHadFocus by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var editPageSurface by remember { mutableStateOf(false) }
     val titleFocusRequester = remember { FocusRequester() }
 
     val totalPages = notes.size + 1
@@ -366,6 +393,10 @@ private fun ChronicleNotebookHorizontalLayout(
                                                         ) {
                                                             is TfIdfIndexResult.Indexed -> {
                                                                 refreshTfIdfTerms(noteId)
+                                                                relationDiscoverySystem?.discoverForNote(
+                                                                    notebookId,
+                                                                    noteId,
+                                                                )
                                                                 "Indexed ${indexed.termCount} terms"
                                                             }
                                                             is TfIdfIndexResult.SkippedUnchanged -> {
@@ -417,11 +448,35 @@ private fun ChronicleNotebookHorizontalLayout(
                         }
                     }
                     TopBarIconButton(
+                        iconText = "🔗",
+                        onClick = {
+                            onNavigate(Route.RelatedNotes(notebookId = notebookId))
+                        },
+                        contentDescription = "Related notebooks"
+                    )
+                    TopBarIconButton(
                         iconText = "📔",
                         onClick = {
                             onNavigate(Route.ChronicleNotebookAppearance(notebookId = notebookId))
                         },
                         contentDescription = "Notebook cover"
+                    )
+                    TopBarIconButton(
+                        iconText = "▦",
+                        onClick = {
+                            onNavigate(Route.ChronicleNotebookPageSurface(notebookId = notebookId))
+                        },
+                        contentDescription = "Notebook page style"
+                    )
+                    TopBarIconButton(
+                        iconText = "📄",
+                        onClick = { editPageSurface = true },
+                        contentDescription = "This page style"
+                    )
+                    TopBarIconButton(
+                        iconText = "🗑",
+                        onClick = { confirmDelete = true },
+                        contentDescription = "Delete notebook"
                     )
                     TopBarIconButton(
                         iconText = "+",
@@ -433,6 +488,33 @@ private fun ChronicleNotebookHorizontalLayout(
             )
         }
     ) { padding ->
+        if (confirmDelete) {
+            AlertDialog(
+                onDismissRequest = { confirmDelete = false },
+                title = { Text("Delete notebook?") },
+                text = {
+                    Text(
+                        "This permanently deletes \"$notebookId\" and all pages, OCR text, " +
+                            "strokes, and search index data."
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmDelete = false
+                            controller.deleteNotebook()
+                        },
+                    ) {
+                        Text("Delete")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDelete = false }) {
+                        Text("Cancel")
+                    }
+                },
+            )
+        }
         if (isLoading && notes.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -472,7 +554,11 @@ private fun ChronicleNotebookHorizontalLayout(
                                 chronicleCore = chronicleCore,
                                 chronicleFileSystem = chronicleFileSystem,
                                 notesRoot = notesRoot,
+                                storageRoot = storageRoot,
                                 configurationSystem = configurationSystem,
+                                pageSurfaceSystem = pageSurfaceSystem,
+                                showPageSurfaceEditor = isActive && editPageSurface,
+                                onPageSurfaceEditorDismiss = { editPageSurface = false },
                                 onShowToast = onShowToast,
                                 onHandwrittenNoteSaved = onHandwrittenNoteSaved,
                                 modifier = Modifier.fillMaxSize(),
@@ -554,7 +640,11 @@ private fun NotebookHandwrittenPage(
     chronicleCore: ChronicleCore?,
     chronicleFileSystem: ChronicleFileSystem?,
     notesRoot: String?,
+    storageRoot: String?,
     configurationSystem: IConfigurationSystem?,
+    pageSurfaceSystem: IPageSurfaceSystem?,
+    showPageSurfaceEditor: Boolean,
+    onPageSurfaceEditorDismiss: () -> Unit,
     onShowToast: ((String) -> Unit)?,
     onHandwrittenNoteSaved: ((HandwrittenNoteSaved) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -597,6 +687,69 @@ private fun NotebookHandwrittenPage(
     val isReady = handwrittenController.isReady
     val strokes by handwrittenController.strokes.collectAsState()
     val penConfig by handwrittenController.penConfig.collectAsState()
+    val frontmatter by handwrittenController.frontmatter.collectAsState()
+    val revisionFlow = remember(pageSurfaceSystem) {
+        pageSurfaceSystem?.revision ?: kotlinx.coroutines.flow.MutableStateFlow(0L)
+    }
+    val surfaceRevision by revisionFlow.collectAsState()
+    val pageStyle = remember(frontmatter, surfaceRevision, notebookId, pageSurfaceSystem) {
+        val system = pageSurfaceSystem
+        if (system == null) {
+            PageSurfaceStyle.BuiltIn
+        } else {
+            system.resolve(
+                page = system.pageSpec(frontmatter),
+                notebookId = notebookId,
+            )
+        }
+    }
+
+    val editorScope = rememberCoroutineScope()
+    val pageEditorController = remember(handwrittenController, pageSurfaceSystem, notebookId) {
+        pageSurfaceSystem?.let {
+            PageSurfaceSettingsController(
+                scopeKind = PageSurfaceScope.Page,
+                notebookId = notebookId,
+                pageSurfaceSystem = it,
+                handwrittenController = handwrittenController,
+                coroutineScope = editorScope,
+                onShowToast = onShowToast,
+                onSaved = onPageSurfaceEditorDismiss,
+            )
+        }
+    }
+    LaunchedEffect(showPageSurfaceEditor, pageEditorController) {
+        if (showPageSurfaceEditor) pageEditorController?.load()
+    }
+
+    if (showPageSurfaceEditor && pageEditorController != null) {
+        val draft by pageEditorController.draft.collectAsState()
+        val isSaving by pageEditorController.isSaving.collectAsState()
+        val importPath by pageEditorController.importPath.collectAsState()
+        AlertDialog(
+            onDismissRequest = onPageSurfaceEditorDismiss,
+            title = { Text("This page style") },
+            text = {
+                PageSurfaceEditor(
+                    scopeKind = PageSurfaceScope.Page,
+                    draft = draft,
+                    importPath = importPath,
+                    isSaving = isSaving,
+                    onPattern = pageEditorController::setPattern,
+                    onTexture = pageEditorController::setTexture,
+                    onPaperColor = pageEditorController::setPaperColor,
+                    onImportPathChange = pageEditorController::setImportPath,
+                    onImportCustom = pageEditorController::importCustomTexture,
+                    onClearCustom = pageEditorController::clearCustomTexture,
+                    onResetInherit = pageEditorController::resetToInherit,
+                    onSave = pageEditorController::save,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onPageSurfaceEditorDismiss) { Text("Close") }
+            },
+        )
+    }
 
     Box(
         modifier = modifier
@@ -639,6 +792,9 @@ private fun NotebookHandwrittenPage(
                     tool = activeTool,
                     config = handwrittenController.config,
                     penConfig = penConfig,
+                    style = pageStyle,
+                    notesRoot = notesRoot,
+                    storageRoot = storageRoot,
                 )
             }
         }

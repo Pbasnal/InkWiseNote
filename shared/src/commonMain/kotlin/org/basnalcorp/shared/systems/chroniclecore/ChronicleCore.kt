@@ -299,7 +299,17 @@ class ChronicleCore(
 
     private suspend fun handleDeleteNotebook(command: ChronicleCommand.DeleteNotebook) {
         val dirPath = notebookPath(command.notebookId)
-        // FS step: delete directory if exists
+        // Capture every note id (DB + FS) before wipe so cascade can clear TF-IDF / relations.
+        val noteIds = linkedSetOf<Long>()
+        db.listNotes(command.notebookId).forEach { noteIds.add(it.noteId) }
+        if (fileSystem.exists(dirPath)) {
+            fileSystem.listDirectory(dirPath)
+                .asSequence()
+                .filter { !it.isDirectory && it.name.endsWith(".md") }
+                .mapNotNull { it.name.removeSuffix(".md").toLongOrNull() }
+                .forEach { noteIds.add(it) }
+        }
+        // FS step: recursive delete of notebook folder (md, strokes, ocr, appearance, …)
         val existed = fileSystem.exists(dirPath)
         if (existed) {
             if (!fileSystem.deleteDirectory(dirPath)) {
@@ -308,10 +318,15 @@ class ChronicleCore(
                 return
             }
         }
-        // DB step: sync with FS state (notebook doesn't exist on FS -> delete notes for it)
+        // DB step: remove all chronicle_notes rows for this notebook
         db.deleteNotesForNotebook(command.notebookId)
-        if (existed) {
-            emit(ChronicleEvent.NotebookDeleted(notebookId = command.notebookId))
+        if (existed || noteIds.isNotEmpty()) {
+            emit(
+                ChronicleEvent.NotebookDeleted(
+                    notebookId = command.notebookId,
+                    noteIds = noteIds.toList(),
+                )
+            )
         }
         command.reply.complete(ChronicleCommandResult.Success(Unit))
     }
@@ -460,9 +475,13 @@ class ChronicleCore(
             fileSystem.deleteFile(filePath)
         }
         db.deleteNote(command.noteId)
-        if (fileExists) {
-            emit(ChronicleEvent.NoteDeleted(noteId = command.noteId, notebookId = command.notebookId, lastModified = command.expectedLastModified))
-        }
+        emit(
+            ChronicleEvent.NoteDeleted(
+                noteId = command.noteId,
+                notebookId = command.notebookId,
+                lastModified = command.expectedLastModified,
+            )
+        )
         command.reply.complete(ChronicleCommandResult.Success(Unit))
     }
 

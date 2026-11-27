@@ -21,7 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.flowOf
-import org.basnalcorp.shared.domain.SmartNotebook
+import org.basnalcorp.shared.state.RelatedNotebookItem
 import org.basnalcorp.shared.state.RelatedNotesStateHolder
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
@@ -35,80 +35,82 @@ import org.basnalcorp.shared.ui.theme.DesignSpacing
 fun RelatedNotesScreen(
     context: LayoutContext,
     stateHolder: RelatedNotesStateHolder?,
-    bookId: Long,
+    notebookId: String,
     onNavigate: (Route) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
-    LaunchedEffect(bookId) {
-        stateHolder?.load(bookId)
+    LaunchedEffect(notebookId) {
+        stateHolder?.load(notebookId)
     }
-    val relatedNotebooks by (stateHolder?.relatedNotebooks ?: flowOf(emptyList())).collectAsState(initial = emptyList())
+    val related by (stateHolder?.related ?: flowOf(emptyList())).collectAsState(initial = emptyList())
     val isLoading by (stateHolder?.isLoading ?: flowOf(false)).collectAsState(initial = false)
 
     when (context.windowSizeClass) {
         WindowSizeClass.Compact,
         WindowSizeClass.Medium,
         WindowSizeClass.Expanded -> RelatedNotesLayout(
-            relatedNotebooks = relatedNotebooks,
+            related = related,
             isLoading = isLoading,
             onNavigate = onNavigate,
-            onBack = onBack
+            onBack = onBack,
         )
     }
 }
 
 @Composable
 private fun RelatedNotesLayout(
-    relatedNotebooks: List<SmartNotebook>,
+    related: List<RelatedNotebookItem>,
     isLoading: Boolean,
     onNavigate: (Route) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     Scaffold(
         topBar = {
             DesignTopAppBar(
-                title = "Related notes",
+                title = "Related notebooks",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Text("←", style = MaterialTheme.typography.bodyLarge)
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
-        if (isLoading && relatedNotebooks.isEmpty()) {
+        if (isLoading && related.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
-        } else if (relatedNotebooks.isEmpty()) {
+        } else if (related.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "No related notes",
+                    text = "No related notebooks",
                     style = MaterialTheme.typography.bodySmall,
-                    color = DesignColors.textMuted
+                    color = DesignColors.textMuted,
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(DesignSpacing.layoutPaddingMobile),
-                verticalArrangement = Arrangement.spacedBy(DesignSpacing.sectionSpacing)
+                verticalArrangement = Arrangement.spacedBy(DesignSpacing.sectionSpacing),
             ) {
-                items(relatedNotebooks, key = { it.smartBook.bookId }) { notebook ->
-                    RelatedNoteCard(
-                        notebook = notebook,
+                items(related, key = { it.notebookId }) { item ->
+                    RelatedNotebookCard(
+                        item = item,
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = { onNavigate(Route.SmartNotebook(bookId = notebook.smartBook.bookId)) }
+                        onClick = {
+                            onNavigate(Route.ChronicleNotebook(notebookId = item.notebookId))
+                        },
                     )
                 }
             }
@@ -117,25 +119,22 @@ private fun RelatedNotesLayout(
 }
 
 @Composable
-private fun RelatedNoteCard(
-    notebook: SmartNotebook,
+private fun RelatedNotebookCard(
+    item: RelatedNotebookItem,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-    val title = notebook.smartBook.title?.takeIf { it.isNotBlank() } ?: "Untitled"
-    val pageCount = notebook.smartBookPages.size
-
     DesignCard(modifier = modifier, onClick = onClick) {
         Column {
             Text(
-                text = title,
+                text = item.notebookId.ifBlank { "Untitled" },
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "$pageCount page(s)",
+                text = "${item.pageCount} page(s)",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
