@@ -111,23 +111,45 @@ object StrokeBlockSystem {
     const val HEADING_MAX_BLOCK_PITCH_FACTOR = 2f
 
     /**
-     * Size-based heading: non-list, short block (≤ 2 ruled lines), tallest line ≥ 1.5× pitch.
+     * Size-based heading: non-list, short block (≤ 2 ruled lines), median stroke height ≥ 1.5× pitch.
+     * Uses median stroke AABB (not max line-union) so one tall letter doesn't promote body text.
      */
-    fun looksLikeHeading(block: TextBlock, pitch: Float): Boolean {
+    fun looksLikeHeading(
+        block: TextBlock,
+        pitch: Float,
+        strokes: List<Stroke> = emptyList(),
+    ): Boolean {
         if (block.kind == BlockKind.ListItem) return false
         val p = pitch.coerceAtLeast(1f)
         if (block.bounds.height > p * HEADING_MAX_BLOCK_PITCH_FACTOR + 0.5f) return false
-        val tallestLine = block.lines.maxOfOrNull { it.bounds.height } ?: block.inkBounds.height
-        return tallestLine >= p * HEADING_MIN_LINE_PITCH_FACTOR
+        val sizeH = medianStrokeHeight(block, strokes)
+            ?: (block.lines.maxOfOrNull { it.bounds.height } ?: block.inkBounds.height)
+        return sizeH >= p * HEADING_MIN_LINE_PITCH_FACTOR
+    }
+
+    /** Median height of the block's strokes; null if none resolve. */
+    fun medianStrokeHeight(block: TextBlock, strokes: List<Stroke>): Float? {
+        if (strokes.isEmpty() || block.strokeIndices.isEmpty()) return null
+        val heights = block.strokeIndices.mapNotNull { idx ->
+            val stroke = strokes.getOrNull(idx) ?: return@mapNotNull null
+            RectF.fromPoints(stroke.points, stroke.width).height
+        }
+        if (heights.isEmpty()) return null
+        val sorted = heights.sorted()
+        return sorted[sorted.size / 2]
     }
 
     /** Retag qualifying paragraphs as [BlockKind.Heading]; leave list items unchanged. */
-    fun applyHeadingTags(blocks: List<TextBlock>, linePitchPx: Float): List<TextBlock> {
+    fun applyHeadingTags(
+        blocks: List<TextBlock>,
+        linePitchPx: Float,
+        strokes: List<Stroke> = emptyList(),
+    ): List<TextBlock> {
         val pitch = linePitchPx.coerceAtLeast(1f)
         return blocks.map { block ->
             when {
                 block.kind == BlockKind.ListItem -> block
-                looksLikeHeading(block.copy(kind = BlockKind.Paragraph), pitch) ->
+                looksLikeHeading(block.copy(kind = BlockKind.Paragraph), pitch, strokes) ->
                     expandHeadingBand(block, pitch).copy(kind = BlockKind.Heading)
                 else -> block.copy(kind = BlockKind.Paragraph, indentLevel = 0)
             }
@@ -176,50 +198,13 @@ object StrokeBlockSystem {
         val heights = rawBounds.map { it.second.height }.sorted()
         val medianH = if (heights.isEmpty()) 0f else heights[heights.size / 2]
         val maxStrokeH = max(medianH * OUTLIER_HEIGHT_FACTOR, pitch)
-        val tallOutliers = rawBounds.count { it.second.height > maxStrokeH }
 
         val strokeBounds = rawBounds.map { (index, rect) ->
             index to clampStrokeHeight(rect, maxStrokeH)
         }
 
         val lines = clusterLines(strokeBounds, pitch)
-        val blocks = clusterBlocks(lines, pitch)
-
-        // #region agent log
-        val centerSplit = pitch * BLOCK_CENTER_GAP_FACTOR
-        val sortedLines = lines.sortedBy { it.bounds.centerY }
-        val aabbGaps = if (sortedLines.size < 2) emptyList() else {
-            (1 until sortedLines.size).map { i ->
-                sortedLines[i].bounds.top - sortedLines[i - 1].bounds.bottom
-            }
-        }
-        val centerGaps = if (sortedLines.size < 2) emptyList() else {
-            (1 until sortedLines.size).map { i ->
-                sortedLines[i].bounds.centerY - sortedLines[i - 1].bounds.centerY
-            }
-        }
-        agentDebugLog(
-            hypothesisId = "A_B_C",
-            location = "StrokeBlockSystem.cluster",
-            message = "cluster result",
-            data = mapOf(
-                "runId" to "post-fix",
-                "strokeCount" to strokes.size.toString(),
-                "pitch" to pitch.toString(),
-                "centerSplit" to centerSplit.toString(),
-                "medianStrokeH" to medianH.toString(),
-                "tallOutliers" to tallOutliers.toString(),
-                "lineCount" to lines.size.toString(),
-                "blockCount" to blocks.size.toString(),
-                "lineGaps" to aabbGaps.joinToString(",") { it.toInt().toString() },
-                "centerGaps" to centerGaps.joinToString(",") { it.toInt().toString() },
-                "lineHeights" to lines.joinToString(",") { it.bounds.height.toInt().toString() },
-                "blockHeights" to blocks.joinToString(",") { it.bounds.height.toInt().toString() },
-            ),
-        )
-        // #endregion
-
-        return blocks
+        return clusterBlocks(lines, pitch)
     }
 
     fun hitTest(blocks: List<TextBlock>, x: Float, y: Float, linePitchPx: Float): TextBlock? {
@@ -444,26 +429,6 @@ object StrokeBlockSystem {
                 right = bounds.right,
                 bottom = bounds.bottom.coerceAtMost(snapped.bottom),
             )
-            // #region agent log
-            agentDebugLog(
-                hypothesisId = "block_snap",
-                location = "StrokeBlockSystem.clusterBlocks",
-                message = "conservative snap",
-                data = mapOf(
-                    "runId" to "post-fix",
-                    "rawT" to bounds.top.toString(),
-                    "rawB" to bounds.bottom.toString(),
-                    "snapT" to snapped.top.toString(),
-                    "snapB" to snapped.bottom.toString(),
-                    "inkT" to inkHighlight.top.toString(),
-                    "inkB" to inkHighlight.bottom.toString(),
-                    "inkH" to inkHighlight.height.toString(),
-                    "snapH" to snapped.height.toString(),
-                    "pitch" to pitch.toString(),
-                    "lineCount" to group.size.toString(),
-                ),
-            )
-            // #endregion
             TextBlock(
                 id = index,
                 bounds = snapped,

@@ -103,6 +103,43 @@ class HeadingDetectionTest {
     }
 
     @Test
+    fun oneTallStrokeAmongBody_staysParagraph() {
+        // Max line-union height would look like a heading; median stroke height does not.
+        fun stroke(y0: Float, y1: Float, x: Float): Stroke = Stroke(
+            color = 0xFF000000L,
+            width = 2f,
+            points = listOf(
+                StrokePoint(x, y0, 1f, 0),
+                StrokePoint(x + 8f, y1, 1f, 1),
+            ),
+        )
+        val top = 40f
+        val body = (0 until 8).map { i ->
+            stroke(top + pitch * 0.2f, top + pitch * 0.75f, 80f + i * 12f)
+        }
+        val tall = stroke(top, top + pitch * 1.8f, 200f)
+        val strokes = body + tall
+        val indices = strokes.indices.toList()
+        val lineBounds = indices.fold(RectF.fromPoints(strokes[0].points, 2f)) { acc, i ->
+            acc.union(RectF.fromPoints(strokes[i].points, 2f))
+        }
+        val b = TextBlock(
+            id = 0,
+            bounds = RectF(80f, top, 220f, top + pitch),
+            inkBounds = RectF(80f, top, 220f, top + pitch),
+            strokeIndices = indices,
+            lines = listOf(TextLine(bounds = lineBounds, strokeIndices = indices)),
+            kind = BlockKind.Paragraph,
+        )
+        assertTrue(lineBounds.height >= pitch * 1.5f)
+        assertFalse(StrokeBlockSystem.looksLikeHeading(b, pitch, strokes))
+        assertEquals(
+            BlockKind.Paragraph,
+            StrokeBlockSystem.applyHeadingTags(listOf(b), pitch, strokes).single().kind,
+        )
+    }
+
+    @Test
     fun headingHighlightExpandsToTwoRuledLines() {
         // Conservative snap often yields 1 row; tall ink still spans into the next.
         val top = pitch * 2f

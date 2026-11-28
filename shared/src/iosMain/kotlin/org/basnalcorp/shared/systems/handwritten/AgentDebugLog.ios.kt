@@ -6,5 +6,5 @@ internal actual fun agentDebugLog(
     message: String,
     data: Map<String, String>,
 ) {
-    // no-op on iOS for this debug session
+    // no-op
 }

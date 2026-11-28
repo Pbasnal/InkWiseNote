@@ -59,6 +59,10 @@ class HandwrittenNoteController(
     )
     val penConfig: StateFlow<PenConfig> = _penConfig.asStateFlow()
 
+    fun setPenConfig(pen: PenConfig) {
+        _penConfig.value = pen
+    }
+
     // --- Internal Document Metadata ---
     private var body: String = ""
     private var unknownFrontmatter: Map<String, String> = emptyMap()

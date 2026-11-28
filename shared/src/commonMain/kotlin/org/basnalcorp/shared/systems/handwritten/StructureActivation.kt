@@ -91,24 +91,6 @@ object StructureActivation {
             val band = guides.listColumns[level]
             if (!band.contains(start.x, start.y)) continue
             val markerOk = looksLikeListMarker(stroke, band, p)
-            // #region agent log
-            agentDebugLog(
-                hypothesisId = "list_marker",
-                location = "StructureActivation.recognize",
-                message = "list band stroke",
-                data = mapOf(
-                    "runId" to "aim-post-fix",
-                    "markerOk" to markerOk.toString(),
-                    "startX" to start.x.toString(),
-                    "startY" to start.y.toString(),
-                    "bandT" to band.top.toString(),
-                    "bandB" to band.bottom.toString(),
-                    "aabbW" to (strokeAabb(stroke)?.width?.toString() ?: ""),
-                    "aabbH" to (strokeAabb(stroke)?.height?.toString() ?: ""),
-                    "parentId" to block.id.toString(),
-                ),
-            )
-            // #endregion
             if (!markerOk) continue
             return StructureActivated.ListItem(
                 blockId = -1,

@@ -5,6 +5,14 @@ object ConfigurationKeys {
     const val HANDWRITTEN_CANVAS_WIDTH = "handwritten.canvas.width"
     const val HANDWRITTEN_CANVAS_HEIGHT = "handwritten.canvas.height"
     const val HANDWRITTEN_AUTOSAVE_DEBOUNCE_MS = "handwritten.autosave.debounceMs"
+    const val HANDWRITTEN_PEN_COLOR = "handwritten.pen.color"
+    const val HANDWRITTEN_PEN_WIDTH = "handwritten.pen.width"
+
+    /** Prefix for per-notebook last-opened note id: chronicle.lastNoteId.<notebookId> */
+    const val CHRONICLE_LAST_NOTE_ID_PREFIX = "chronicle.lastNoteId."
+
+    fun chronicleLastNoteIdKey(notebookId: String): String =
+        CHRONICLE_LAST_NOTE_ID_PREFIX + notebookId
 
     const val NOTEBOOK_DEFAULT_COVER_CLOTH_INDEX = "notebook.appearance.coverClothIndex"
     const val NOTEBOOK_DEFAULT_PAGES_COLOR = "notebook.appearance.pagesColor"

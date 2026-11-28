@@ -11,7 +11,11 @@ import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleFileSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNoteMeta
+import org.basnalcorp.shared.systems.chroniclecore.LastOpenedPageStore
+import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
+import org.basnalcorp.shared.systems.handwritten.PenConfig
+import org.basnalcorp.shared.systems.handwritten.HandwrittenConfig
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.nav.sanitizeNotebookName
 import kotlin.time.Clock
@@ -31,7 +35,11 @@ class ChronicleNotebookController(
     private val onNotebookRenamed: ((oldId: String, newId: String, selectedNoteId: Long?) -> Unit)? = null,
     private val notebookDeleteSystem: INotebookDeleteSystem? = null,
     private val onNotebookDeleted: (() -> Unit)? = null,
+    private val configurationSystem: IConfigurationSystem? = null,
 ) {
+    private val lastOpenedPageStore = LastOpenedPageStore(configurationSystem)
+    private val handwrittenConfig: HandwrittenConfig =
+        configurationSystem?.let { HandwrittenConfig.from(it) } ?: HandwrittenConfig.default()
     private val _notebookId = MutableStateFlow(notebookId)
     val notebookId: StateFlow<String> = _notebookId.asStateFlow()
 
@@ -48,11 +56,58 @@ class ChronicleNotebookController(
     private val _currentTool = MutableStateFlow(DrawingTool.Pen)
     val currentTool: StateFlow<DrawingTool> = _currentTool.asStateFlow()
 
+    private val _penConfig = MutableStateFlow(
+        PenConfig(handwrittenConfig.defaultColor, handwrittenConfig.defaultThickness)
+    )
+    val penConfig: StateFlow<PenConfig> = _penConfig.asStateFlow()
+
+    private val _userZoom = MutableStateFlow(1f)
+    val userZoom: StateFlow<Float> = _userZoom.asStateFlow()
+
+    private val _panX = MutableStateFlow(0f)
+    val panX: StateFlow<Float> = _panX.asStateFlow()
+
+    private val _panY = MutableStateFlow(0f)
+    val panY: StateFlow<Float> = _panY.asStateFlow()
+
     val isReady: Boolean
         get() = chronicleCore != null && chronicleFileSystem != null && !notesRoot.isNullOrBlank()
 
     fun selectTool(tool: DrawingTool) {
         _currentTool.value = tool
+    }
+
+    fun setPenConfig(config: PenConfig) {
+        _penConfig.value = config
+        val cfg = configurationSystem ?: return
+        cfg.saveUserConfig(
+            org.basnalcorp.shared.systems.configurations.ConfigurationKeys.HANDWRITTEN_PEN_COLOR,
+            HandwrittenConfig.encodePenColor(config.color),
+        )
+        cfg.saveUserConfig(
+            org.basnalcorp.shared.systems.configurations.ConfigurationKeys.HANDWRITTEN_PEN_WIDTH,
+            config.width,
+        )
+        cfg.commitUserChanges()
+    }
+
+    fun setUserZoom(zoom: Float) {
+        _userZoom.value = zoom.coerceIn(MIN_USER_ZOOM, MAX_USER_ZOOM)
+    }
+
+    fun setPan(x: Float, y: Float) {
+        _panX.value = x
+        _panY.value = y
+    }
+
+    fun resetZoom() {
+        _userZoom.value = 1f
+        _panX.value = 0f
+        _panY.value = 0f
+    }
+
+    fun rememberLastOpenedPage(noteId: Long) {
+        lastOpenedPageStore.set(_notebookId.value, noteId)
     }
 
     fun loadNotes(initialSelectedNoteId: Long? = null) {
@@ -103,6 +158,7 @@ class ChronicleNotebookController(
         scope.launch {
             when (val result = core.renameNotebook(oldId, newId)) {
                 is ChronicleCommandResult.Success -> {
+                    lastOpenedPageStore.renameNotebook(oldId, newId)
                     _notebookId.value = newId
                     val selectedNoteId = _notes.value.getOrNull(_currentPageIndex.value)?.noteId
                     onNotebookRenamed?.invoke(oldId, newId, selectedNoteId)
@@ -193,6 +249,9 @@ class ChronicleNotebookController(
     }
 
     companion object {
+        const val MIN_USER_ZOOM = 1f
+        const val MAX_USER_ZOOM = 4f
+
         fun preview(
             notebookId: String = "Research Notes",
             notes: List<ChronicleNoteMeta> = listOf(

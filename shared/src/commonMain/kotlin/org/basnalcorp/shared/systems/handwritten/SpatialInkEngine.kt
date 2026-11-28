@@ -40,7 +40,6 @@ class SpatialInkEngine(
     private var guideTargetAlpha: Float = 0f
     private var listBindings: List<ListBinding> = emptyList()
     private var latestStrokes: List<Stroke> = emptyList()
-    private var lastAimLogKey: String = ""
     /** Stroke-index keys of blocks already toasted as headings (avoids recluster spam). */
     private var knownHeadingStrokeKeys: Set<String> = emptySet()
 
@@ -99,20 +98,6 @@ class SpatialInkEngine(
                 growListBinding(lineOccupant, nextStrokeIndex)
                 lastActiveBlockId = lineOccupant.id
                 hoveredBlockId = lineOccupant.id
-                // #region agent log
-                agentDebugLog(
-                    hypothesisId = "list_stack",
-                    location = "SpatialInkEngine.onStrokeCommitted",
-                    message = "grow line occupant not new sibling",
-                    data = mapOf(
-                        "runId" to "stack-post-fix",
-                        "hostId" to host.id.toString(),
-                        "occupantId" to lineOccupant.id.toString(),
-                        "occupantB" to "${lineOccupant.bounds.top}-${lineOccupant.bounds.bottom}",
-                        "startY" to start.y.toString(),
-                    ),
-                )
-                // #endregion
                 return null
             }
 
@@ -141,39 +126,12 @@ class SpatialInkEngine(
                     parentId = paragraphParent.id,
                     indentLevel = indent,
                 )
-                // #region agent log
-                agentDebugLog(
-                    hypothesisId = "list_grow",
-                    location = "SpatialInkEngine.onStrokeCommitted",
-                    message = "sibling list via item guide",
-                    data = mapOf(
-                        "runId" to "guide-x",
-                        "hostId" to host.id.toString(),
-                        "parentId" to paragraphParent.id.toString(),
-                        "childId" to childId.toString(),
-                        "hadMarker" to (sibling != null).toString(),
-                    ),
-                )
-                // #endregion
                 emitActivated(activated)
                 return activated
             }
 
             if (inHostBody) {
                 growListBinding(host, nextStrokeIndex)
-                // #region agent log
-                agentDebugLog(
-                    hypothesisId = "list_grow",
-                    location = "SpatialInkEngine.onStrokeCommitted",
-                    message = "grow list body only",
-                    data = mapOf(
-                        "runId" to "stack-post-fix",
-                        "hostId" to host.id.toString(),
-                        "strokeIndex" to nextStrokeIndex.toString(),
-                        "hostB" to "${host.bounds.top}-${host.bounds.bottom}",
-                    ),
-                )
-                // #endregion
                 lastActiveBlockId = host.id
                 hoveredBlockId = host.id
             }
@@ -193,20 +151,6 @@ class SpatialInkEngine(
             growListBinding(existingOnLine, nextStrokeIndex)
             lastActiveBlockId = existingOnLine.id
             hoveredBlockId = existingOnLine.id
-            // #region agent log
-            agentDebugLog(
-                hypothesisId = "list_stack",
-                location = "SpatialInkEngine.onStrokeCommitted",
-                message = "grow line occupant via paragraph guide",
-                data = mapOf(
-                    "runId" to "stack-post-fix",
-                    "parentId" to parent.id.toString(),
-                    "occupantId" to existingOnLine.id.toString(),
-                    "occupantB" to "${existingOnLine.bounds.top}-${existingOnLine.bounds.bottom}",
-                    "startY" to start.y.toString(),
-                ),
-            )
-            // #endregion
             return null
         }
         val pending = StructureActivation.recognize(stroke, parent, guides, linePitchPx)
@@ -225,19 +169,6 @@ class SpatialInkEngine(
             parentId = parent.id,
             indentLevel = indent,
         )
-        // #region agent log
-        agentDebugLog(
-            hypothesisId = "list_grow",
-            location = "SpatialInkEngine.onStrokeCommitted",
-            message = "list via paragraph guide",
-            data = mapOf(
-                "runId" to "guide-x",
-                "parentId" to parent.id.toString(),
-                "childId" to childId.toString(),
-                "hadMarker" to (pending != null).toString(),
-            ),
-        )
-        // #endregion
         emitActivated(activated)
         return activated
     }
@@ -317,7 +248,7 @@ class SpatialInkEngine(
         latestStrokes = strokes
         val clustered = StrokeBlockSystem.cluster(strokes, linePitchPx)
         val withLists = StrokeBlockSystem.applyListBindings(clustered, strokes, listBindings, linePitchPx)
-        blocks = StrokeBlockSystem.applyHeadingTags(withLists, linePitchPx)
+        blocks = StrokeBlockSystem.applyHeadingTags(withLists, linePitchPx, strokes)
         notifyNewHeadings()
         refreshHoverGuides(lastPenEvent)
     }
@@ -342,24 +273,16 @@ class SpatialInkEngine(
         if (event == null) return
         if (event.state == PenState.HoverExit) return
 
+        // While actively writing, never show guides (hover-only affordance).
+        val writing = event.state == PenState.Down || event.state == PenState.Move
+
         // Guides only on the next ruled line below a block — never while inside the block body.
-        val pick = resolveNextLineGuideHost(event.x, event.y)
+        val pick = if (writing) null else resolveNextLineGuideHost(event.x, event.y)
         if (pick != null) {
             hoveredBlockId = pick.host.id
             lastActiveBlockId = pick.host.id
             guideLayout = GuideZones.layoutOnLine(pick.host, pick.lineTop, linePitchPx)
             guideTargetAlpha = 1f
-            // #region agent log
-            logAim(
-                path = "next_line_x",
-                event = event,
-                hit = pick.host,
-                sticky = true,
-                inGuides = true,
-                bandAtPen = bandIndexAt(event.x, event.y, guideLayout!!),
-                childOverlapGuide = false,
-            )
-            // #endregion
             return
         }
 
@@ -370,34 +293,12 @@ class SpatialInkEngine(
             lastActiveBlockId = hit.id
             guideLayout = null
             guideTargetAlpha = 0f
-            // #region agent log
-            logAim(
-                path = "body_no_guide",
-                event = event,
-                hit = hit,
-                sticky = false,
-                inGuides = false,
-                bandAtPen = -1,
-                childOverlapGuide = false,
-            )
-            // #endregion
             return
         }
 
         hoveredBlockId = null
         guideLayout = null
         guideTargetAlpha = 0f
-        // #region agent log
-        logAim(
-            path = "clear",
-            event = event,
-            hit = null,
-            sticky = false,
-            inGuides = false,
-            bandAtPen = -1,
-            childOverlapGuide = false,
-        )
-        // #endregion
     }
 
     private data class NextLineGuidePick(val host: TextBlock, val lineTop: Float)
@@ -442,33 +343,11 @@ class SpatialInkEngine(
 
         for (block in ordered) {
             if (xAfterGuide(block)) {
-                // #region agent log
-                logGuideXPick(
-                    message = "picked next-line host by x",
-                    x = x,
-                    y = y,
-                    host = block,
-                    lineTop = lineTop,
-                    fromId = null,
-                    candidateIds = onLine.joinToString(",") { it.id.toString() },
-                )
-                // #endregion
                 return NextLineGuidePick(block, lineTop)
             }
             // x is left of this host's guide — walk prior siblings (L3→L2→L1) then parents.
             for (ancestor in xWalkChain(block, pitch)) {
                 if (xAfterGuide(ancestor)) {
-                    // #region agent log
-                    logGuideXPick(
-                        message = "walked to prior host by x",
-                        x = x,
-                        y = y,
-                        host = ancestor,
-                        lineTop = lineTop,
-                        fromId = block.id,
-                        candidateIds = onLine.joinToString(",") { it.id.toString() },
-                    )
-                    // #endregion
                     return NextLineGuidePick(ancestor, lineTop)
                 }
             }
@@ -517,43 +396,6 @@ class SpatialInkEngine(
         return chain
     }
 
-    // #region agent log
-    private var lastGuideXLogKey: String = ""
-    private fun logGuideXPick(
-        message: String,
-        x: Float,
-        y: Float,
-        host: TextBlock,
-        lineTop: Float,
-        fromId: Int?,
-        candidateIds: String,
-    ) {
-        val pitch = linePitchPx.coerceAtLeast(1f)
-        val guideLeft = GuideZones.listContentLeft(host, pitch)
-        val key = "$message:${host.id}:${lineTop.toInt()}:${fromId}:${x.toInt()}"
-        if (key == lastGuideXLogKey) return
-        lastGuideXLogKey = key
-        agentDebugLog(
-            hypothesisId = "guide_x",
-            location = "SpatialInkEngine.resolveNextLineGuideHost",
-            message = message,
-            data = mapOf(
-                "runId" to "post-fix-guideLeft",
-                "penX" to x.toString(),
-                "penY" to y.toString(),
-                "hostId" to host.id.toString(),
-                "hostKind" to host.kind.name,
-                "hostLeft" to host.bounds.left.toString(),
-                "guideLeft" to guideLeft.toString(),
-                "indent" to host.indentLevel.toString(),
-                "indentFactor" to GuideZones.LIST_INDENT_PITCH_FACTOR.toString(),
-                "lineTop" to lineTop.toString(),
-                "fromId" to (fromId?.toString() ?: ""),
-                "candidateIds" to candidateIds,
-            ),
-        )
-    }
-    // #endregion
 
     /** Y falls on this list item's snapped line band (inclusive). */
     private fun listItemOwnsY(item: TextBlock, y: Float): Boolean =
@@ -573,71 +415,4 @@ class SpatialInkEngine(
         if (guides.calloutStrip.contains(x, y)) return true
         return guides.listColumns.any { it.contains(x, y) }
     }
-
-    private fun bandIndexAt(x: Float, y: Float, guides: GuideZoneLayout): Int {
-        guides.listColumns.forEachIndexed { i, band ->
-            if (band.contains(x, y)) return i
-        }
-        return -1
-    }
-
-    private fun guideUnion(guides: GuideZoneLayout): RectF {
-        var u = guides.calloutStrip
-        for (c in guides.listColumns) u = u.union(c)
-        return u
-    }
-
-    private fun rectsOverlap(a: RectF, b: RectF): Boolean = a.intersect(b) != null
-
-    // #region agent log
-    private fun logAim(
-        path: String,
-        event: PenEvent,
-        hit: TextBlock?,
-        sticky: Boolean,
-        inGuides: Boolean,
-        bandAtPen: Int,
-        childOverlapGuide: Boolean,
-    ) {
-        val key = "$path:${hit?.id}:${lastActiveBlockId}:$bandAtPen:$sticky"
-        if (key == lastAimLogKey) return
-        lastAimLogKey = key
-        val pad = linePitchPx * 0.35f
-        val hitsPadded = blocks.mapNotNull { b ->
-            if (b.bounds.padded(pad).contains(event.x, event.y)) {
-                "${b.id}:${b.kind}:d${b.indentLevel}"
-            } else {
-                null
-            }
-        }.joinToString("|")
-        val guideHost = hit ?: blocks.firstOrNull { it.id == lastActiveBlockId }
-        val g = guideLayout
-        agentDebugLog(
-            hypothesisId = "H_aim",
-            location = "SpatialInkEngine.refreshHoverGuides",
-            message = "hover aim",
-            data = mapOf(
-                "runId" to "aim-post-fix",
-                "path" to path,
-                "penX" to event.x.toString(),
-                "penY" to event.y.toString(),
-                "hitId" to (hit?.id?.toString() ?: "null"),
-                "hitKind" to (hit?.kind?.name ?: "null"),
-                "hitB" to (hit?.bounds?.let { "${it.top}-${it.bottom}" } ?: ""),
-                "lastActive" to (lastActiveBlockId?.toString() ?: "null"),
-                "sticky" to sticky.toString(),
-                "inGuides" to inGuides.toString(),
-                "bandAtPen" to bandAtPen.toString(),
-                "childOverlapGuide" to childOverlapGuide.toString(),
-                "hitsPadded" to hitsPadded,
-                "guideHostKind" to (guideHost?.kind?.name ?: "null"),
-                "guideTop" to (g?.listColumns?.firstOrNull()?.top?.toString() ?: ""),
-                "guideBot" to (g?.listColumns?.lastOrNull()?.bottom?.toString() ?: ""),
-                "blockSummaries" to blocks.joinToString(";") {
-                    "${it.id}:${it.kind}:${it.bounds.top.toInt()}-${it.bounds.bottom.toInt()}:p${it.parentId}"
-                },
-            ),
-        )
-    }
-    // #endregion
 }

@@ -21,14 +21,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke as StrokeStyle
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
@@ -84,6 +83,10 @@ fun DrawingSurface(
     onShowToast: ((String) -> Unit)? = null,
     onPenEvent: ((PenEvent) -> Unit)? = null,
     onStructureActivated: ((StructureActivated) -> Unit)? = null,
+    userZoom: Float = 1f,
+    panX: Float = 0f,
+    panY: Float = 0f,
+    onViewportChanged: ((userZoom: Float, panX: Float, panY: Float) -> Unit)? = null,
 ) {
     val logicalSize = remember(config) {
         Size(config.canvasWidth.toFloat(), config.canvasHeight.toFloat())
@@ -114,6 +117,19 @@ fun DrawingSurface(
 
     var boundsInWindow by remember { mutableStateOf<Rect?>(null) }
     var latestTransform by remember { mutableStateOf(ViewportTransform(logicalSize)) }
+    val zoomRef = rememberUpdatedState(userZoom.coerceIn(ViewportTransform.MIN_USER_ZOOM, ViewportTransform.MAX_USER_ZOOM))
+    val panXRef = rememberUpdatedState(panX)
+    val panYRef = rememberUpdatedState(panY)
+    val viewportChangedRef = rememberUpdatedState(onViewportChanged)
+
+    fun buildTransform(viewport: Size): ViewportTransform =
+        ViewportTransform.calculate(
+            viewportSize = viewport,
+            logicalSize = logicalSize,
+            userScale = zoomRef.value,
+            panX = panXRef.value,
+            panY = panYRef.value,
+        )
 
     LaunchedEffect(Unit) {
         engine.onSurfaceReady()
@@ -189,9 +205,8 @@ fun DrawingSurface(
                 boundsInWindow = coords.boundsInWindow()
                 val size = coords.size
                 if (size.width > 0 && size.height > 0) {
-                    latestTransform = ViewportTransform.calculate(
+                    latestTransform = buildTransform(
                         Size(size.width.toFloat(), size.height.toFloat()),
-                        logicalSize,
                     )
                 }
             },
@@ -199,6 +214,67 @@ fun DrawingSurface(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
+                .pointerInput(logicalSize) {
+                    // Two-finger pinch / pan only; single-pointer ink stays on the draw handler.
+                    awaitEachGesture {
+                        val first = awaitFirstDown(requireUnconsumed = false)
+                        var secondId = first.id
+                        var haveSecond = false
+                        while (!haveSecond) {
+                            val event = awaitPointerEvent()
+                            val pressed = event.changes.filter { it.pressed }
+                            if (pressed.size >= 2) {
+                                secondId = pressed.first { it.id != first.id }.id
+                                haveSecond = true
+                                pressed.forEach { it.consume() }
+                            } else if (pressed.isEmpty()) {
+                                return@awaitEachGesture
+                            }
+                        }
+                        var prevCentroid = Offset.Zero
+                        var prevSpan = 0f
+                        var zoom = zoomRef.value
+                        var panXLocal = panXRef.value
+                        var panYLocal = panYRef.value
+                        fun updateCentroid(changes: List<PointerInputChange>): Boolean {
+                            val a = changes.firstOrNull { it.id == first.id } ?: return false
+                            val b = changes.firstOrNull { it.id == secondId } ?: return false
+                            if (!a.pressed || !b.pressed) return false
+                            val c = Offset((a.position.x + b.position.x) / 2f, (a.position.y + b.position.y) / 2f)
+                            val span = (a.position - b.position).getDistance().coerceAtLeast(1f)
+                            if (prevSpan > 0f) {
+                                val factor = span / prevSpan
+                                zoom = (zoom * factor).coerceIn(
+                                    ViewportTransform.MIN_USER_ZOOM,
+                                    ViewportTransform.MAX_USER_ZOOM,
+                                )
+                                panXLocal += c.x - prevCentroid.x
+                                panYLocal += c.y - prevCentroid.y
+                                val viewport = Size(size.width.toFloat(), size.height.toFloat())
+                                val fit = ViewportTransform.calculate(viewport, logicalSize, zoom, 0f, 0f)
+                                val (cx, cy) = ViewportTransform.clampPan(
+                                    viewport,
+                                    logicalSize,
+                                    fit.scale,
+                                    panXLocal,
+                                    panYLocal,
+                                )
+                                panXLocal = cx
+                                panYLocal = cy
+                                viewportChangedRef.value?.invoke(zoom, panXLocal, panYLocal)
+                            }
+                            prevCentroid = c
+                            prevSpan = span
+                            a.consume()
+                            b.consume()
+                            return true
+                        }
+                        do {
+                            val event = awaitPointerEvent()
+                            if (!updateCentroid(event.changes)) break
+                        } while (true)
+                    }
+                }
                 .stylusHoverInput(boundsInWindow) { xInWindow, yInWindow, exiting ->
                     val logical = screenWindowToLogical(xInWindow, yInWindow)
                     val bounds = boundsInWindow
@@ -236,7 +312,7 @@ fun DrawingSurface(
                             // Contact stream is handled by the draw gesture pointerInput.
                             if (change.pressed) continue
                             val viewport = Size(size.width.toFloat(), size.height.toFloat())
-                            val transform = ViewportTransform.calculate(viewport, logicalSize)
+                            val transform = buildTransform(viewport)
                             latestTransform = transform
                             emitHoverFromLocal(
                                 screenPos = change.position,
@@ -246,13 +322,13 @@ fun DrawingSurface(
                         }
                     }
                 }
-                .pointerInput(penConfig, logicalSize, tool, eraserRadius) {
+                .pointerInput(penConfig, logicalSize, tool, eraserRadius, userZoom, panX, panY) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         if (size.width <= 0 || size.height <= 0) return@awaitEachGesture
 
                         val viewport = Size(size.width.toFloat(), size.height.toFloat())
-                        val transform = ViewportTransform.calculate(viewport, logicalSize)
+                        val transform = buildTransform(viewport)
                         latestTransform = transform
                         val pageRect = transform.logicalPageScreenRect()
                         if (!pageRect.contains(down.position)) return@awaitEachGesture
@@ -275,6 +351,11 @@ fun DrawingSurface(
                             eraseAt(down.position, transform, eraserRadius, onEraseNear)
                             do {
                                 val event = awaitPointerEvent()
+                                // Abort stroke if a second finger arrives (pinch owns the gesture).
+                                if (event.changes.count { it.pressed } >= 2) {
+                                    inProgress.clear()
+                                    return@awaitEachGesture
+                                }
                                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                 if (change.pressed) {
                                     if (pageRect.contains(change.position)) {
@@ -316,6 +397,10 @@ fun DrawingSurface(
 
                         do {
                             val event = awaitPointerEvent()
+                            if (event.changes.count { it.pressed } >= 2) {
+                                inProgress.clear()
+                                return@awaitEachGesture
+                            }
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
                             if (change.pressed) {
                                 if (pageRect.contains(change.position)) {
@@ -351,33 +436,39 @@ fun DrawingSurface(
                         } while (true)
 
                         if (inProgress.isNotEmpty()) {
+                            val rawPoints = inProgress.toList()
                             val stroke = Stroke(
                                 color = penConfig.color,
                                 width = penConfig.width,
-                                points = inProgress.toList(),
+                                points = rawPoints,
                             )
+                            // #region agent log
+                            val scale = StrokePolish.strokeWidthScale(rawPoints)
+                            val pMin = rawPoints.minOf { it.pressure }
+                            val pMax = rawPoints.maxOf { it.pressure }
+                            val pAvg = rawPoints.map { it.pressure }.average().toFloat()
+                            agentDebugLog(
+                                hypothesisId = "S_stroke",
+                                location = "DrawingSurface.strokeUp",
+                                message = "stroke commit metrics",
+                                data = mapOf(
+                                    "runId" to "stroke-round-v3",
+                                    "points" to rawPoints.size.toString(),
+                                    "baseW" to penConfig.width.toString(),
+                                    "drawW" to (penConfig.width * scale).toString(),
+                                    "scale" to scale.toString(),
+                                    "pMin" to pMin.toString(),
+                                    "pMax" to pMax.toString(),
+                                    "pAvg" to pAvg.toString(),
+                                ),
+                            )
+                            // #endregion
                             // Box callout consumes the stroke; list markers are kept as ink.
                             val nextIndex = strokesRef.value.size
                             val activated = engine.onStrokeCommitted(
                                 stroke = stroke,
                                 nextStrokeIndex = nextIndex,
                             )
-                            // #region agent log
-                            agentDebugLog(
-                                hypothesisId = "list_v1",
-                                location = "DrawingSurface.strokeUp",
-                                message = "stroke commit activation result",
-                                data = mapOf(
-                                    "runId" to "aim-post-fix",
-                                    "activated" to (activated?.let { it::class.simpleName } ?: "null"),
-                                    "consumedBoxStroke" to (activated is StructureActivated.Callout).toString(),
-                                    "nextStrokeIndex" to nextIndex.toString(),
-                                    "liveStrokeCount" to strokesRef.value.size.toString(),
-                                    "willDrawCalloutCard" to (engine.calloutCards.isNotEmpty()).toString(),
-                                    "calloutCardCount" to engine.calloutCards.size.toString(),
-                                ),
-                            )
-                            // #endregion
                             if (activated !is StructureActivated.Callout) {
                                 onStrokeCommitted(stroke)
                             }
@@ -386,7 +477,8 @@ fun DrawingSurface(
                     }
                 },
         ) {
-            val transform = ViewportTransform.calculate(size, logicalSize)
+            val transform = buildTransform(size)
+            latestTransform = transform
             drawRect(chromeColor)
 
             withTransform({
@@ -554,7 +646,7 @@ private fun Offset.toLogicalPoint(transform: ViewportTransform, pressure: Float 
     return StrokePoint(
         x = logical.x,
         y = logical.y,
-        pressure = pressure.coerceIn(0.01f, 1f),
+        pressure = StrokePolish.effectivePressure(pressure),
         timestamp = Clock.System.now().toEpochMilliseconds(),
     )
 }
@@ -567,26 +659,5 @@ private fun PointerType.toPenToolKind(): PenToolKind = when (this) {
 }
 
 private fun DrawScope.drawStroke(stroke: Stroke) {
-    val color = stroke.color.toComposeColor()
-    val style = StrokeStyle(
-        width = stroke.width,
-        cap = StrokeCap.Round,
-        join = StrokeJoin.Round,
-    )
-    when (stroke.points.size) {
-        0 -> return
-        1 -> {
-            val p = stroke.points[0]
-            drawCircle(color, radius = stroke.width / 2f, center = Offset(p.x, p.y))
-        }
-        else -> {
-            val path = Path().apply {
-                moveTo(stroke.points[0].x, stroke.points[0].y)
-                for (i in 1 until stroke.points.size) {
-                    lineTo(stroke.points[i].x, stroke.points[i].y)
-                }
-            }
-            drawPath(path, color, style = style)
-        }
-    }
+    drawPencilStroke(stroke)
 }

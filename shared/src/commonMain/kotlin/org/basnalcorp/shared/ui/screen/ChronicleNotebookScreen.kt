@@ -3,6 +3,7 @@ package org.basnalcorp.shared.ui.screen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.pager.HorizontalPager
@@ -32,6 +34,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +67,8 @@ import org.basnalcorp.shared.systems.handwritten.DrawingSurface
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteController
 import org.basnalcorp.shared.systems.handwritten.HandwrittenNoteSaved
+import org.basnalcorp.shared.systems.handwritten.PenConfig
+import org.basnalcorp.shared.systems.handwritten.toComposeColor
 import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
 import org.basnalcorp.shared.systems.ocr.IOcrSystem
 import org.basnalcorp.shared.systems.ocr.OcrProcessResult
@@ -90,6 +95,14 @@ private enum class NotebookPageViewMode {
     Ink,
     Text,
 }
+
+private val PenColorSwatches = listOf(
+    0xFF000000L,
+    0xFF0000FFL,
+    0xFFFF0000L,
+    0xFF008000L,
+    0xFF6B7280L,
+)
 
 /**
  * Chronicle notebook: one handwritten [DrawingSurface] per page in a horizontal pager.
@@ -125,6 +138,7 @@ fun ChronicleNotebookScreen(
         chronicleFileSystem,
         notesRoot,
         notebookDeleteSystem,
+        configurationSystem,
     ) {
         ChronicleNotebookController(
             notebookId = notebookId,
@@ -137,6 +151,7 @@ fun ChronicleNotebookScreen(
             onNotebookRenamed = onNotebookRenamed,
             notebookDeleteSystem = notebookDeleteSystem,
             onNotebookDeleted = onBack,
+            configurationSystem = configurationSystem,
         )
     }
 
@@ -188,8 +203,13 @@ private fun ChronicleNotebookHorizontalLayout(
     val isLoading by controller.isLoading.collectAsState()
     val notes by controller.notes.collectAsState()
     val currentTool by controller.currentTool.collectAsState()
+    val penConfig by controller.penConfig.collectAsState()
+    val userZoom by controller.userZoom.collectAsState()
+    val panX by controller.panX.collectAsState()
+    val panY by controller.panY.collectAsState()
     val notebookId by controller.notebookId.collectAsState()
     var viewMode by remember { mutableStateOf(NotebookPageViewMode.Ink) }
+    var showPenSettings by remember { mutableStateOf(false) }
     var ocrText by remember { mutableStateOf<String?>(null) }
     var ocrBusy by remember { mutableStateOf(false) }
     var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
@@ -219,8 +239,16 @@ private fun ChronicleNotebookHorizontalLayout(
             .collect { page ->
                 if (page < notes.size) {
                     controller.selectPage(page)
+                    notes.getOrNull(page)?.noteId?.let { controller.rememberLastOpenedPage(it) }
                 }
             }
+    }
+
+    DisposableEffect(controller, notes) {
+        onDispose {
+            val index = controller.currentPageIndex.value
+            notes.getOrNull(index)?.noteId?.let { controller.rememberLastOpenedPage(it) }
+        }
     }
 
     val editingPage = pagerState.currentPage < notes.size
@@ -338,12 +366,37 @@ private fun ChronicleNotebookHorizontalLayout(
                             NotebookToolAction(
                                 label = "Pen",
                                 isSelected = currentTool == DrawingTool.Pen,
-                                onClick = { controller.selectTool(DrawingTool.Pen) }
+                                onClick = {
+                                    controller.selectTool(DrawingTool.Pen)
+                                    showPenSettings = !showPenSettings
+                                }
                             )
                             NotebookToolAction(
                                 label = "Eraser",
                                 isSelected = currentTool == DrawingTool.Eraser,
-                                onClick = { controller.selectTool(DrawingTool.Eraser) }
+                                onClick = {
+                                    showPenSettings = false
+                                    controller.selectTool(DrawingTool.Eraser)
+                                }
+                            )
+                            NotebookToolAction(
+                                label = "−",
+                                isSelected = false,
+                                onClick = {
+                                    controller.setUserZoom(userZoom - 0.25f)
+                                }
+                            )
+                            NotebookToolAction(
+                                label = "+",
+                                isSelected = false,
+                                onClick = {
+                                    controller.setUserZoom(userZoom + 0.25f)
+                                }
+                            )
+                            NotebookToolAction(
+                                label = "Fit",
+                                isSelected = userZoom <= 1.01f,
+                                onClick = { controller.resetZoom() }
                             )
                         } else if (ocrAvailable) {
                             NotebookToolAction(
@@ -523,11 +576,30 @@ private fun ChronicleNotebookHorizontalLayout(
                 Text("Loading notebook…", style = MaterialTheme.typography.bodyLarge)
             }
         } else {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
             ) {
+                if (showPenSettings &&
+                    viewMode == NotebookPageViewMode.Ink &&
+                    currentTool == DrawingTool.Pen &&
+                    editingPage
+                ) {
+                    PenSettingsBar(
+                        penConfig = penConfig,
+                        onWidthChange = { width ->
+                            controller.setPenConfig(penConfig.copy(width = width))
+                        },
+                        onColorChange = { color ->
+                            controller.setPenConfig(penConfig.copy(color = color))
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = DesignSpacing.layoutPaddingMobile, vertical = 4.dp),
+                    )
+                }
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val pagePeek = if (isCompact) 20.dp else 32.dp
 
                 HorizontalPager(
@@ -536,7 +608,7 @@ private fun ChronicleNotebookHorizontalLayout(
                     contentPadding = PaddingValues(horizontal = pagePeek),
                     pageSpacing = 8.dp,
                     beyondViewportPageCount = 1,
-                    userScrollEnabled = viewMode == NotebookPageViewMode.Ink,
+                    userScrollEnabled = viewMode == NotebookPageViewMode.Ink && userZoom <= 1.01f,
                 ) { pageIndex ->
                     if (pageIndex < notes.size) {
                         val note = notes[pageIndex]
@@ -547,6 +619,14 @@ private fun ChronicleNotebookHorizontalLayout(
                                 note = note,
                                 isActive = isActive,
                                 activeTool = currentTool,
+                                penConfig = penConfig,
+                                userZoom = if (isActive) userZoom else 1f,
+                                panX = if (isActive) panX else 0f,
+                                panY = if (isActive) panY else 0f,
+                                onViewportChanged = { zoom, px, py ->
+                                    controller.setUserZoom(zoom)
+                                    controller.setPan(px, py)
+                                },
                                 viewMode = viewMode,
                                 ocrText = if (isActive) ocrText else null,
                                 ocrBusy = isActive && ocrBusy,
@@ -622,7 +702,8 @@ private fun ChronicleNotebookHorizontalLayout(
                         enabled = pagerState.currentPage < totalPages - 1,
                     )
                 }
-            }
+                } // Box
+            } // Column
         }
     }
 }
@@ -633,6 +714,11 @@ private fun NotebookHandwrittenPage(
     note: ChronicleNoteMeta,
     isActive: Boolean,
     activeTool: DrawingTool,
+    penConfig: PenConfig,
+    userZoom: Float,
+    panX: Float,
+    panY: Float,
+    onViewportChanged: (Float, Float, Float) -> Unit,
     viewMode: NotebookPageViewMode,
     ocrText: String?,
     ocrBusy: Boolean,
@@ -683,10 +769,13 @@ private fun NotebookHandwrittenPage(
         onDispose { handwrittenController.flushOnDispose() }
     }
 
+    LaunchedEffect(penConfig) {
+        handwrittenController.setPenConfig(penConfig)
+    }
+
     val isLoaded by handwrittenController.isLoaded.collectAsState()
     val isReady = handwrittenController.isReady
     val strokes by handwrittenController.strokes.collectAsState()
-    val penConfig by handwrittenController.penConfig.collectAsState()
     val frontmatter by handwrittenController.frontmatter.collectAsState()
     val revisionFlow = remember(pageSurfaceSystem) {
         pageSurfaceSystem?.revision ?: kotlinx.coroutines.flow.MutableStateFlow(0L)
@@ -796,6 +885,10 @@ private fun NotebookHandwrittenPage(
                     notesRoot = notesRoot,
                     storageRoot = storageRoot,
                     onShowToast = onShowToast,
+                    userZoom = userZoom,
+                    panX = panX,
+                    panY = panY,
+                    onViewportChanged = onViewportChanged,
                 )
             }
         }
@@ -877,9 +970,56 @@ private fun NotebookToolAction(
     )
 }
 
-/**
- * Final pager sheet: tap to create another handwritten page in this notebook.
- */
+@Composable
+private fun PenSettingsBar(
+    penConfig: PenConfig,
+    onWidthChange: (Float) -> Unit,
+    onColorChange: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(DesignRadius.card))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = "Width ${penConfig.width.toInt()}",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Slider(
+            value = penConfig.width,
+            onValueChange = onWidthChange,
+            valueRange = 1f..12f,
+            steps = 10,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            for (color in PenColorSwatches) {
+                val selected = penConfig.color == color
+                val borderMod = if (selected) {
+                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                } else {
+                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                }
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(color.toComposeColor())
+                        .then(borderMod)
+                        .clickable { onColorChange(color) },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun AddPagePaperSheet(
     notebookId: String,

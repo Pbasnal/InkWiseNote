@@ -33,7 +33,6 @@ internal actual fun agentDebugLog(
             conn.responseCode
             conn.disconnect()
         } catch (_: Exception) {
-            // ingest unavailable without adb reverse
         }
     }
     // #endregion

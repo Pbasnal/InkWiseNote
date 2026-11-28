@@ -11,6 +11,7 @@ import org.basnalcorp.shared.systems.cascade.INotebookDeleteSystem
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleNotebook
+import org.basnalcorp.shared.systems.chroniclecore.LastOpenedPageStore
 import org.basnalcorp.shared.systems.chroniclecore.NotebookAppearance
 import org.basnalcorp.shared.systems.configurations.IConfigurationSystem
 import org.basnalcorp.shared.ui.nav.Route
@@ -30,6 +31,8 @@ class NotebookListController(
     private val notebookDeleteSystem: INotebookDeleteSystem? = null,
 ) {
     var isChronicle: Boolean = chronicleCore != null || (stateHolder?.isChronicleAvailable == true)
+
+    private val lastOpenedPageStore = LastOpenedPageStore(configurationSystem)
 
     private val _chronicleNotebooks = MutableStateFlow<List<ChronicleNotebook>>(emptyList())
     val chronicleNotebooks: StateFlow<List<ChronicleNotebook>> = _chronicleNotebooks.asStateFlow()
@@ -104,7 +107,13 @@ class NotebookListController(
     }
 
     fun openChronicleNotebook(notebook: ChronicleNotebook) {
-        onNavigate(Route.ChronicleNotebook(notebookId = notebook.notebookId))
+        val lastNoteId = lastOpenedPageStore.get(notebook.notebookId)
+        onNavigate(
+            Route.ChronicleNotebook(
+                notebookId = notebook.notebookId,
+                selectedNoteId = lastNoteId,
+            )
+        )
     }
 
     fun openRelatedNotes(notebook: ChronicleNotebook) {
@@ -150,6 +159,7 @@ class NotebookListController(
             }
             when (val result = renameCore.renameNotebook(notebook.notebookId, newId)) {
                 is ChronicleCommandResult.Success -> {
+                    lastOpenedPageStore.renameNotebook(notebook.notebookId, newId)
                     if (stateHolder != null) {
                         stateHolder.refreshChronicleNotebooks()
                     } else {

@@ -27,10 +27,10 @@ object GuideZones {
         return block.bounds.left + pitch * LIST_INDENT_PITCH_FACTOR
     }
 
-    fun layout(block: TextBlock, linePitchPx: Float, debugLog: Boolean = false): GuideZoneLayout {
+    fun layout(block: TextBlock, linePitchPx: Float): GuideZoneLayout {
         val pitch = linePitchPx.coerceAtLeast(1f)
         val regionTop = PageRuledGrid.ruledLineAtOrBelow(block.bounds.bottom, pitch)
-        return layoutOnLine(block, regionTop, pitch, debugLog)
+        return layoutOnLine(block, regionTop, pitch)
     }
 
     /**
@@ -41,7 +41,6 @@ object GuideZones {
         block: TextBlock,
         regionTop: Float,
         linePitchPx: Float,
-        debugLog: Boolean = false,
     ): GuideZoneLayout {
         val pitch = linePitchPx.coerceAtLeast(1f)
         val regionBottom = regionTop + pitch * GUIDE_HEIGHT_LINES
@@ -62,29 +61,6 @@ object GuideZones {
             bottom = regionBottom,
         )
 
-        val layout = GuideZoneLayout(calloutStrip = callout, listColumns = listOf(listBand))
-
-        // #region agent log
-        if (debugLog) {
-            agentDebugLog(
-                hypothesisId = "guides_layout",
-                location = "GuideZones.layoutOnLine",
-                message = "guide layout single list line",
-                data = mapOf(
-                    "runId" to "guide-x",
-                    "blockT" to block.bounds.top.toString(),
-                    "blockB" to block.bounds.bottom.toString(),
-                    "regionTop" to regionTop.toString(),
-                    "regionBottom" to regionBottom.toString(),
-                    "listBandCount" to "1",
-                    "listH" to (listBand.height / pitch).toString(),
-                    "gapBelowBlock" to (regionTop - block.bounds.bottom).toString(),
-                    "pitch" to pitch.toString(),
-                ),
-            )
-        }
-        // #endregion
-
-        return layout
+        return GuideZoneLayout(calloutStrip = callout, listColumns = listOf(listBand))
     }
 }
