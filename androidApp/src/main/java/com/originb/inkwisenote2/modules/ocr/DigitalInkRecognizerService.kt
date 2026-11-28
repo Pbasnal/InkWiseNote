@@ -23,9 +23,18 @@ import java.util.concurrent.TimeoutException
 class DigitalInkRecognizerService {
     private val logger = Logger("DigitalInkRecognizerService")
     private var recognizer: DigitalInkRecognizer? = null
+    private val initLock = Any()
 
-    init {
-        initializeRecognizer()
+    /**
+     * Ensures the ML Kit client is ready. Safe to call from a background thread;
+     * must not run on the main thread at app start (previously blocked boot ~30s).
+     */
+    fun ensureInitialized() {
+        if (recognizer != null) return
+        synchronized(initLock) {
+            if (recognizer != null) return
+            initializeRecognizer()
+        }
     }
 
     fun recognize(strokes: List<Stroke>): String? {
@@ -34,6 +43,18 @@ class DigitalInkRecognizerService {
     }
 
     private fun initializeRecognizer() {
+        // #region agent log
+        val t0 = System.currentTimeMillis()
+        com.originb.inkwisenote2.debug.BootPerfLog.log(
+            hypothesisId = "H_mlkitBlock",
+            location = "DigitalInkRecognizerService.initializeRecognizer",
+            message = "ML Kit init start (lazy, may block caller)",
+            data = mapOf(
+                "runId" to "post-fix",
+                "thread" to Thread.currentThread().name,
+            ),
+        )
+        // #endregion
         try {
             val languageTag = "en-US"
             val modelIdentifier = DigitalInkRecognitionModelIdentifier.fromLanguageTag(languageTag)
@@ -55,12 +76,43 @@ class DigitalInkRecognizerService {
                     }
                 }
                 .addOnFailureListener { modelReadyFuture.complete(false) }
-            if (modelReadyFuture.get(30, TimeUnit.SECONDS) == true) {
+            // #region agent log
+            val tBeforeGet = System.currentTimeMillis()
+            // #endregion
+            val ready = modelReadyFuture.get(30, TimeUnit.SECONDS) == true
+            // #region agent log
+            com.originb.inkwisenote2.debug.BootPerfLog.log(
+                hypothesisId = "H_mlkitBlock",
+                location = "DigitalInkRecognizerService.initializeRecognizer",
+                message = "ML Kit future.get returned",
+                data = mapOf(
+                    "runId" to "post-fix",
+                    "ready" to ready.toString(),
+                    "msWait" to (System.currentTimeMillis() - tBeforeGet).toString(),
+                    "msTotal" to (System.currentTimeMillis() - t0).toString(),
+                    "thread" to Thread.currentThread().name,
+                ),
+            )
+            // #endregion
+            if (ready) {
                 recognizer = DigitalInkRecognition.getClient(
                     DigitalInkRecognizerOptions.builder(model).build()
                 )
             }
         } catch (e: Exception) {
+            // #region agent log
+            com.originb.inkwisenote2.debug.BootPerfLog.log(
+                hypothesisId = "H_mlkitBlock",
+                location = "DigitalInkRecognizerService.initializeRecognizer",
+                message = "ML Kit init failed",
+                data = mapOf(
+                    "runId" to "post-fix",
+                    "error" to (e.message ?: e.javaClass.simpleName),
+                    "msTotal" to (System.currentTimeMillis() - t0).toString(),
+                    "thread" to Thread.currentThread().name,
+                ),
+            )
+            // #endregion
             logger.error("Failed to initialize ML Kit: ${e.message}")
         }
     }
@@ -84,10 +136,8 @@ class DigitalInkRecognizerService {
     }
 
     private fun recognizeInkText(strokes: List<Stroke>): String? {
-        if (recognizer == null) {
-            initializeRecognizer()
-            if (recognizer == null) return null
-        }
+        ensureInitialized()
+        if (recognizer == null) return null
         return try {
             val inkBuilder = Ink.builder()
             for (stroke in strokes) {

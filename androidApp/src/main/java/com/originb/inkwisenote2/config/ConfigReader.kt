@@ -54,11 +54,18 @@ class ConfigReader private constructor(context: Context) {
 
     companion object {
         private var instance: ConfigReader? = null
+        /** Allows NOTES_ROOT etc. before JSON parse (deferred ConfigReader). */
+        private val pendingRuntimeSettings = mutableMapOf<ConfigKeys, String>()
 
         @JvmStatic
         fun fromContext(context: Context): ConfigReader {
             if (instance == null) {
-                instance = ConfigReader(context)
+                instance = ConfigReader(context).also { reader ->
+                    pendingRuntimeSettings.forEach { (key, value) ->
+                        reader.getAppConfig().getRuntimeSettings()[key] = value
+                    }
+                    pendingRuntimeSettings.clear()
+                }
             }
             return instance!!
         }
@@ -72,11 +79,19 @@ class ConfigReader private constructor(context: Context) {
         }
 
         fun setRuntimeSetting(configKey: ConfigKeys, value: String) {
-            getInstance().getAppConfig().getRuntimeSettings()[configKey] = value
+            val current = instance
+            if (current != null) {
+                current.getAppConfig().getRuntimeSettings()[configKey] = value
+            } else {
+                pendingRuntimeSettings[configKey] = value
+            }
         }
 
         fun getRuntimeSetting(configKey: ConfigKeys, defaultValue: String): String {
-            return getInstance().getAppConfig().getRuntimeSettings().getOrDefault(configKey, defaultValue)
+            instance?.let {
+                return it.getAppConfig().getRuntimeSettings().getOrDefault(configKey, defaultValue)
+            }
+            return pendingRuntimeSettings[configKey] ?: defaultValue
         }
 
         @JvmStatic

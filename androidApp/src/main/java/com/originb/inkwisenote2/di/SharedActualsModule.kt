@@ -11,7 +11,22 @@ import org.koin.dsl.module
  */
 val androidDriverModule = module {
     single<SqlDriver> {
-        AndroidSqliteDriver(NotesDatabase.Schema, get(), "notes.db")
+        // #region agent log
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        // #endregion
+        AndroidSqliteDriver(NotesDatabase.Schema, get(), "notes.db").also {
+            // #region agent log
+            com.originb.inkwisenote2.debug.BootPerfLog.log(
+                hypothesisId = "H_sqlDriver",
+                location = "androidDriverModule.SqlDriver",
+                message = "AndroidSqliteDriver created (schema migrate)",
+                data = mapOf(
+                    "phase" to "sql_driver",
+                    "ms" to (android.os.SystemClock.elapsedRealtime() - t0).toString(),
+                ),
+            )
+            // #endregion
+        }
     }
 }
 

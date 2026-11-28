@@ -26,25 +26,71 @@ fun bootstrapModule(config: BootstrapConfig): Module = module {
 
 fun appShellModule(): Module = module {
     single {
+        // #region agent log
+        val t0 = kotlin.time.TimeSource.Monotonic.markNow()
+        fun elapsedMs(): String = t0.elapsedNow().inWholeMilliseconds.toString()
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_activityShell",
+            location = "appShellModule.AppShellDependencies",
+            message = "AppShellDependencies factory begin",
+            data = mapOf("phase" to "shell_begin"),
+        )
+        // #endregion
         val config = get<BootstrapConfig>()
+        val notebookListStateHolder = get<NotebookListStateHolder>()
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_activityShell",
+            location = "appShellModule.AppShellDependencies",
+            message = "NotebookListStateHolder resolved",
+            data = mapOf("phase" to "shell_notebook_list", "ms" to elapsedMs()),
+        )
+        // #endregion
+        val configurationSystem = get<IConfigurationSystem>()
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_activityShell",
+            location = "appShellModule.AppShellDependencies",
+            message = "ConfigurationSystem resolved",
+            data = mapOf("phase" to "shell_config", "ms" to elapsedMs()),
+        )
+        // #endregion
+        val pageSurfaceSystem = get<IPageSurfaceSystem>()
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_activityShell",
+            location = "appShellModule.AppShellDependencies",
+            message = "PageSurfaceSystem resolved",
+            data = mapOf("phase" to "shell_page_surface", "ms" to elapsedMs()),
+        )
+        // #endregion
         AppShellDependencies(
-            notebookListStateHolder = get(),
+            notebookListStateHolder = notebookListStateHolder,
             queryListStateHolder = get(),
             fileExplorerStateHolder = get(),
             relatedNotesStateHolder = get(),
             chronicleCore = get(),
             chronicleFileSystem = get(),
             markdownNoteSystem = get(),
-            configurationSystem = get<IConfigurationSystem>(),
+            configurationSystem = configurationSystem,
             ocrSystem = get<IOcrSystem>(),
             tfIdfSystem = get<ITfIdfSystem>(),
             relationDiscoverySystem = get<IRelationDiscoverySystem>(),
             querySystem = get<IQuerySystem>(),
             searchSystem = get<ISearchSystem>(),
             notebookDeleteSystem = get<INotebookDeleteSystem>(),
-            pageSurfaceSystem = get<IPageSurfaceSystem>(),
+            pageSurfaceSystem = pageSurfaceSystem,
             notesRoot = config.notesRoot,
             storageRoot = config.storageRoot,
-        )
+        ).also {
+            // #region agent log
+            org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+                hypothesisId = "H_activityShell",
+                location = "appShellModule.AppShellDependencies",
+                message = "AppShellDependencies factory done",
+                data = mapOf("phase" to "shell_done", "ms" to elapsedMs()),
+            )
+            // #endregion
+        }
     }
 }

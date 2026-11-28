@@ -6,6 +6,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("androidx.baselineprofile")
     kotlin("kapt")
 }
 
@@ -143,6 +144,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime:2.6.1")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    baselineProfile(project(":baselineprofile"))
 
     // Compose BOM – use recent BOM so Composer has shouldExecute (avoids NoSuchMethodError when opening Preview)
     implementation(platform("androidx.compose:compose-bom:2025.08.01"))

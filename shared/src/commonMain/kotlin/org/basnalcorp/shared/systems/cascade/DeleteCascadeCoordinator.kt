@@ -12,7 +12,7 @@ import org.basnalcorp.shared.systems.tfidf.ITfIdfSystem
 
 /**
  * Fan-out on Chronicle delete events: clear TF-IDF, relations, and OCR/strokes sidecars.
- * Registered with Koin `createdAtStart` so it always listens while the app runs.
+ * Resolved after first frame (not Koin createdAtStart) so boot is not blocked by DB graph.
  */
 class DeleteCascadeCoordinator(
     chronicleCore: ChronicleCore,
@@ -26,6 +26,17 @@ class DeleteCascadeCoordinator(
     private val tag = "DeleteCascadeCoordinator"
 
     init {
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_cascadeStart",
+            location = "DeleteCascadeCoordinator.init",
+            message = "cascade coordinator listening",
+            data = mapOf(
+                "runId" to "boot-profile",
+                "notesRoot" to notesRoot,
+            ),
+        )
+        // #endregion
         scope.launch {
             chronicleCore.events.collect { event ->
                 when (event) {

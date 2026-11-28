@@ -37,3 +37,4 @@ rootProject.name = "inkwisenote2"
 include(":androidApp")
 include(":shared")
 include(":desktopApp")
+include(":baselineprofile")

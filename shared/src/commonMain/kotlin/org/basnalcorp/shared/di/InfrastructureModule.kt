@@ -100,17 +100,65 @@ fun infrastructureModule(): Module = module {
             logger = get(),
         )
     }.bind<INotebookDeleteSystem>()
-    single(createdAtStart = true) {
+    // Lazy: resolved after first frame from Application (was createdAtStart ~58ms on Koin).
+    single {
+        // #region agent log
+        val t0 = kotlin.time.TimeSource.Monotonic.markNow()
+        fun elapsedMs(): String = t0.elapsedNow().inWholeMilliseconds.toString()
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_cascadeStart",
+            location = "infrastructureModule.cascade",
+            message = "cascade factory begin",
+            data = mapOf("phase" to "cascade_begin"),
+        )
+        // #endregion
         val bootstrap = get<BootstrapConfig>()
+        val chronicleCore = get<ChronicleCore>()
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_cascadeStart",
+            location = "infrastructureModule.cascade",
+            message = "ChronicleCore resolved (includes SqlDriver/DB)",
+            data = mapOf("phase" to "cascade_chronicle", "ms" to elapsedMs()),
+        )
+        // #endregion
+        val tfIdfSystem = get<ITfIdfSystem>()
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_cascadeStart",
+            location = "infrastructureModule.cascade",
+            message = "TfIdfSystem resolved",
+            data = mapOf("phase" to "cascade_tfidf", "ms" to elapsedMs()),
+        )
+        // #endregion
+        val relationDiscoverySystem = get<IRelationDiscoverySystem>()
+        val ocrSystem = get<IOcrSystem>()
+        // #region agent log
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_cascadeStart",
+            location = "infrastructureModule.cascade",
+            message = "Relation+Ocr resolved",
+            data = mapOf("phase" to "cascade_rel_ocr", "ms" to elapsedMs()),
+        )
+        // #endregion
         DeleteCascadeCoordinator(
-            chronicleCore = get(),
-            tfIdfSystem = get(),
-            relationDiscoverySystem = get(),
-            ocrSystem = get(),
+            chronicleCore = chronicleCore,
+            tfIdfSystem = tfIdfSystem,
+            relationDiscoverySystem = relationDiscoverySystem,
+            ocrSystem = ocrSystem,
             notesRoot = bootstrap.notesRoot,
             logger = get(),
             scope = CoroutineScope(Dispatchers.Default + SupervisorJob()),
-        )
+        ).also {
+            // #region agent log
+            org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+                hypothesisId = "H_cascadeStart",
+                location = "infrastructureModule.cascade",
+                message = "cascade factory done",
+                data = mapOf("phase" to "cascade_done", "ms" to elapsedMs()),
+            )
+            // #endregion
+        }
     }
     single<IConfigurationSystem> {
         val bootstrap = get<BootstrapConfig>()

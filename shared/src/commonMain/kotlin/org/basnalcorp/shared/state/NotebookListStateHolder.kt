@@ -40,7 +40,8 @@ class NotebookListStateHolder(
     private val _chronicleNotebooks = MutableStateFlow<List<ChronicleNotebook>>(emptyList())
     val chronicleNotebooks: StateFlow<List<ChronicleNotebook>> = _chronicleNotebooks.asStateFlow()
 
-    private val _uiState = MutableStateFlow(NotebookListUiState())
+    // Start loading so reportFullyDrawn waits for the first refresh (init calls refresh()).
+    private val _uiState = MutableStateFlow(NotebookListUiState(isLoading = true))
     val uiState: StateFlow<NotebookListUiState> = _uiState.asStateFlow()
 
     init {

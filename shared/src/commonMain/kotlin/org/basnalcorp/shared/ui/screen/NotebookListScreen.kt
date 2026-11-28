@@ -6,9 +6,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.basnalcorp.shared.state.NotebookListStateHolder
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.systems.configurations.ConfigurationKeys
@@ -45,8 +49,39 @@ fun NotebookListScreen(
     onShowToast: ((String) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
-    val libraryGridMinDp = remember(configurationSystem) {
-        configurationSystem?.readIntOrDefault(ConfigurationKeys.NOTEBOOK_LIBRARY_GRID_MIN_DP, 185) ?: 185
+    // #region agent log
+    LaunchedEffect(Unit) {
+        org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+            hypothesisId = "H_composeFirst",
+            location = "NotebookListScreen",
+            message = "NotebookListScreen first composition",
+            data = mapOf("phase" to "home_screen_composed"),
+        )
+    }
+    // #endregion
+    // First frame uses default; config I/O happens after paint (was sync on composition path).
+    var libraryGridMinDp by remember { mutableIntStateOf(185) }
+    LaunchedEffect(configurationSystem) {
+        if (configurationSystem == null) return@LaunchedEffect
+        val value = withContext(Dispatchers.Default) {
+            // #region agent log
+            val t0 = kotlin.time.TimeSource.Monotonic.markNow()
+            // #endregion
+            configurationSystem.readIntOrDefault(ConfigurationKeys.NOTEBOOK_LIBRARY_GRID_MIN_DP, 185).also {
+                // #region agent log
+                org.basnalcorp.shared.systems.handwritten.agentDebugLog(
+                    hypothesisId = "H_composeFirst",
+                    location = "NotebookListScreen.libraryGridMinDp",
+                    message = "async NOTEBOOK_LIBRARY_GRID_MIN_DP",
+                    data = mapOf(
+                        "phase" to "home_config_read",
+                        "ms" to t0.elapsedNow().inWholeMilliseconds.toString(),
+                    ),
+                )
+                // #endregion
+            }
+        }
+        libraryGridMinDp = value
     }
 
     // 1. Retain pure Kotlin controller across recompositions (or use passed controller for previews)
