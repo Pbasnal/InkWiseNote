@@ -11,21 +11,27 @@ import kotlin.test.assertNull
 class LastOpenedPageStoreTest {
 
     private class FakeConfig : IConfigurationSystem {
-        val strings = mutableMapOf<String, String>()
+        val values = mutableMapOf<String, Any>()
         var commits = 0
 
         @Suppress("UNCHECKED_CAST")
         override fun <T> readValue(key: String): ConfigOpResult<T> {
-            val value = strings[key] as? T
-            return if (value != null) {
-                ConfigOpResult(ConfigOpStatus.Ok, value)
-            } else {
-                ConfigOpResult(ConfigOpStatus.ConfigTypeNotSupported("missing"), null)
+            val value = values[key] ?: return ConfigOpResult(
+                ConfigOpStatus.ConfigTypeNotSupported("missing"),
+                null,
+            )
+            return try {
+                ConfigOpResult(ConfigOpStatus.Ok, value as T)
+            } catch (_: ClassCastException) {
+                ConfigOpResult(
+                    ConfigOpStatus.InvalidValueType("cast failed"),
+                    null,
+                )
             }
         }
 
         override fun <T> saveUserConfig(key: String, entry: T): ConfigOpStatus {
-            strings[key] = entry.toString()
+            values[key] = entry as Any
             return ConfigOpStatus.Ok
         }
 
@@ -42,13 +48,34 @@ class LastOpenedPageStoreTest {
     }
 
     @Test
-    fun setAndGetRoundTrip() {
+    fun setAndGetRoundTripUsesPrefixedString() {
         val config = FakeConfig()
         val store = LastOpenedPageStore(config)
         store.set("Research", 42L)
+        assertEquals("n:42", config.values[ConfigurationKeys.chronicleLastNoteIdKey("Research")])
         assertEquals(42L, store.get("Research"))
-        assertEquals("42", config.strings[ConfigurationKeys.chronicleLastNoteIdKey("Research")])
         assertEquals(1, config.commits)
+    }
+
+    @Test
+    fun getAcceptsLegacyBareNumericString() {
+        val config = FakeConfig()
+        config.values[ConfigurationKeys.chronicleLastNoteIdKey("nb")] = "99"
+        assertEquals(99L, LastOpenedPageStore(config).get("nb"))
+    }
+
+    @Test
+    fun getAcceptsLegacyIntWithoutCrashing() {
+        val config = FakeConfig()
+        config.values[ConfigurationKeys.chronicleLastNoteIdKey("nb")] = 77
+        assertEquals(77L, LastOpenedPageStore(config).get("nb"))
+    }
+
+    @Test
+    fun getAcceptsLegacyFloatWithoutCrashing() {
+        val config = FakeConfig()
+        config.values[ConfigurationKeys.chronicleLastNoteIdKey("nb")] = 55f
+        assertEquals(55L, LastOpenedPageStore(config).get("nb"))
     }
 
     @Test
@@ -59,6 +86,12 @@ class LastOpenedPageStoreTest {
         store.renameNotebook("Old", "New")
         assertEquals(9L, store.get("New"))
         assertNull(store.get("Old"))
-        assertEquals("", config.strings[ConfigurationKeys.chronicleLastNoteIdKey("Old")])
+    }
+
+    @Test
+    fun parseStoredNoteId() {
+        assertEquals(12L, LastOpenedPageStore.parseStoredNoteId("n:12"))
+        assertEquals(12L, LastOpenedPageStore.parseStoredNoteId("12"))
+        assertNull(LastOpenedPageStore.parseStoredNoteId(""))
     }
 }

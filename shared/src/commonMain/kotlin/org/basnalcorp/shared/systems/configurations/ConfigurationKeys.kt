@@ -8,8 +8,11 @@ object ConfigurationKeys {
     const val HANDWRITTEN_PEN_COLOR = "handwritten.pen.color"
     const val HANDWRITTEN_PEN_WIDTH = "handwritten.pen.width"
 
-    /** Prefix for per-notebook last-opened note id: chronicle.lastNoteId.<notebookId> */
-    const val CHRONICLE_LAST_NOTE_ID_PREFIX = "chronicle.lastNoteId."
+    /**
+     * Prefix for per-notebook last-opened note id: chronicle.lastOpenedNote.<notebookId>
+     * (v2 key — v1 `chronicle.lastNoteId.*` could be decoded as Int/Float by properties bootstrap).
+     */
+    const val CHRONICLE_LAST_NOTE_ID_PREFIX = "chronicle.lastOpenedNote."
 
     fun chronicleLastNoteIdKey(notebookId: String): String =
         CHRONICLE_LAST_NOTE_ID_PREFIX + notebookId

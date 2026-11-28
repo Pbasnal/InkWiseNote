@@ -217,6 +217,7 @@ private fun ChronicleNotebookHorizontalLayout(
     var draftTitle by remember(notebookId) { mutableStateOf(notebookId) }
     var titleHadFocus by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmDeletePage by remember { mutableStateOf(false) }
     var editPageSurface by remember { mutableStateOf(false) }
     val titleFocusRequester = remember { FocusRequester() }
 
@@ -526,6 +527,13 @@ private fun ChronicleNotebookHorizontalLayout(
                         onClick = { editPageSurface = true },
                         contentDescription = "This page style"
                     )
+                    if (editingPage) {
+                        TopBarIconButton(
+                            iconText = "📄🗑",
+                            onClick = { confirmDeletePage = true },
+                            contentDescription = "Delete page"
+                        )
+                    }
                     TopBarIconButton(
                         iconText = "🗑",
                         onClick = { confirmDelete = true },
@@ -563,6 +571,34 @@ private fun ChronicleNotebookHorizontalLayout(
                 },
                 dismissButton = {
                     TextButton(onClick = { confirmDelete = false }) {
+                        Text("Cancel")
+                    }
+                },
+            )
+        }
+        if (confirmDeletePage) {
+            val pageLabel = activeNote?.title ?: "this page"
+            AlertDialog(
+                onDismissRequest = { confirmDeletePage = false },
+                title = { Text("Delete page?") },
+                text = {
+                    Text(
+                        "This permanently deletes \"$pageLabel\" and its ink, OCR text, " +
+                            "and search index data. Other pages in the notebook are kept."
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmDeletePage = false
+                            controller.deleteCurrentPage()
+                        },
+                    ) {
+                        Text("Delete page")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmDeletePage = false }) {
                         Text("Cancel")
                     }
                 },

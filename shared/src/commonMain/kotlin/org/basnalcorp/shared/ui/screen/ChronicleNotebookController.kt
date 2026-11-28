@@ -192,6 +192,57 @@ class ChronicleNotebookController(
         }
     }
 
+    /**
+     * Deletes the currently selected handwritten page.
+     * Sidecar cleanup (strokes/OCR/TF-IDF) is handled by [org.basnalcorp.shared.systems.cascade.DeleteCascadeCoordinator].
+     */
+    fun deleteCurrentPage() {
+        val core = chronicleCore ?: run {
+            onShowToast?.invoke("Chronicle core not ready")
+            return
+        }
+        val deletedIndex = _currentPageIndex.value
+        val note = _notes.value.getOrNull(deletedIndex) ?: run {
+            onShowToast?.invoke("No page to delete")
+            return
+        }
+        val id = _notebookId.value
+        scope.launch {
+            when (
+                val result = core.deleteNote(
+                    noteId = note.noteId,
+                    notebookId = id,
+                    expectedLastModified = note.lastModified,
+                )
+            ) {
+                is ChronicleCommandResult.Success -> {
+                    val list = core.listNotes(id)
+                    _notes.value = list
+                    if (list.isEmpty()) {
+                        addNewHandwrittenPage()
+                        onShowToast?.invoke("Page deleted")
+                    } else {
+                        val nextIndex = nextPageIndexAfterDelete(deletedIndex, list.size)
+                            .coerceIn(0, list.lastIndex)
+                        _currentPageIndex.value = nextIndex
+                        list.getOrNull(nextIndex)?.noteId?.let { rememberLastOpenedPage(it) }
+                        onShowToast?.invoke("Page deleted")
+                    }
+                }
+                is ChronicleCommandResult.Failure ->
+                    onShowToast?.invoke("Delete page failed: ${result.message}")
+                is ChronicleCommandResult.FailButRetry -> {
+                    onShowToast?.invoke("Delete page retry: ${result.message}")
+                    try {
+                        _notes.value = core.listNotes(id)
+                    } catch (_: Exception) {
+                        // keep current list
+                    }
+                }
+            }
+        }
+    }
+
     fun selectPage(index: Int) {
         val count = _notes.value.size
         if (count > 0) {
@@ -251,6 +302,19 @@ class ChronicleNotebookController(
     companion object {
         const val MIN_USER_ZOOM = 1f
         const val MAX_USER_ZOOM = 4f
+
+        /**
+         * After deleting [deletedIndex], choose the page to show given [newSize] remaining pages.
+         * Prefers the previous page; otherwise index 0. Returns -1 when [newSize] is 0 (caller should add a page).
+         */
+        fun nextPageIndexAfterDelete(deletedIndex: Int, newSize: Int): Int {
+            if (newSize <= 0) return -1
+            return if (deletedIndex > 0) {
+                (deletedIndex - 1).coerceAtMost(newSize - 1)
+            } else {
+                0
+            }
+        }
 
         fun preview(
             notebookId: String = "Research Notes",

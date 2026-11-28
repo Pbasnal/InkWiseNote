@@ -106,7 +106,18 @@ class ConfigurationSystem(
             )
         }
         @Suppress("UNCHECKED_CAST")
-        return ConfigOpResult(raw.status, raw.configValue as T?)
+        return try {
+            ConfigOpResult(raw.status, raw.configValue as T?)
+        } catch (_: ClassCastException) {
+            // Properties bootstrap may decode numeric strings as Int/Float; callers asking
+            // for a different type must get a typed failure instead of a crash.
+            ConfigOpResult(
+                ConfigOpStatus.InvalidValueType(
+                    "Key '$key' has incompatible stored type (requested cast failed)",
+                ),
+                null,
+            )
+        }
     }
 
     override fun <T> saveUserConfig(key: String, entry: T): ConfigOpStatus {
