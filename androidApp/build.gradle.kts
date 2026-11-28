@@ -64,7 +64,7 @@ android {
     defaultConfig {
         applicationId = "com.originb.inkwisenote2"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 8
         versionName = "Release 0.1.145"
 
