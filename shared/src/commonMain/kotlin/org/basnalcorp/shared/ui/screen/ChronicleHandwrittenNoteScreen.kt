@@ -277,6 +277,7 @@ fun ChronicleHandwrittenNoteScreen(
                 notesRoot = notesRoot,
                 storageRoot = storageRoot,
                 pageSurfaceSystem = pageSurfaceSystem,
+                onShowToast = onShowToast,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
@@ -379,6 +380,7 @@ private fun NoteEditorContent(
     notesRoot: String?,
     storageRoot: String?,
     pageSurfaceSystem: IPageSurfaceSystem?,
+    onShowToast: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val isLoaded by controller.isLoaded.collectAsState()
@@ -420,6 +422,7 @@ private fun NoteEditorContent(
             style = pageStyle,
             notesRoot = notesRoot,
             storageRoot = storageRoot,
+            onShowToast = onShowToast,
         )
     }
 }

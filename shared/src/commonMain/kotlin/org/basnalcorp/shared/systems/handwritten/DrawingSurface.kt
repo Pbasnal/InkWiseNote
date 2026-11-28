@@ -6,12 +6,20 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -19,7 +27,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke as StrokeStyle
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.time.Clock
 import org.basnalcorp.shared.systems.pagesurface.PageSurfaceStyle
@@ -30,11 +44,19 @@ import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 
 private const val DefaultEraserRadiusPx = 30f
 
+private val BlockHighlightColor = Color(0xFF6B7280).copy(alpha = 0.22f)
+private val CalloutGuideColor = Color(0xFF2563EB).copy(alpha = 0.18f)
+private val ListGuideColor = Color(0xFF059669).copy(alpha = 0.14f)
+private val GuideStrokeColor = Color(0xFF374151).copy(alpha = 0.35f)
+
 /**
  * Chronicle handwritten surface. Strokes are stored in a fixed logical page ([HandwrittenConfig.canvasWidth] × [HandwrittenConfig.canvasHeight]),
  * letterboxed inside the available viewport (card / screen) so ink does not stretch with the card size.
  *
  * Page paper/pattern/texture come from [style] (resolved by [org.basnalcorp.shared.systems.pagesurface.IPageSurfaceSystem]).
+ *
+ * Spatial structure (blocks / guides / activation) is driven by [SpatialInkEngine] when [onShowToast] is provided
+ * or spatial overlays are enabled by default.
  */
 @Composable
 fun DrawingSurface(
@@ -48,6 +70,9 @@ fun DrawingSurface(
     style: PageSurfaceStyle = PageSurfaceStyle.BuiltIn,
     notesRoot: String? = null,
     storageRoot: String? = null,
+    onShowToast: ((String) -> Unit)? = null,
+    onPenEvent: ((PenEvent) -> Unit)? = null,
+    onStructureActivated: ((StructureActivated) -> Unit)? = null,
 ) {
     val logicalSize = remember(config) {
         Size(config.canvasWidth.toFloat(), config.canvasHeight.toFloat())
@@ -56,15 +81,156 @@ fun DrawingSurface(
     val textureBrush = rememberPageTextureBrush(style, notesRoot, storageRoot)
     val paperColor = remember(style.paperColorArgb) { style.paperColorArgb.toComposePaperColor() }
     val spacingDp = style.patternSpacingDp.dp
+    val density = LocalDensity.current
+    val linePitchPx = with(density) { spacingDp.toPx() }
+
     val inProgress = remember { mutableStateListOf<StrokePoint>() }
     val eraserRadius = remember(penConfig.width) {
         maxOf(penConfig.width * 4f, DefaultEraserRadiusPx)
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    val toastCallback = rememberUpdatedState(onShowToast)
+    val activatedCallback = rememberUpdatedState(onStructureActivated)
+    val engine = remember {
+        SpatialInkEngine(
+            onToast = { toastCallback.value?.invoke(it) },
+            onStructureActivated = { activatedCallback.value?.invoke(it) },
+        )
+    }
+
+    var boundsInWindow by remember { mutableStateOf<Rect?>(null) }
+    var latestTransform by remember { mutableStateOf(ViewportTransform(logicalSize)) }
+
+    LaunchedEffect(Unit) {
+        engine.onSurfaceReady()
+    }
+
+    LaunchedEffect(strokes, linePitchPx) {
+        engine.setLinePitchAndRecluster(linePitchPx, strokes)
+    }
+
+    LaunchedEffect(Unit) {
+        var last = 0L
+        while (true) {
+            withFrameMillis { frame ->
+                val dt = if (last == 0L) 16L else (frame - last).coerceIn(1L, 50L)
+                last = frame
+                engine.tickGuideAnimation(dt)
+            }
+        }
+    }
+
+    val onPenEventCallback = rememberUpdatedState(onPenEvent)
+    val emitPenCallback = rememberUpdatedState<(PenEvent) -> Unit> { event ->
+        engine.onPenEvent(event)
+        onPenEventCallback.value?.invoke(event)
+    }
+
+    fun emitHoverFromLocal(screenPos: Offset, exiting: Boolean, transform: ViewportTransform) {
+        val pageRect = transform.logicalPageScreenRect()
+        if (exiting || !pageRect.contains(screenPos)) {
+            val logical = transform.screenToLogical(screenPos)
+            emitPenCallback.value(
+                PenEvent(
+                    x = logical.x,
+                    y = logical.y,
+                    state = PenState.HoverExit,
+                    tool = PenToolKind.Stylus,
+                    timestamp = Clock.System.now().toEpochMilliseconds(),
+                ),
+            )
+            return
+        }
+        val logical = transform.screenToLogical(screenPos)
+        emitPenCallback.value(
+            PenEvent(
+                x = logical.x,
+                y = logical.y,
+                state = PenState.Hover,
+                pressure = 1f,
+                tool = PenToolKind.Stylus,
+                timestamp = Clock.System.now().toEpochMilliseconds(),
+            ),
+        )
+    }
+
+    fun screenWindowToLogical(xInWindow: Float, yInWindow: Float): Offset? {
+        val bounds = boundsInWindow ?: return null
+        val localX = xInWindow - bounds.left
+        val localY = yInWindow - bounds.top
+        return latestTransform.screenToLogical(Offset(localX, localY))
+    }
+
+    // Read spatial state during composition so highlight/guide changes invalidate UI.
+    val hoveredBlockId = engine.hoveredBlockId
+    val guideAlpha = engine.guideAlpha
+    val guideLayout = engine.guideLayout
+    val spatialBlocks = engine.blocks
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned { coords ->
+                boundsInWindow = coords.boundsInWindow()
+                val size = coords.size
+                if (size.width > 0 && size.height > 0) {
+                    latestTransform = ViewportTransform.calculate(
+                        Size(size.width.toFloat(), size.height.toFloat()),
+                        logicalSize,
+                    )
+                }
+            },
+    ) {
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
+                .stylusHoverInput(boundsInWindow) { xInWindow, yInWindow, exiting ->
+                    val logical = screenWindowToLogical(xInWindow, yInWindow)
+                    val bounds = boundsInWindow
+                    val local = if (bounds != null) {
+                        Offset(xInWindow - bounds.left, yInWindow - bounds.top)
+                    } else {
+                        Offset.Zero
+                    }
+                    if (exiting || logical == null) {
+                        emitPenCallback.value(
+                            PenEvent(
+                                x = logical?.x ?: 0f,
+                                y = logical?.y ?: 0f,
+                                state = PenState.HoverExit,
+                                tool = PenToolKind.Stylus,
+                                timestamp = Clock.System.now().toEpochMilliseconds(),
+                            ),
+                        )
+                    } else {
+                        emitHoverFromLocal(local, exiting = false, transform = latestTransform)
+                    }
+                }
+                // Compose-native hover (stylus/mouse): separate from draw gesture loop.
+                .pointerInput(logicalSize) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            if (event.type != PointerEventType.Enter &&
+                                event.type != PointerEventType.Move &&
+                                event.type != PointerEventType.Exit
+                            ) {
+                                continue
+                            }
+                            val change = event.changes.firstOrNull() ?: continue
+                            // Contact stream is handled by the draw gesture pointerInput.
+                            if (change.pressed) continue
+                            val viewport = Size(size.width.toFloat(), size.height.toFloat())
+                            val transform = ViewportTransform.calculate(viewport, logicalSize)
+                            latestTransform = transform
+                            emitHoverFromLocal(
+                                screenPos = change.position,
+                                exiting = event.type == PointerEventType.Exit,
+                                transform = transform,
+                            )
+                        }
+                    }
+                }
                 .pointerInput(penConfig, logicalSize, tool, eraserRadius) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -72,10 +238,23 @@ fun DrawingSurface(
 
                         val viewport = Size(size.width.toFloat(), size.height.toFloat())
                         val transform = ViewportTransform.calculate(viewport, logicalSize)
+                        latestTransform = transform
                         val pageRect = transform.logicalPageScreenRect()
                         if (!pageRect.contains(down.position)) return@awaitEachGesture
 
                         down.consume()
+                        val toolKind = down.type.toPenToolKind()
+                        val downLogical = down.position.toLogicalPoint(transform, down.pressure)
+                        emitPenCallback.value(
+                            PenEvent(
+                                x = downLogical.x,
+                                y = downLogical.y,
+                                state = PenState.Down,
+                                pressure = downLogical.pressure,
+                                tool = toolKind,
+                                timestamp = downLogical.timestamp,
+                            ),
+                        )
 
                         if (tool == DrawingTool.Eraser) {
                             eraseAt(down.position, transform, eraserRadius, onEraseNear)
@@ -85,9 +264,31 @@ fun DrawingSurface(
                                 if (change.pressed) {
                                     if (pageRect.contains(change.position)) {
                                         eraseAt(change.position, transform, eraserRadius, onEraseNear)
+                                        val p = change.position.toLogicalPoint(transform, change.pressure)
+                                        emitPenCallback.value(
+                                            PenEvent(
+                                                x = p.x,
+                                                y = p.y,
+                                                state = PenState.Move,
+                                                pressure = p.pressure,
+                                                tool = PenToolKind.Eraser,
+                                                timestamp = p.timestamp,
+                                            ),
+                                        )
                                     }
                                     change.consume()
                                 } else {
+                                    val p = change.position.toLogicalPoint(transform, change.pressure)
+                                    emitPenCallback.value(
+                                        PenEvent(
+                                            x = p.x,
+                                            y = p.y,
+                                            state = PenState.Up,
+                                            pressure = p.pressure,
+                                            tool = PenToolKind.Eraser,
+                                            timestamp = p.timestamp,
+                                        ),
+                                    )
                                     change.consume()
                                     break
                                 }
@@ -96,30 +297,52 @@ fun DrawingSurface(
                         }
 
                         inProgress.clear()
-                        inProgress.add(down.position.toLogicalPoint(transform))
+                        inProgress.add(downLogical)
 
                         do {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
                             if (change.pressed) {
                                 if (pageRect.contains(change.position)) {
-                                    inProgress.add(change.position.toLogicalPoint(transform))
+                                    val p = change.position.toLogicalPoint(transform, change.pressure)
+                                    inProgress.add(p)
+                                    emitPenCallback.value(
+                                        PenEvent(
+                                            x = p.x,
+                                            y = p.y,
+                                            state = PenState.Move,
+                                            pressure = p.pressure,
+                                            tool = toolKind,
+                                            timestamp = p.timestamp,
+                                        ),
+                                    )
                                 }
                                 change.consume()
                             } else {
+                                val p = change.position.toLogicalPoint(transform, change.pressure)
+                                emitPenCallback.value(
+                                    PenEvent(
+                                        x = p.x,
+                                        y = p.y,
+                                        state = PenState.Up,
+                                        pressure = p.pressure,
+                                        tool = toolKind,
+                                        timestamp = p.timestamp,
+                                    ),
+                                )
                                 change.consume()
                                 break
                             }
                         } while (true)
 
                         if (inProgress.isNotEmpty()) {
-                            onStrokeCommitted(
-                                Stroke(
-                                    color = penConfig.color,
-                                    width = penConfig.width,
-                                    points = inProgress.toList(),
-                                ),
+                            val stroke = Stroke(
+                                color = penConfig.color,
+                                width = penConfig.width,
+                                points = inProgress.toList(),
                             )
+                            engine.onStrokeCommitted(stroke)
+                            onStrokeCommitted(stroke)
                             inProgress.clear()
                         }
                     }
@@ -143,6 +366,18 @@ fun DrawingSurface(
                 }
                 clipRect(0f, 0f, logicalSize.width, logicalSize.height) {
                     drawPagePattern(style.pattern, logicalSize, spacingDp.toPx())
+
+                    if (hoveredBlockId != null) {
+                        val block = spatialBlocks.firstOrNull { it.id == hoveredBlockId }
+                        if (block != null) {
+                            drawBlockHighlight(block.bounds)
+                        }
+                    }
+
+                    if (guideLayout != null && guideAlpha > 0.01f) {
+                        drawGuideZones(guideLayout, guideAlpha)
+                    }
+
                     strokes.forEach { stroke -> drawStroke(stroke) }
                     if (tool == DrawingTool.Pen && inProgress.isNotEmpty()) {
                         drawStroke(
@@ -157,6 +392,36 @@ fun DrawingSurface(
             }
         }
     }
+}
+
+private fun DrawScope.drawBlockHighlight(bounds: RectF) {
+    val pad = 6f
+    drawRoundRect(
+        color = BlockHighlightColor,
+        topLeft = Offset(bounds.left - pad, bounds.top - pad),
+        size = Size(bounds.width + pad * 2f, bounds.height + pad * 2f),
+        cornerRadius = CornerRadius(10f, 10f),
+    )
+}
+
+private fun DrawScope.drawGuideZones(guides: GuideZoneLayout, alpha: Float) {
+    fun drawZone(rect: RectF, fill: Color) {
+        drawRoundRect(
+            color = fill.copy(alpha = fill.alpha * alpha),
+            topLeft = Offset(rect.left, rect.top),
+            size = Size(rect.width, rect.height),
+            cornerRadius = CornerRadius(6f, 6f),
+        )
+        drawRoundRect(
+            color = GuideStrokeColor.copy(alpha = GuideStrokeColor.alpha * alpha),
+            topLeft = Offset(rect.left, rect.top),
+            size = Size(rect.width, rect.height),
+            cornerRadius = CornerRadius(6f, 6f),
+            style = StrokeStyle(width = 1.5f),
+        )
+    }
+    drawZone(guides.calloutStrip, CalloutGuideColor)
+    guides.listColumns.forEach { drawZone(it, ListGuideColor) }
 }
 
 private fun eraseAt(
@@ -174,14 +439,21 @@ private fun ViewportTransform.logicalPageScreenRect(): Rect = Rect(
     size = Size(logicalSize.width * scale, logicalSize.height * scale),
 )
 
-private fun Offset.toLogicalPoint(transform: ViewportTransform): StrokePoint {
+private fun Offset.toLogicalPoint(transform: ViewportTransform, pressure: Float = 1f): StrokePoint {
     val logical = transform.screenToLogical(this)
     return StrokePoint(
         x = logical.x,
         y = logical.y,
-        pressure = 1f,
+        pressure = pressure.coerceIn(0.01f, 1f),
         timestamp = Clock.System.now().toEpochMilliseconds(),
     )
+}
+
+private fun PointerType.toPenToolKind(): PenToolKind = when (this) {
+    PointerType.Stylus -> PenToolKind.Stylus
+    PointerType.Eraser -> PenToolKind.Eraser
+    PointerType.Touch -> PenToolKind.Finger
+    else -> PenToolKind.Unknown
 }
 
 private fun DrawScope.drawStroke(stroke: Stroke) {

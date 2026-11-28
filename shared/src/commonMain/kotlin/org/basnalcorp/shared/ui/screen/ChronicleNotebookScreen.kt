@@ -795,6 +795,7 @@ private fun NotebookHandwrittenPage(
                     style = pageStyle,
                     notesRoot = notesRoot,
                     storageRoot = storageRoot,
+                    onShowToast = onShowToast,
                 )
             }
         }
