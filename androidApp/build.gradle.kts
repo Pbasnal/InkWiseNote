@@ -65,7 +65,6 @@ android {
         applicationId = "com.originb.inkwisenote2"
         minSdk = 26
         targetSdk = 36
-        // Production is still 8; remove inactive 126/127 bundles from Play draft before publishing. Next must be > 127.
         versionCode = 129
         versionName = "Release v2.2"
 
