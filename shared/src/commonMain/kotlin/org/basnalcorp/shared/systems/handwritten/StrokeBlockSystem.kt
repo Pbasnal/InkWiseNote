@@ -63,8 +63,13 @@ data class TextLine(
 
 enum class BlockKind {
     Paragraph,
+    Heading,
     ListItem,
 }
+
+/** Paragraph or heading — both host list guides / list children. */
+fun BlockKind.isParagraphClass(): Boolean =
+    this == BlockKind.Paragraph || this == BlockKind.Heading
 
 /**
  * Links list-item strokes to a parent paragraph across reclusters (ids change; stroke sets do not).
@@ -100,6 +105,66 @@ object StrokeBlockSystem {
     private const val BLOCK_CENTER_GAP_FACTOR = 1.55f
     private const val HIT_PAD_FACTOR = 0.35f
     private const val OUTLIER_HEIGHT_FACTOR = 2.2f
+    /** Tallest line ink ≥ this × pitch → heading (single level). */
+    const val HEADING_MIN_LINE_PITCH_FACTOR = 1.5f
+    /** Snapped block taller than this × pitch stays a paragraph. */
+    const val HEADING_MAX_BLOCK_PITCH_FACTOR = 2f
+
+    /**
+     * Size-based heading: non-list, short block (≤ 2 ruled lines), tallest line ≥ 1.5× pitch.
+     */
+    fun looksLikeHeading(block: TextBlock, pitch: Float): Boolean {
+        if (block.kind == BlockKind.ListItem) return false
+        val p = pitch.coerceAtLeast(1f)
+        if (block.bounds.height > p * HEADING_MAX_BLOCK_PITCH_FACTOR + 0.5f) return false
+        val tallestLine = block.lines.maxOfOrNull { it.bounds.height } ?: block.inkBounds.height
+        return tallestLine >= p * HEADING_MIN_LINE_PITCH_FACTOR
+    }
+
+    /** Retag qualifying paragraphs as [BlockKind.Heading]; leave list items unchanged. */
+    fun applyHeadingTags(blocks: List<TextBlock>, linePitchPx: Float): List<TextBlock> {
+        val pitch = linePitchPx.coerceAtLeast(1f)
+        return blocks.map { block ->
+            when {
+                block.kind == BlockKind.ListItem -> block
+                looksLikeHeading(block.copy(kind = BlockKind.Paragraph), pitch) ->
+                    expandHeadingBand(block, pitch).copy(kind = BlockKind.Heading)
+                else -> block.copy(kind = BlockKind.Paragraph, indentLevel = 0)
+            }
+        }
+    }
+
+    /**
+     * Tall heading ink often votes as a single ruled row under conservative snap,
+     * which also clips [TextBlock.inkBounds]. Expand from raw line AABBs (capped at
+     * 2× pitch) so highlight + guides cover the full heading band.
+     */
+    private fun expandHeadingBand(block: TextBlock, pitch: Float): TextBlock {
+        var rawInk = block.inkBounds
+        for (line in block.lines) {
+            rawInk = rawInk.union(line.bounds)
+        }
+        val expanded = PageRuledGrid.snapExpandVertical(rawInk, pitch)
+        val top = minOf(block.bounds.top, expanded.top)
+        val bottom = minOf(expanded.bottom, top + pitch * HEADING_MAX_BLOCK_PITCH_FACTOR)
+        val bounds = RectF(
+            left = block.bounds.left,
+            top = top,
+            right = block.bounds.right,
+            bottom = maxOf(block.bounds.bottom, bottom),
+        ).let {
+            // Cap total height at 2× pitch from [top].
+            if (it.height <= pitch * HEADING_MAX_BLOCK_PITCH_FACTOR + 0.5f) it
+            else RectF(it.left, top, it.right, top + pitch * HEADING_MAX_BLOCK_PITCH_FACTOR)
+        }
+        val ink = RectF(
+            left = block.inkBounds.left,
+            top = bounds.top,
+            right = block.inkBounds.right,
+            bottom = bounds.bottom,
+        )
+        return block.copy(bounds = bounds, inkBounds = ink)
+    }
 
     fun cluster(strokes: List<Stroke>, linePitchPx: Float): List<TextBlock> {
         if (strokes.isEmpty()) return emptyList()
@@ -242,7 +307,7 @@ object StrokeBlockSystem {
         }
         listBlocks.forEach { (child, parentStrokes) ->
             val parent = withIds
-                .filter { it.kind == BlockKind.Paragraph }
+                .filter { it.kind.isParagraphClass() }
                 .maxByOrNull { b -> b.strokeIndices.count { it in parentStrokes } }
             val id = withIds.size
             withIds.add(

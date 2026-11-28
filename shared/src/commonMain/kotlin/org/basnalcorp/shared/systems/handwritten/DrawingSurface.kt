@@ -51,6 +51,7 @@ private const val DefaultEraserRadiusPx = 30f
 private val BlockHighlightColor = Color(0xFF6B7280).copy(alpha = 0.22f)
 /** Parent behind a nested list item — very faint so the child reads clearly. */
 private val ParentNestHighlightColor = Color(0xFF6B7280).copy(alpha = 0.06f)
+private val HeadingHighlightColor = Color(0xFFD97706).copy(alpha = 0.24f)
 private val ListItemHighlightColor = Color(0xFF059669).copy(alpha = 0.22f)
 private val CalloutCardFill = Color(0xFF2563EB).copy(alpha = 0.14f)
 private val CalloutCardStroke = Color(0xFF1D4ED8).copy(alpha = 0.55f)
@@ -439,9 +440,21 @@ private fun DrawScope.drawNestedBlockHighlights(block: TextBlock, all: List<Text
         BlockKind.ListItem -> {
             val parent = block.parentId?.let { pid -> all.firstOrNull { it.id == pid } }
             if (parent != null) {
-                drawBlockHighlight(parent.inkBounds, ParentNestHighlightColor)
+                val parentColor = if (parent.kind == BlockKind.Heading) {
+                    HeadingHighlightColor.copy(alpha = 0.08f)
+                } else {
+                    ParentNestHighlightColor
+                }
+                drawBlockHighlight(parent.inkBounds, parentColor)
             }
             drawBlockHighlight(block.inkBounds, ListItemHighlightColor)
+        }
+        BlockKind.Heading -> {
+            drawBlockHighlight(block.inkBounds, HeadingHighlightColor)
+            all.filter { it.kind == BlockKind.ListItem && it.parentId == block.id }
+                .forEach { child ->
+                    drawBlockHighlight(child.inkBounds, ListItemHighlightColor.copy(alpha = 0.12f))
+                }
         }
         BlockKind.Paragraph -> {
             drawBlockHighlight(block.inkBounds, BlockHighlightColor)

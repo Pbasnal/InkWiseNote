@@ -79,7 +79,7 @@ data class PageSurfaceStyle(
 }
 
 const val DEFAULT_PAPER_COLOR_ARGB = 0xFFFAF7F0L
-const val DEFAULT_PATTERN_SPACING_DP = 24f
+const val DEFAULT_PATTERN_SPACING_DP = 16f
 
 /** Frontmatter keys for per-page overrides. */
 object PageSurfaceFrontmatterKeys {

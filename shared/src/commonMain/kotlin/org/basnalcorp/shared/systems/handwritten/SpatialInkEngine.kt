@@ -41,6 +41,8 @@ class SpatialInkEngine(
     private var listBindings: List<ListBinding> = emptyList()
     private var latestStrokes: List<Stroke> = emptyList()
     private var lastAimLogKey: String = ""
+    /** Stroke-index keys of blocks already toasted as headings (avoids recluster spam). */
+    private var knownHeadingStrokeKeys: Set<String> = emptySet()
 
     fun onSurfaceReady() {
         capability?.onSurfaceReady()
@@ -254,8 +256,8 @@ class SpatialInkEngine(
         )
         listBindings = listBindings + binding
         // Child materializes on next setLinePitchAndRecluster once the stroke is in the list.
-        // Provisional id = upcoming list-block slot (paragraphs keep lower ids after apply).
-        return blocks.count { it.kind == BlockKind.Paragraph } + listBindings.size - 1
+        // Provisional id = upcoming list-block slot (paragraph-class hosts keep lower ids).
+        return blocks.count { it.kind.isParagraphClass() } + listBindings.size - 1
     }
 
     private fun growListBinding(child: TextBlock, strokeIndex: Int) {
@@ -280,31 +282,11 @@ class SpatialInkEngine(
     }
 
     private fun emitActivated(activated: StructureActivated) {
-        // #region agent log
-        agentDebugLog(
-            hypothesisId = "list_v1",
-            location = "SpatialInkEngine.emitActivated",
-            message = "structure activated",
-            data = mapOf(
-                "runId" to "list-v1",
-                "kind" to activated::class.simpleName.orEmpty(),
-                "blockId" to when (activated) {
-                    is StructureActivated.Callout -> activated.blockId.toString()
-                    is StructureActivated.ListItem -> activated.blockId.toString()
-                },
-                "parentId" to when (activated) {
-                    is StructureActivated.ListItem -> activated.parentId.toString()
-                    else -> ""
-                },
-                "listBindingCount" to listBindings.size.toString(),
-                "blockKinds" to blocks.joinToString(",") { "${it.id}:${it.kind}" },
-            ),
-        )
-        // #endregion
         onStructureActivated?.invoke(activated)
         onToast?.invoke(
             when (activated) {
                 is StructureActivated.Callout -> "Activated: Callout (block ${activated.blockId})"
+                is StructureActivated.Heading -> "Activated: Heading (block ${activated.blockId})"
                 is StructureActivated.ListItem ->
                     "Activated: List L${activated.indentLevel} (parent ${activated.parentId} → ${activated.blockId})"
             },
@@ -333,21 +315,27 @@ class SpatialInkEngine(
     fun setLinePitchAndRecluster(pitchPx: Float, strokes: List<Stroke>) {
         linePitchPx = pitchPx.coerceAtLeast(1f)
         latestStrokes = strokes
-        // #region agent log
-        agentDebugLog(
-            hypothesisId = "A",
-            location = "SpatialInkEngine.setLinePitchAndRecluster",
-            message = "pitch input",
-            data = mapOf(
-                "pitchPx" to linePitchPx.toString(),
-                "strokeCount" to strokes.size.toString(),
-                "listBindings" to listBindings.size.toString(),
-            ),
-        )
-        // #endregion
         val clustered = StrokeBlockSystem.cluster(strokes, linePitchPx)
-        blocks = StrokeBlockSystem.applyListBindings(clustered, strokes, listBindings, linePitchPx)
+        val withLists = StrokeBlockSystem.applyListBindings(clustered, strokes, listBindings, linePitchPx)
+        blocks = StrokeBlockSystem.applyHeadingTags(withLists, linePitchPx)
+        notifyNewHeadings()
         refreshHoverGuides(lastPenEvent)
+    }
+
+    private fun strokeIndexKey(block: TextBlock): String =
+        block.strokeIndices.sorted().joinToString(",")
+
+    /** Toast only when a stroke set newly becomes a heading (not every recluster). */
+    private fun notifyNewHeadings() {
+        val current = blocks
+            .filter { it.kind == BlockKind.Heading }
+            .associateBy { strokeIndexKey(it) }
+        for ((key, block) in current) {
+            if (key.isNotEmpty() && key !in knownHeadingStrokeKeys) {
+                emitActivated(StructureActivated.Heading(block.id))
+            }
+        }
+        knownHeadingStrokeKeys = current.keys
     }
 
     private fun refreshHoverGuides(event: PenEvent?) {

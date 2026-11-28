@@ -7,6 +7,7 @@ import kotlin.math.min
 
 sealed class StructureActivated {
     data class Callout(val blockId: Int) : StructureActivated()
+    data class Heading(val blockId: Int) : StructureActivated()
     data class ListItem(
         /** Child list block id (assigned by engine after binding). */
         val blockId: Int,

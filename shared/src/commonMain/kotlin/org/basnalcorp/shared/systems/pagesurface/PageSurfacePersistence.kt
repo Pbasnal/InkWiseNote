@@ -127,12 +127,8 @@ fun resolvePageSurfaceStyle(
         ?: library.paperColorArgb
         ?: builtIn.paperColorArgb
 
-    val spacing = when (pattern) {
-        PagePatternId.Dotted -> builtIn.patternSpacingDp
-        PagePatternId.Ruled, PagePatternId.EnglishRuled -> 28f
-        PagePatternId.Grid -> 24f
-        PagePatternId.Blank -> builtIn.patternSpacingDp
-    }
+    // All patterns share BuiltIn spacing so denser defaults apply to ruled lines too.
+    val spacing = builtIn.patternSpacingDp
 
     // Custom path wins over built-in texture id for drawing (textureId still used if path null).
     val effectiveTexture = if (!customPath.isNullOrBlank()) {
