@@ -61,6 +61,20 @@ data class TextLine(
     val strokeIndices: List<Int>,
 )
 
+enum class BlockKind {
+    Paragraph,
+    ListItem,
+}
+
+/**
+ * Links list-item strokes to a parent paragraph across reclusters (ids change; stroke sets do not).
+ */
+data class ListBinding(
+    val parentStrokeIndices: Set<Int>,
+    val childStrokeIndices: Set<Int>,
+    val indentLevel: Int,
+)
+
 data class TextBlock(
     val id: Int,
     /** Grid-snapped bounds for guides / hit-testing. */
@@ -69,6 +83,9 @@ data class TextBlock(
     val inkBounds: RectF,
     val strokeIndices: List<Int>,
     val lines: List<TextLine>,
+    val kind: BlockKind = BlockKind.Paragraph,
+    val parentId: Int? = null,
+    val indentLevel: Int = 0,
 )
 
 /**
@@ -142,18 +159,148 @@ object StrokeBlockSystem {
 
     fun hitTest(blocks: List<TextBlock>, x: Float, y: Float, linePitchPx: Float): TextBlock? {
         val pad = linePitchPx.coerceAtLeast(1f) * HIT_PAD_FACTOR
-        var best: TextBlock? = null
-        var bestArea = Float.POSITIVE_INFINITY
+        // Exact (unpadded) hits win over padded ones so a list item's pad doesn't steal
+        // the sibling line below it (pad ≈ 0.35×pitch overlaps the next ruled row).
+        var bestExact: TextBlock? = null
+        var bestExactScore = Float.POSITIVE_INFINITY
+        var bestPad: TextBlock? = null
+        var bestPadScore = Float.POSITIVE_INFINITY
         for (block in blocks) {
-            if (block.bounds.padded(pad).contains(x, y)) {
-                val area = block.bounds.width * block.bounds.height
-                if (area < bestArea) {
-                    bestArea = area
-                    best = block
+            val exact = block.bounds.contains(x, y)
+            if (!exact && !block.bounds.padded(pad).contains(x, y)) continue
+            val depth = if (block.kind == BlockKind.ListItem) block.indentLevel else 0
+            val area = block.bounds.width * block.bounds.height
+            // Lower score wins: deeper first, then nearer centerY, then smaller area.
+            val score = -depth * 1_000_000f + abs(block.bounds.centerY - y) * 10f + area * 0.001f
+            if (exact) {
+                if (score < bestExactScore) {
+                    bestExactScore = score
+                    bestExact = block
                 }
+            } else if (score < bestPadScore) {
+                bestPadScore = score
+                bestPad = block
             }
         }
-        return best
+        return bestExact ?: bestPad
+    }
+
+    /**
+     * After geometric clustering, peel list-bound strokes into child [BlockKind.ListItem] blocks
+     * and retag parents. Stroke index sets survive recluster id churn.
+     */
+    fun applyListBindings(
+        blocks: List<TextBlock>,
+        strokes: List<Stroke>,
+        bindings: List<ListBinding>,
+        linePitchPx: Float,
+    ): List<TextBlock> {
+        val pitch = linePitchPx.coerceAtLeast(1f)
+        if (bindings.isEmpty()) {
+            return blocks.map {
+                it.copy(kind = BlockKind.Paragraph, parentId = null, indentLevel = 0)
+            }
+        }
+        val childOwned = bindings.flatMap { it.childStrokeIndices }.toSet()
+        val paragraphs = mutableListOf<TextBlock>()
+        for (block in blocks) {
+            val remaining = block.strokeIndices.filter { it !in childOwned }
+            if (remaining.isEmpty()) continue
+            paragraphs.add(
+                if (remaining.size == block.strokeIndices.size) {
+                    block.copy(kind = BlockKind.Paragraph, parentId = null, indentLevel = 0)
+                } else {
+                    blockFromStrokeIndices(
+                        indices = remaining,
+                        strokes = strokes,
+                        pitch = pitch,
+                        kind = BlockKind.Paragraph,
+                        parentId = null,
+                        indentLevel = 0,
+                    )
+                },
+            )
+        }
+
+        val listBlocks = bindings.mapNotNull { binding ->
+            val indices = binding.childStrokeIndices.filter { it in strokes.indices }.sorted()
+            if (indices.isEmpty()) return@mapNotNull null
+            blockFromStrokeIndices(
+                indices = indices,
+                strokes = strokes,
+                pitch = pitch,
+                kind = BlockKind.ListItem,
+                parentId = null, // resolved after ids assigned
+                indentLevel = binding.indentLevel.coerceIn(1, 3),
+            ) to binding.parentStrokeIndices
+        }
+
+        // Assign stable ids: paragraphs first, then list children.
+        val withIds = mutableListOf<TextBlock>()
+        paragraphs.forEachIndexed { index, block ->
+            withIds.add(block.copy(id = index))
+        }
+        listBlocks.forEach { (child, parentStrokes) ->
+            val parent = withIds
+                .filter { it.kind == BlockKind.Paragraph }
+                .maxByOrNull { b -> b.strokeIndices.count { it in parentStrokes } }
+            val id = withIds.size
+            withIds.add(
+                child.copy(
+                    id = id,
+                    parentId = parent?.id,
+                    kind = BlockKind.ListItem,
+                ),
+            )
+        }
+        return withIds
+    }
+
+    fun blockFromStrokeIndices(
+        indices: List<Int>,
+        strokes: List<Stroke>,
+        pitch: Float,
+        kind: BlockKind,
+        parentId: Int?,
+        indentLevel: Int,
+        id: Int = 0,
+    ): TextBlock {
+        val lines = indices.mapNotNull { idx ->
+            val stroke = strokes.getOrNull(idx) ?: return@mapNotNull null
+            val bounds = RectF.fromPoints(stroke.points, stroke.width)
+            TextLine(bounds = bounds, strokeIndices = listOf(idx))
+        }
+        if (lines.isEmpty()) {
+            return TextBlock(
+                id = id,
+                bounds = RectF(0f, 0f, 0f, 0f),
+                inkBounds = RectF(0f, 0f, 0f, 0f),
+                strokeIndices = emptyList(),
+                lines = emptyList(),
+                kind = kind,
+                parentId = parentId,
+                indentLevel = indentLevel,
+            )
+        }
+        var raw = lines.first().bounds
+        for (i in 1 until lines.size) raw = raw.union(lines[i].bounds)
+        val snapped = PageRuledGrid.snapConservativeVertical(lines, pitch, raw)
+        val ink = RectF(
+            left = raw.left,
+            top = raw.top.coerceAtLeast(snapped.top),
+            right = raw.right,
+            bottom = raw.bottom.coerceAtMost(snapped.bottom),
+        )
+        return TextBlock(
+            id = id,
+            bounds = snapped,
+            inkBounds = ink,
+            strokeIndices = indices.distinct().sorted(),
+            lines = lines,
+            kind = kind,
+            parentId = parentId,
+            indentLevel = indentLevel,
+        )
     }
 
     private fun clampStrokeHeight(rect: RectF, maxH: Float): RectF {

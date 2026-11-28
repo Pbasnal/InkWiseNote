@@ -1,6 +1,7 @@
 package org.basnalcorp.shared.systems.handwritten
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -116,6 +117,8 @@ class StrokeBlockDebugReproTest {
             ),
         )
         assertTrue(guides.calloutStrip.top >= block.bounds.bottom - 0.1f)
-        assertTrue(col0.left >= guides.calloutStrip.right - 0.1f)
+        assertEquals(1, guides.listColumns.size)
+        assertEquals(block.bounds.bottom, col0.top, absoluteTolerance = 0.1f)
+        assertEquals(pitch, col0.height, absoluteTolerance = 0.1f)
     }
 }

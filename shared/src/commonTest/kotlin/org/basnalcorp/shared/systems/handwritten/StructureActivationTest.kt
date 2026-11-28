@@ -10,7 +10,6 @@ class StructureActivationTest {
     private val pitch = 28f
 
     private fun blockAt(): TextBlock {
-        // Two strokes on one ruled line → realistic ink height for boxing.
         val strokes = listOf(
             Stroke(
                 color = 0xFF000000L,
@@ -39,7 +38,6 @@ class StructureActivationTest {
         bottom: Float,
         closed: Boolean = true,
     ): Stroke {
-        // Dense axis-aligned path around a rectangle (enough points for recognizer).
         val pts = mutableListOf<StrokePoint>()
         var t = 0L
         fun add(x0: Float, y0: Float, x1: Float, y1: Float, steps: Int = 6) {
@@ -54,27 +52,55 @@ class StructureActivationTest {
         if (closed) {
             add(left, bottom, left, top)
         } else {
-            // Leave a large gap: stop mid-left side.
             add(left, bottom, left, (top + bottom) * 0.5f)
         }
         return Stroke(color = 0xFF000000L, width = 3f, points = pts)
     }
 
+    private fun dashInBand(band: RectF): Stroke {
+        val y = band.centerY
+        val x0 = band.left + 4f
+        val x1 = x0 + pitch * 0.55f
+        return Stroke(
+            color = 0xFF000000L,
+            width = 3f,
+            points = listOf(
+                StrokePoint(x0, y, 1f, 0),
+                StrokePoint(x1, y + 0.5f, 1f, 1),
+            ),
+        )
+    }
+
+    private fun bulletInBand(band: RectF): Stroke {
+        val cx = band.left + pitch * 0.18f
+        val cy = band.centerY
+        val r = pitch * 0.12f
+        return Stroke(
+            color = 0xFF000000L,
+            width = 3f,
+            points = listOf(
+                StrokePoint(cx - r, cy, 1f, 0),
+                StrokePoint(cx, cy - r, 1f, 1),
+                StrokePoint(cx + r, cy, 1f, 2),
+                StrokePoint(cx, cy + r, 1f, 3),
+                StrokePoint(cx - r * 0.5f, cy, 1f, 4),
+            ),
+        )
+    }
+
     @Test
-    fun guides_flushUnderSnappedBlock_listsFitInTwoLines() {
+    fun guides_flushUnderSnappedBlock_singleListLine() {
         val block = blockAt()
         assertEquals(0f, block.bounds.top % pitch, absoluteTolerance = 0.1f)
         assertEquals(0f, block.bounds.bottom % pitch, absoluteTolerance = 0.1f)
         val guides = GuideZones.layout(block, pitch)
-        assertEquals(block.bounds.bottom, guides.calloutStrip.top, absoluteTolerance = 0.1f)
-        assertEquals(pitch * 2f, guides.calloutStrip.height, absoluteTolerance = 0.1f)
-        assertTrue(guides.calloutStrip.width <= pitch * 0.6f)
-        val c0 = guides.listColumns[0]
-        val c2 = guides.listColumns[2]
-        assertTrue(c0.left >= guides.calloutStrip.right - 0.1f)
-        assertTrue(c2.bottom <= guides.calloutStrip.bottom + 0.1f)
-        assertEquals(c0.width, guides.listColumns[1].width, absoluteTolerance = 0.1f)
-        assertTrue(c0.height < pitch)
+        assertEquals(1, guides.listColumns.size)
+        val band = guides.listColumns.first()
+        assertEquals(block.bounds.bottom, band.top, absoluteTolerance = 0.1f)
+        assertEquals(pitch, band.height, absoluteTolerance = 0.1f)
+        val expectedLeft = GuideZones.listContentLeft(block, pitch)
+        assertEquals(expectedLeft, band.left, absoluteTolerance = 0.1f)
+        assertTrue(expectedLeft > block.bounds.left + pitch * 0.5f)
     }
 
     @Test
@@ -107,7 +133,7 @@ class StructureActivationTest {
             ),
         )
         assertNull(StructureActivation.recognizeCallout(stroke, listOf(block)))
-        assertNull(StructureActivation.recognize(stroke, block, guides))
+        assertNull(StructureActivation.recognize(stroke, block, guides, pitch))
     }
 
     @Test
@@ -128,7 +154,6 @@ class StructureActivationTest {
     fun rectangleWithPoorCoverage_doesNotActivateCallout() {
         val block = blockAt()
         val ink = block.inkBounds
-        // Small box covering only a corner of the ink.
         val box = rectStroke(
             left = ink.left - 4f,
             top = ink.top - 4f,
@@ -155,21 +180,98 @@ class StructureActivationTest {
     }
 
     @Test
-    fun strokeStartingInListBand_activatesListItem() {
+    fun dashInListBand_activatesListItem() {
         val block = blockAt()
         val guides = GuideZones.layout(block, pitch)
-        val band = guides.listColumns[1]
+        val band = guides.listColumns.first()
+        val result = StructureActivation.recognize(dashInBand(band), block, guides, pitch)
+        assertIs<StructureActivated.ListItem>(result)
+        assertEquals(block.id, result.parentId)
+        assertEquals(1, result.indentLevel)
+    }
+
+    @Test
+    fun bulletInListBand_activatesListItem() {
+        val block = blockAt()
+        val guides = GuideZones.layout(block, pitch)
+        val band = guides.listColumns[0]
+        val result = StructureActivation.recognize(bulletInBand(band), block, guides, pitch)
+        assertIs<StructureActivated.ListItem>(result)
+        assertEquals(1, result.indentLevel)
+    }
+
+    @Test
+    fun longProseInListBand_doesNotActivateList() {
+        val block = blockAt()
+        val guides = GuideZones.layout(block, pitch)
+        val band = guides.listColumns[0]
+        val y = band.centerY
         val stroke = Stroke(
             color = 0xFF000000L,
             width = 3f,
             points = listOf(
-                StrokePoint(band.centerX, band.centerY, 1f, 0),
-                StrokePoint(band.centerX + 40f, band.centerY + 2f, 1f, 1),
+                StrokePoint(band.left + 4f, y, 1f, 0),
+                StrokePoint(band.right - 4f, y + 1f, 1f, 1),
             ),
         )
-        val result = StructureActivation.recognize(stroke, block, guides)
-        assertIs<StructureActivated.ListItem>(result)
-        assertEquals(2, result.indentLevel)
+        assertNull(StructureActivation.recognize(stroke, block, guides, pitch))
+    }
+
+    @Test
+    fun shortVerticalInListBand_doesNotActivateList() {
+        val block = blockAt()
+        val guides = GuideZones.layout(block, pitch)
+        val band = guides.listColumns[0]
+        val x = band.left + 8f
+        val stroke = Stroke(
+            color = 0xFF000000L,
+            width = 3f,
+            points = listOf(
+                StrokePoint(x, band.top + 2f, 1f, 0),
+                StrokePoint(x + 1f, band.bottom - 2f, 1f, 1),
+            ),
+        )
+        assertNull(StructureActivation.recognize(stroke, block, guides, pitch))
+    }
+
+    @Test
+    fun applyListBindings_splitsChildFromParent() {
+        val parentStroke = Stroke(
+            color = 0xFF000000L,
+            width = 3f,
+            points = listOf(
+                StrokePoint(100f, 100f, 1f, 0),
+                StrokePoint(200f, 100f, 1f, 1),
+            ),
+        )
+        val marker = Stroke(
+            color = 0xFF000000L,
+            width = 3f,
+            points = listOf(
+                StrokePoint(100f, 150f, 1f, 2),
+                StrokePoint(118f, 150f, 1f, 3),
+            ),
+        )
+        val strokes = listOf(parentStroke, marker)
+        val clustered = StrokeBlockSystem.cluster(strokes, pitch)
+        val parentIndices = clustered.first().strokeIndices.toSet()
+        val bindings = listOf(
+            ListBinding(
+                parentStrokeIndices = setOf(0),
+                childStrokeIndices = setOf(1),
+                indentLevel = 1,
+            ),
+        )
+        val result = StrokeBlockSystem.applyListBindings(clustered, strokes, bindings, pitch)
+        val paragraphs = result.filter { it.kind == BlockKind.Paragraph }
+        val lists = result.filter { it.kind == BlockKind.ListItem }
+        assertEquals(1, paragraphs.size)
+        assertEquals(1, lists.size)
+        assertEquals(paragraphs.first().id, lists.first().parentId)
+        assertEquals(1, lists.first().indentLevel)
+        assertTrue(0 in paragraphs.first().strokeIndices)
+        assertTrue(1 in lists.first().strokeIndices)
+        assertTrue(parentIndices.isNotEmpty())
     }
 
     @Test
@@ -184,7 +286,7 @@ class StructureActivationTest {
                 StrokePoint(block.bounds.right + 120f, block.bounds.centerY, 1f, 1),
             ),
         )
-        assertNull(StructureActivation.recognize(stroke, block, guides))
+        assertNull(StructureActivation.recognize(stroke, block, guides, pitch))
         assertNull(StructureActivation.recognizeCallout(stroke, listOf(block)))
     }
 }

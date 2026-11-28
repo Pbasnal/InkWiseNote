@@ -34,7 +34,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.time.Clock
 import org.basnalcorp.shared.systems.pagesurface.PageSurfaceStyle
 import org.basnalcorp.shared.systems.pagesurface.render.drawPagePattern
@@ -45,10 +49,15 @@ import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 private const val DefaultEraserRadiusPx = 30f
 
 private val BlockHighlightColor = Color(0xFF6B7280).copy(alpha = 0.22f)
+/** Parent behind a nested list item — very faint so the child reads clearly. */
+private val ParentNestHighlightColor = Color(0xFF6B7280).copy(alpha = 0.06f)
+private val ListItemHighlightColor = Color(0xFF059669).copy(alpha = 0.22f)
 private val CalloutCardFill = Color(0xFF2563EB).copy(alpha = 0.14f)
 private val CalloutCardStroke = Color(0xFF1D4ED8).copy(alpha = 0.55f)
 private val ListGuideColor = Color(0xFF059669).copy(alpha = 0.14f)
+private val ListGuidePlaceholderColor = Color(0xFF047857).copy(alpha = 0.72f)
 private val GuideStrokeColor = Color(0xFF374151).copy(alpha = 0.35f)
+private const val ListGuidePlaceholder = "-  List item..."
 
 /**
  * Chronicle handwritten surface. Strokes are stored in a fixed logical page ([HandwrittenConfig.canvasWidth] × [HandwrittenConfig.canvasHeight]),
@@ -84,6 +93,7 @@ fun DrawingSurface(
     val spacingDp = style.patternSpacingDp.dp
     val density = LocalDensity.current
     val linePitchPx = with(density) { spacingDp.toPx() }
+    val textMeasurer = rememberTextMeasurer()
 
     val inProgress = remember { mutableStateListOf<StrokePoint>() }
     val eraserRadius = remember(penConfig.width) {
@@ -92,6 +102,8 @@ fun DrawingSurface(
 
     val toastCallback = rememberUpdatedState(onShowToast)
     val activatedCallback = rememberUpdatedState(onStructureActivated)
+    // pointerInput closures must not capture a stale strokes list (was always size 0 → bad list bindings).
+    val strokesRef = rememberUpdatedState(strokes)
     val engine = remember {
         SpatialInkEngine(
             onToast = { toastCallback.value?.invoke(it) },
@@ -343,20 +355,25 @@ fun DrawingSurface(
                                 width = penConfig.width,
                                 points = inProgress.toList(),
                             )
-                            // Box callout consumes the stroke; do not keep rectangle ink.
-                            val activated = engine.onStrokeCommitted(stroke)
+                            // Box callout consumes the stroke; list markers are kept as ink.
+                            val nextIndex = strokesRef.value.size
+                            val activated = engine.onStrokeCommitted(
+                                stroke = stroke,
+                                nextStrokeIndex = nextIndex,
+                            )
                             // #region agent log
                             agentDebugLog(
-                                hypothesisId = "H1_H2_H4",
+                                hypothesisId = "list_v1",
                                 location = "DrawingSurface.strokeUp",
                                 message = "stroke commit activation result",
                                 data = mapOf(
-                                    "runId" to "post-fix",
+                                    "runId" to "aim-post-fix",
                                     "activated" to (activated?.let { it::class.simpleName } ?: "null"),
                                     "consumedBoxStroke" to (activated is StructureActivated.Callout).toString(),
+                                    "nextStrokeIndex" to nextIndex.toString(),
+                                    "liveStrokeCount" to strokesRef.value.size.toString(),
                                     "willDrawCalloutCard" to (engine.calloutCards.isNotEmpty()).toString(),
                                     "calloutCardCount" to engine.calloutCards.size.toString(),
-                                    "engineHasCalloutCardsApi" to "true",
                                 ),
                             )
                             // #endregion
@@ -393,13 +410,12 @@ fun DrawingSurface(
                     if (hoveredBlockId != null) {
                         val block = spatialBlocks.firstOrNull { it.id == hoveredBlockId }
                         if (block != null) {
-                            // Tight ink highlight; grid bounds reserved for guides (no overlap).
-                            drawBlockHighlight(block.inkBounds)
+                            drawNestedBlockHighlights(block, spatialBlocks)
                         }
                     }
 
                     if (guideLayout != null && guideAlpha > 0.01f) {
-                        drawGuideZones(guideLayout, guideAlpha)
+                        drawGuideZones(guideLayout, guideAlpha, textMeasurer)
                     }
 
                     strokes.forEach { stroke -> drawStroke(stroke) }
@@ -418,11 +434,31 @@ fun DrawingSurface(
     }
 }
 
-private fun DrawScope.drawBlockHighlight(inkBounds: RectF) {
+private fun DrawScope.drawNestedBlockHighlights(block: TextBlock, all: List<TextBlock>) {
+    when (block.kind) {
+        BlockKind.ListItem -> {
+            val parent = block.parentId?.let { pid -> all.firstOrNull { it.id == pid } }
+            if (parent != null) {
+                drawBlockHighlight(parent.inkBounds, ParentNestHighlightColor)
+            }
+            drawBlockHighlight(block.inkBounds, ListItemHighlightColor)
+        }
+        BlockKind.Paragraph -> {
+            drawBlockHighlight(block.inkBounds, BlockHighlightColor)
+            // Faint outline of known list children under this parent.
+            all.filter { it.kind == BlockKind.ListItem && it.parentId == block.id }
+                .forEach { child ->
+                    drawBlockHighlight(child.inkBounds, ListItemHighlightColor.copy(alpha = 0.12f))
+                }
+        }
+    }
+}
+
+private fun DrawScope.drawBlockHighlight(inkBounds: RectF, color: Color = BlockHighlightColor) {
     // Horizontal pad only — vertical pad was overlapping guide zones below the block.
     val padX = 6f
     drawRoundRect(
-        color = BlockHighlightColor,
+        color = color,
         topLeft = Offset(inkBounds.left - padX, inkBounds.top),
         size = Size(inkBounds.width + padX * 2f, inkBounds.height),
         cornerRadius = CornerRadius(8f, 8f),
@@ -445,7 +481,11 @@ private fun DrawScope.drawCalloutCard(bounds: RectF) {
     )
 }
 
-private fun DrawScope.drawGuideZones(guides: GuideZoneLayout, alpha: Float) {
+private fun DrawScope.drawGuideZones(
+    guides: GuideZoneLayout,
+    alpha: Float,
+    textMeasurer: androidx.compose.ui.text.TextMeasurer,
+) {
     fun drawZone(rect: RectF, fill: Color) {
         drawRoundRect(
             color = fill.copy(alpha = fill.alpha * alpha),
@@ -461,8 +501,24 @@ private fun DrawScope.drawGuideZones(guides: GuideZoneLayout, alpha: Float) {
             style = StrokeStyle(width = 1.5f),
         )
     }
-    // Callout is box-around-text now; strip is not drawn (list bands remain).
-    guides.listColumns.forEach { drawZone(it, ListGuideColor) }
+    // Single next-line list guide with bullet placeholder.
+    guides.listColumns.forEach { band ->
+        drawZone(band, ListGuideColor)
+        val fontPx = (band.height * 0.42f).coerceIn(12f, 22f)
+        val layout = textMeasurer.measure(
+            text = ListGuidePlaceholder,
+            style = TextStyle(
+                color = ListGuidePlaceholderColor.copy(alpha = ListGuidePlaceholderColor.alpha * alpha),
+                fontSize = with(density) { fontPx.toSp() },
+            ),
+        )
+        val padX = band.height * 0.25f
+        val textY = band.top + (band.height - layout.size.height) * 0.5f
+        drawText(
+            textLayoutResult = layout,
+            topLeft = Offset(band.left + padX, textY),
+        )
+    }
 }
 
 private fun eraseAt(
