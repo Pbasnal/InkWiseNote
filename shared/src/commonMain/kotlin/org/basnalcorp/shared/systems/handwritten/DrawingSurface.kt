@@ -370,7 +370,8 @@ fun DrawingSurface(
                     if (hoveredBlockId != null) {
                         val block = spatialBlocks.firstOrNull { it.id == hoveredBlockId }
                         if (block != null) {
-                            drawBlockHighlight(block.bounds)
+                            // Tight ink highlight; grid bounds reserved for guides (no overlap).
+                            drawBlockHighlight(block.inkBounds)
                         }
                     }
 
@@ -394,13 +395,14 @@ fun DrawingSurface(
     }
 }
 
-private fun DrawScope.drawBlockHighlight(bounds: RectF) {
-    val pad = 6f
+private fun DrawScope.drawBlockHighlight(inkBounds: RectF) {
+    // Horizontal pad only — vertical pad was overlapping guide zones below the block.
+    val padX = 6f
     drawRoundRect(
         color = BlockHighlightColor,
-        topLeft = Offset(bounds.left - pad, bounds.top - pad),
-        size = Size(bounds.width + pad * 2f, bounds.height + pad * 2f),
-        cornerRadius = CornerRadius(10f, 10f),
+        topLeft = Offset(inkBounds.left - padX, inkBounds.top),
+        size = Size(inkBounds.width + padX * 2f, inkBounds.height),
+        cornerRadius = CornerRadius(8f, 8f),
     )
 }
 

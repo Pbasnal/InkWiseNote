@@ -9,7 +9,7 @@ sealed class StructureActivated {
 
 /**
  * Recognizes structure gestures from a committed stroke against guide zones.
- * Callout strip and list gutters outside the block body activate; ink on the block does not.
+ * Zones sit below the block; ink on the block body does not activate structure.
  */
 object StructureActivation {
     private const val VERTICAL_RATIO = 1.6f
@@ -22,19 +22,20 @@ object StructureActivation {
     ): StructureActivated? {
         if (stroke.points.isEmpty()) return null
         val start = stroke.points.first()
+        val body = block.inkBounds.padded(-4f)
+        if (body.contains(start.x, start.y)) return null
 
-        // Callout: mostly vertical stroke inside callout strip (left of block).
+        // Callout: mostly vertical stroke inside the thin below-block callout strip.
         if (isVerticalStroke(stroke) && mostlyInside(stroke, guides.calloutStrip)) {
             return StructureActivated.Callout(block.id)
         }
 
-        // List: start in a list column but not on the existing block body.
-        val body = block.bounds.padded(-4f)
+        // List: start in a vertically stacked list band (prefer deepest matching level).
         for (level in guides.listColumns.indices.reversed()) {
-            val col = guides.listColumns[level]
-            if (!col.contains(start.x, start.y)) continue
-            if (body.contains(start.x, start.y)) continue
-            return StructureActivated.ListItem(block.id, indentLevel = level + 1)
+            val band = guides.listColumns[level]
+            if (band.contains(start.x, start.y)) {
+                return StructureActivated.ListItem(block.id, indentLevel = level + 1)
+            }
         }
 
         return null

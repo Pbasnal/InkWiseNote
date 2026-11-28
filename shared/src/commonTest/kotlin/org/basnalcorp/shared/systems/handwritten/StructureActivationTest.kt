@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class StructureActivationTest {
     private val pitch = 28f
@@ -21,10 +22,29 @@ class StructureActivationTest {
     }
 
     @Test
+    fun guides_flushUnderSnappedBlock_listsFitInTwoLines() {
+        val block = blockAt()
+        // Block highlight snapped to ruled lines
+        assertEquals(0f, block.bounds.top % pitch, absoluteTolerance = 0.1f)
+        assertEquals(0f, block.bounds.bottom % pitch, absoluteTolerance = 0.1f)
+        val guides = GuideZones.layout(block, pitch)
+        // No empty ruled line between highlight and guides
+        assertEquals(block.bounds.bottom, guides.calloutStrip.top, absoluteTolerance = 0.1f)
+        assertEquals(pitch * 2f, guides.calloutStrip.height, absoluteTolerance = 0.1f)
+        assertTrue(guides.calloutStrip.width <= pitch * 0.6f)
+        val c0 = guides.listColumns[0]
+        val c2 = guides.listColumns[2]
+        assertTrue(c0.left >= guides.calloutStrip.right - 0.1f)
+        assertTrue(c2.bottom <= guides.calloutStrip.bottom + 0.1f)
+        assertEquals(c0.width, guides.listColumns[1].width, absoluteTolerance = 0.1f)
+        assertTrue(c0.height < pitch)
+    }
+
+    @Test
     fun verticalStrokeInCallout_activatesCallout() {
         val block = blockAt()
         val guides = GuideZones.layout(block, pitch)
-        val calloutX = (guides.calloutStrip.left + guides.calloutStrip.right) * 0.5f
+        val calloutX = guides.calloutStrip.centerX
         val stroke = Stroke(
             color = 0xFF000000L,
             width = 3f,
@@ -38,18 +58,16 @@ class StructureActivationTest {
     }
 
     @Test
-    fun strokeStartingInListColumn_activatesListItem() {
+    fun strokeStartingInListBand_activatesListItem() {
         val block = blockAt()
         val guides = GuideZones.layout(block, pitch)
-        val col = guides.listColumns[1]
-        // Start below the block body so we don't treat in-block writing as a list gesture.
-        val startY = block.bounds.bottom + 2f
+        val band = guides.listColumns[1]
         val stroke = Stroke(
             color = 0xFF000000L,
             width = 3f,
             points = listOf(
-                StrokePoint(col.centerX, startY, 1f, 0),
-                StrokePoint(col.centerX + 40f, startY + 2f, 1f, 1),
+                StrokePoint(band.centerX, band.centerY, 1f, 0),
+                StrokePoint(band.centerX + 40f, band.centerY + 2f, 1f, 1),
             ),
         )
         val result = StructureActivation.recognize(stroke, block, guides)
@@ -61,13 +79,12 @@ class StructureActivationTest {
     fun normalInkOutsideZones_activatesNothing() {
         val block = blockAt()
         val guides = GuideZones.layout(block, pitch)
-        val pastColumns = guides.listColumns.last().right + 40f
         val stroke = Stroke(
             color = 0xFF000000L,
             width = 3f,
             points = listOf(
-                StrokePoint(pastColumns, block.bounds.centerY, 1f, 0),
-                StrokePoint(pastColumns + 40f, block.bounds.centerY, 1f, 1),
+                StrokePoint(block.bounds.right + 80f, block.bounds.centerY, 1f, 0),
+                StrokePoint(block.bounds.right + 120f, block.bounds.centerY, 1f, 1),
             ),
         )
         assertNull(StructureActivation.recognize(stroke, block, guides))

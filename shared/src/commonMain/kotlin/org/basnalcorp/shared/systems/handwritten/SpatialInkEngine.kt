@@ -92,6 +92,17 @@ class SpatialInkEngine(
 
     fun setLinePitchAndRecluster(pitchPx: Float, strokes: List<Stroke>) {
         linePitchPx = pitchPx.coerceAtLeast(1f)
+        // #region agent log
+        agentDebugLog(
+            hypothesisId = "A",
+            location = "SpatialInkEngine.setLinePitchAndRecluster",
+            message = "pitch input",
+            data = mapOf(
+                "pitchPx" to linePitchPx.toString(),
+                "strokeCount" to strokes.size.toString(),
+            ),
+        )
+        // #endregion
         blocks = StrokeBlockSystem.cluster(strokes, linePitchPx)
         refreshHoverGuides(lastPenEvent)
     }

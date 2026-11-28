@@ -52,28 +52,81 @@ data class TextLine(
 
 data class TextBlock(
     val id: Int,
+    /** Grid-snapped bounds for guides / hit-testing. */
     val bounds: RectF,
+    /** Tight ink AABB for the grey highlight (no full-row expand). */
+    val inkBounds: RectF,
     val strokeIndices: List<Int>,
     val lines: List<TextLine>,
 )
 
 /**
  * Clusters strokes into lines then blocks using [linePitchPx] (page rule spacing in logical px).
+ *
+ * Block splits use line **center** distance so one blank ruled line separates paragraphs,
+ * even when stroke AABBs overlap vertically. Tall outlier strokes are height-clamped.
  */
 object StrokeBlockSystem {
     private const val LINE_Y_FACTOR = 0.55f
-    private const val BLOCK_GAP_FACTOR = 1.35f
+    /** Centers ≥ this × pitch → new block (~one blank ruled line between text lines). */
+    private const val BLOCK_CENTER_GAP_FACTOR = 1.55f
     private const val HIT_PAD_FACTOR = 0.35f
+    private const val OUTLIER_HEIGHT_FACTOR = 2.2f
 
     fun cluster(strokes: List<Stroke>, linePitchPx: Float): List<TextBlock> {
         if (strokes.isEmpty()) return emptyList()
         val pitch = linePitchPx.coerceAtLeast(1f)
-        val strokeBounds = strokes.mapIndexed { index, stroke ->
+        val rawBounds = strokes.mapIndexed { index, stroke ->
             index to RectF.fromPoints(stroke.points, stroke.width)
         }
 
+        val heights = rawBounds.map { it.second.height }.sorted()
+        val medianH = if (heights.isEmpty()) 0f else heights[heights.size / 2]
+        val maxStrokeH = max(medianH * OUTLIER_HEIGHT_FACTOR, pitch)
+        val tallOutliers = rawBounds.count { it.second.height > maxStrokeH }
+
+        val strokeBounds = rawBounds.map { (index, rect) ->
+            index to clampStrokeHeight(rect, maxStrokeH)
+        }
+
         val lines = clusterLines(strokeBounds, pitch)
-        return clusterBlocks(lines, pitch)
+        val blocks = clusterBlocks(lines, pitch)
+
+        // #region agent log
+        val centerSplit = pitch * BLOCK_CENTER_GAP_FACTOR
+        val sortedLines = lines.sortedBy { it.bounds.centerY }
+        val aabbGaps = if (sortedLines.size < 2) emptyList() else {
+            (1 until sortedLines.size).map { i ->
+                sortedLines[i].bounds.top - sortedLines[i - 1].bounds.bottom
+            }
+        }
+        val centerGaps = if (sortedLines.size < 2) emptyList() else {
+            (1 until sortedLines.size).map { i ->
+                sortedLines[i].bounds.centerY - sortedLines[i - 1].bounds.centerY
+            }
+        }
+        agentDebugLog(
+            hypothesisId = "A_B_C",
+            location = "StrokeBlockSystem.cluster",
+            message = "cluster result",
+            data = mapOf(
+                "runId" to "post-fix",
+                "strokeCount" to strokes.size.toString(),
+                "pitch" to pitch.toString(),
+                "centerSplit" to centerSplit.toString(),
+                "medianStrokeH" to medianH.toString(),
+                "tallOutliers" to tallOutliers.toString(),
+                "lineCount" to lines.size.toString(),
+                "blockCount" to blocks.size.toString(),
+                "lineGaps" to aabbGaps.joinToString(",") { it.toInt().toString() },
+                "centerGaps" to centerGaps.joinToString(",") { it.toInt().toString() },
+                "lineHeights" to lines.joinToString(",") { it.bounds.height.toInt().toString() },
+                "blockHeights" to blocks.joinToString(",") { it.bounds.height.toInt().toString() },
+            ),
+        )
+        // #endregion
+
+        return blocks
     }
 
     fun hitTest(blocks: List<TextBlock>, x: Float, y: Float, linePitchPx: Float): TextBlock? {
@@ -90,6 +143,13 @@ object StrokeBlockSystem {
             }
         }
         return best
+    }
+
+    private fun clampStrokeHeight(rect: RectF, maxH: Float): RectF {
+        if (rect.height <= maxH) return rect
+        val cy = rect.centerY
+        val half = maxH * 0.5f
+        return RectF(rect.left, cy - half, rect.right, cy + half)
     }
 
     private fun clusterLines(
@@ -124,16 +184,17 @@ object StrokeBlockSystem {
 
     private fun clusterBlocks(lines: List<TextLine>, pitch: Float): List<TextBlock> {
         if (lines.isEmpty()) return emptyList()
-        val sorted = lines.sortedBy { it.bounds.top }
-        val maxGap = pitch * BLOCK_GAP_FACTOR
+        val sorted = lines.sortedBy { it.bounds.centerY }
+        val centerSplit = pitch * BLOCK_CENTER_GAP_FACTOR
         val groups = mutableListOf<MutableList<TextLine>>()
 
         for (line in sorted) {
             val last = groups.lastOrNull()
             if (last != null) {
-                val prevBottom = last.maxOf { it.bounds.bottom }
-                val gap = line.bounds.top - prevBottom
-                if (gap <= maxGap) {
+                val prevCy = last.last().bounds.centerY
+                val centerGap = line.bounds.centerY - prevCy
+                // Keep in same block for consecutive handwriting lines (~1 pitch apart).
+                if (centerGap < centerSplit) {
                     last.add(line)
                     continue
                 }
@@ -148,9 +209,42 @@ object StrokeBlockSystem {
                 bounds = bounds.union(line.bounds)
                 indices.addAll(line.strokeIndices)
             }
+            val snapped = PageRuledGrid.snapConservativeVertical(
+                lines = group,
+                pitch = pitch,
+                horizontalBounds = bounds,
+            )
+            // Highlight hugs ink; never extend past grid bottom (where guides start).
+            val inkHighlight = RectF(
+                left = bounds.left,
+                top = bounds.top.coerceAtLeast(snapped.top),
+                right = bounds.right,
+                bottom = bounds.bottom.coerceAtMost(snapped.bottom),
+            )
+            // #region agent log
+            agentDebugLog(
+                hypothesisId = "block_snap",
+                location = "StrokeBlockSystem.clusterBlocks",
+                message = "conservative snap",
+                data = mapOf(
+                    "runId" to "post-fix",
+                    "rawT" to bounds.top.toString(),
+                    "rawB" to bounds.bottom.toString(),
+                    "snapT" to snapped.top.toString(),
+                    "snapB" to snapped.bottom.toString(),
+                    "inkT" to inkHighlight.top.toString(),
+                    "inkB" to inkHighlight.bottom.toString(),
+                    "inkH" to inkHighlight.height.toString(),
+                    "snapH" to snapped.height.toString(),
+                    "pitch" to pitch.toString(),
+                    "lineCount" to group.size.toString(),
+                ),
+            )
+            // #endregion
             TextBlock(
                 id = index,
-                bounds = bounds,
+                bounds = snapped,
+                inkBounds = inkHighlight,
                 strokeIndices = indices.distinct().sorted(),
                 lines = group,
             )
