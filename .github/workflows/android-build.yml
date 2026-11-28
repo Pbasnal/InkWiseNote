@@ -59,12 +59,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Bump versionCode
-        uses: chkfung/android-version-actions@v1.1
-        with:
-          gradlePath: androidApp/build.gradle.kts
-          versionCode: ${{ github.run_number }}
-
       - name: Build release AAB and APK
         run: |
           ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease --no-daemon
