@@ -4,13 +4,13 @@ import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
-import com.google.mlkit.vision.digitalink.DigitalInkRecognition
-import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModel
-import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModelIdentifier
-import com.google.mlkit.vision.digitalink.DigitalInkRecognizer
-import com.google.mlkit.vision.digitalink.DigitalInkRecognizerOptions
-import com.google.mlkit.vision.digitalink.Ink
-import com.google.mlkit.vision.digitalink.RecognitionResult
+import com.google.mlkit.vision.digitalink.common.RecognitionResult
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognition
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModel
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModelIdentifier
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognizer
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognizerOptions
+import com.google.mlkit.vision.digitalink.recognition.Ink
 import com.originb.inkwisenote2.common.Logger
 import org.basnalcorp.shared.systems.handwritten.Stroke
 import java.util.concurrent.CompletableFuture
@@ -152,7 +152,7 @@ class DigitalInkRecognizerService {
             val future = CompletableFuture<String?>()
             recognizer!!.recognize(inkBuilder.build())
                 .addOnSuccessListener(OnSuccessListener { result: RecognitionResult? ->
-                    val text = result?.candidates?.firstOrNull()?.text ?: ""
+                    val text = result?.candidates?.firstOrNull()?.text.orEmpty()
                     future.complete(text)
                 })
                 .addOnFailureListener(OnFailureListener { future.complete(null) })
