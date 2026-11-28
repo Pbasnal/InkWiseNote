@@ -17,8 +17,19 @@ data class RectF(
 
     fun padded(pad: Float): RectF = RectF(left - pad, top - pad, right + pad, bottom + pad)
 
+    val area: Float get() = (width * height).coerceAtLeast(0f)
+
     fun contains(x: Float, y: Float): Boolean =
         x >= left && x <= right && y >= top && y <= bottom
+
+    fun intersect(other: RectF): RectF? {
+        val l = max(left, other.left)
+        val t = max(top, other.top)
+        val r = min(right, other.right)
+        val b = min(bottom, other.bottom)
+        if (r <= l || b <= t) return null
+        return RectF(l, t, r, b)
+    }
 
     fun union(other: RectF): RectF = RectF(
         left = min(left, other.left),

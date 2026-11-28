@@ -45,7 +45,8 @@ import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 private const val DefaultEraserRadiusPx = 30f
 
 private val BlockHighlightColor = Color(0xFF6B7280).copy(alpha = 0.22f)
-private val CalloutGuideColor = Color(0xFF2563EB).copy(alpha = 0.18f)
+private val CalloutCardFill = Color(0xFF2563EB).copy(alpha = 0.14f)
+private val CalloutCardStroke = Color(0xFF1D4ED8).copy(alpha = 0.55f)
 private val ListGuideColor = Color(0xFF059669).copy(alpha = 0.14f)
 private val GuideStrokeColor = Color(0xFF374151).copy(alpha = 0.35f)
 
@@ -161,11 +162,12 @@ fun DrawingSurface(
         return latestTransform.screenToLogical(Offset(localX, localY))
     }
 
-    // Read spatial state during composition so highlight/guide changes invalidate UI.
+    // Read spatial state during composition so highlight/guide/callout changes invalidate UI.
     val hoveredBlockId = engine.hoveredBlockId
     val guideAlpha = engine.guideAlpha
     val guideLayout = engine.guideLayout
     val spatialBlocks = engine.blocks
+    val calloutCards = engine.calloutCards
 
     Box(
         modifier = modifier
@@ -341,8 +343,26 @@ fun DrawingSurface(
                                 width = penConfig.width,
                                 points = inProgress.toList(),
                             )
-                            engine.onStrokeCommitted(stroke)
-                            onStrokeCommitted(stroke)
+                            // Box callout consumes the stroke; do not keep rectangle ink.
+                            val activated = engine.onStrokeCommitted(stroke)
+                            // #region agent log
+                            agentDebugLog(
+                                hypothesisId = "H1_H2_H4",
+                                location = "DrawingSurface.strokeUp",
+                                message = "stroke commit activation result",
+                                data = mapOf(
+                                    "runId" to "post-fix",
+                                    "activated" to (activated?.let { it::class.simpleName } ?: "null"),
+                                    "consumedBoxStroke" to (activated is StructureActivated.Callout).toString(),
+                                    "willDrawCalloutCard" to (engine.calloutCards.isNotEmpty()).toString(),
+                                    "calloutCardCount" to engine.calloutCards.size.toString(),
+                                    "engineHasCalloutCardsApi" to "true",
+                                ),
+                            )
+                            // #endregion
+                            if (activated !is StructureActivated.Callout) {
+                                onStrokeCommitted(stroke)
+                            }
                             inProgress.clear()
                         }
                     }
@@ -366,6 +386,9 @@ fun DrawingSurface(
                 }
                 clipRect(0f, 0f, logicalSize.width, logicalSize.height) {
                     drawPagePattern(style.pattern, logicalSize, spacingDp.toPx())
+
+                    // Callout cards under ink (persistent after box gesture).
+                    calloutCards.forEach { drawCalloutCard(it.bounds) }
 
                     if (hoveredBlockId != null) {
                         val block = spatialBlocks.firstOrNull { it.id == hoveredBlockId }
@@ -406,6 +429,22 @@ private fun DrawScope.drawBlockHighlight(inkBounds: RectF) {
     )
 }
 
+private fun DrawScope.drawCalloutCard(bounds: RectF) {
+    drawRoundRect(
+        color = CalloutCardFill,
+        topLeft = Offset(bounds.left, bounds.top),
+        size = Size(bounds.width, bounds.height),
+        cornerRadius = CornerRadius(10f, 10f),
+    )
+    drawRoundRect(
+        color = CalloutCardStroke,
+        topLeft = Offset(bounds.left, bounds.top),
+        size = Size(bounds.width, bounds.height),
+        cornerRadius = CornerRadius(10f, 10f),
+        style = StrokeStyle(width = 2f),
+    )
+}
+
 private fun DrawScope.drawGuideZones(guides: GuideZoneLayout, alpha: Float) {
     fun drawZone(rect: RectF, fill: Color) {
         drawRoundRect(
@@ -422,7 +461,7 @@ private fun DrawScope.drawGuideZones(guides: GuideZoneLayout, alpha: Float) {
             style = StrokeStyle(width = 1.5f),
         )
     }
-    drawZone(guides.calloutStrip, CalloutGuideColor)
+    // Callout is box-around-text now; strip is not drawn (list bands remain).
     guides.listColumns.forEach { drawZone(it, ListGuideColor) }
 }
 

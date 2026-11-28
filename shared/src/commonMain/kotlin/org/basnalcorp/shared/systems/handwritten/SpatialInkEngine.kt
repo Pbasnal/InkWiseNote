@@ -6,6 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.abs
 
+/** Persistent callout chrome under boxed text (bounds snap to block at activation). */
+data class CalloutCard(
+    val blockId: Int,
+    val bounds: RectF,
+)
+
 /**
  * Holds spatial structure UI state driven by strokes + pen events.
  */
@@ -24,6 +30,9 @@ class SpatialInkEngine(
     var guideAlpha: Float by mutableFloatStateOf(0f)
         private set
     var lastPenEvent: PenEvent? by mutableStateOf(null)
+        private set
+    /** Active callout cards drawn under ink (not toast-only). */
+    var calloutCards: List<CalloutCard> by mutableStateOf(emptyList())
         private set
 
     private var linePitchPx: Float = 24f
@@ -52,14 +61,61 @@ class SpatialInkEngine(
     }
 
     /**
-     * After a stroke is committed, try structure activation against current guides.
+     * After a stroke is committed, try callout enclosure first (all blocks),
+     * then list activation against current/hovered block guides.
      */
     fun onStrokeCommitted(stroke: Stroke): StructureActivated? {
+        val callout = StructureActivation.recognizeCallout(stroke, blocks)
+        if (callout != null) {
+            lastActiveBlockId = callout.blockId
+            addCalloutCard(callout.blockId)
+            emitActivated(callout)
+            return callout
+        }
+
         val blockId = hoveredBlockId ?: lastActiveBlockId ?: return null
         val block = blocks.firstOrNull { it.id == blockId } ?: return null
         val guides = guideLayout ?: GuideZones.layout(block, linePitchPx)
         val activated = StructureActivation.recognize(stroke, block, guides) ?: return null
         lastActiveBlockId = block.id
+        emitActivated(activated)
+        return activated
+    }
+
+    private fun addCalloutCard(blockId: Int) {
+        val block = blocks.firstOrNull { it.id == blockId } ?: return
+        // Card sits under the text: grid bounds with light pad (stable vs thin ink AABB).
+        val pad = (linePitchPx * 0.15f).coerceIn(6f, 14f)
+        val card = CalloutCard(
+            blockId = blockId,
+            bounds = block.bounds.padded(pad),
+        )
+        // Replace existing card for same block id; keep others.
+        calloutCards = calloutCards.filterNot { it.blockId == blockId } + card
+    }
+
+    private fun emitActivated(activated: StructureActivated) {
+        // #region agent log
+        agentDebugLog(
+            hypothesisId = "H1_H2",
+            location = "SpatialInkEngine.emitActivated",
+            message = "structure activated",
+            data = mapOf(
+                "runId" to "post-fix",
+                "kind" to activated::class.simpleName.orEmpty(),
+                "blockId" to when (activated) {
+                    is StructureActivated.Callout -> activated.blockId.toString()
+                    is StructureActivated.ListItem -> activated.blockId.toString()
+                },
+                "persistentCalloutCount" to calloutCards.size.toString(),
+                "hasCalloutCardState" to calloutCards.isNotEmpty().toString(),
+                "toastOnly" to "false",
+                "cardBounds" to (calloutCards.lastOrNull()?.bounds?.let {
+                    "${it.left},${it.top},${it.right},${it.bottom}"
+                } ?: "none"),
+            ),
+        )
+        // #endregion
         onStructureActivated?.invoke(activated)
         onToast?.invoke(
             when (activated) {
@@ -68,7 +124,6 @@ class SpatialInkEngine(
                     "Activated: List L${activated.indentLevel} (block ${activated.blockId})"
             },
         )
-        return activated
     }
 
     /** Tick guide fade toward target; returns whether still animating. */
