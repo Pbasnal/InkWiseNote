@@ -1,0 +1,16 @@
+CREATE TABLE note_tfidf_state (
+  note_id INTEGER PRIMARY KEY NOT NULL,
+  content_hash TEXT NOT NULL,
+  source TEXT NOT NULL,
+  indexed_at INTEGER NOT NULL
+);
+
+upsertState:
+INSERT OR REPLACE INTO note_tfidf_state(note_id, content_hash, source, indexed_at)
+VALUES (?, ?, ?, ?);
+
+getState:
+SELECT * FROM note_tfidf_state WHERE note_id = ?;
+
+deleteState:
+DELETE FROM note_tfidf_state WHERE note_id = ?;

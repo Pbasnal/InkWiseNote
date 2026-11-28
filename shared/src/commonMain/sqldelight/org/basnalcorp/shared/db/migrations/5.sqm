@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS note_relation;
+
+CREATE TABLE note_relation (
+  note_id INTEGER NOT NULL,
+  related_note_id INTEGER NOT NULL,
+  score REAL NOT NULL,
+  PRIMARY KEY (note_id, related_note_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_note_relation_note_id ON note_relation(note_id);
+CREATE INDEX IF NOT EXISTS idx_note_relation_related_note_id ON note_relation(related_note_id);

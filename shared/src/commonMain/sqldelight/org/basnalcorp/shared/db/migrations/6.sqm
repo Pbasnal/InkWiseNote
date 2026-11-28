@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS handwritten_notes;
+DROP TABLE IF EXISTS text_notes;
+DROP TABLE IF EXISTS smart_book_pages;
+DROP TABLE IF EXISTS note_text;
+DROP TABLE IF EXISTS atomic_note_entities;
+DROP TABLE IF EXISTS smart_books;

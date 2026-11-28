@@ -1,0 +1,25 @@
+CREATE TABLE note_relation (
+  note_id INTEGER NOT NULL,
+  related_note_id INTEGER NOT NULL,
+  score REAL NOT NULL,
+  PRIMARY KEY (note_id, related_note_id)
+);
+
+CREATE INDEX idx_note_relation_note_id ON note_relation(note_id);
+CREATE INDEX idx_note_relation_related_note_id ON note_relation(related_note_id);
+
+insertNoteRelation:
+INSERT OR REPLACE INTO note_relation(note_id, related_note_id, score)
+VALUES (?, ?, ?);
+
+deleteOutgoingNoteRelations:
+DELETE FROM note_relation WHERE note_id = ?;
+
+deleteNoteRelationsInvolvingNote:
+DELETE FROM note_relation WHERE note_id = ? OR related_note_id = ?;
+
+getOutgoingNoteRelations:
+SELECT * FROM note_relation WHERE note_id = ?;
+
+getNoteRelationsInvolvingNote:
+SELECT * FROM note_relation WHERE note_id = ? OR related_note_id = ?;

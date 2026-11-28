@@ -1,0 +1,4 @@
+CREATE TABLE chronicle_notebooks (
+    notebook_id TEXT PRIMARY KEY NOT NULL,
+    creation_time INTEGER NOT NULL
+);
