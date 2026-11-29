@@ -55,6 +55,7 @@ import org.basnalcorp.shared.ui.component.PageSurfaceEditor
 import org.basnalcorp.shared.ui.component.TopBarIconButton
 import org.basnalcorp.shared.ui.component.notebook.NotebookPageViewMode
 import org.basnalcorp.shared.ui.component.notebook.WritingToolDock
+import org.basnalcorp.shared.ui.component.notebook.writingToolDockTopInset
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
@@ -108,7 +109,7 @@ fun ChronicleHandwrittenNoteScreen(
     var ocrBusy by remember { mutableStateOf(false) }
     var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
     var editPageSurface by remember { mutableStateOf(false) }
-    var showPenSettings by remember { mutableStateOf(false) }
+    var showPenSettings by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val penColorSwatches = listOf(
         0xFF000000L,
@@ -245,7 +246,14 @@ fun ChronicleHandwrittenNoteScreen(
         } else {
             NotebookPageViewMode.Text
         }
-        val dockTopInset = FigmaChromeTokens.toolDockHeight + 20.dp
+        val compactToolDock = context.windowSizeClass != WindowSizeClass.Expanded
+        val penSettingsOpen = showPenSettings &&
+            dockMode == NotebookPageViewMode.Ink &&
+            currentTool == DrawingTool.Pen
+        val dockTopInset = writingToolDockTopInset(
+            compact = compactToolDock,
+            penSettingsVisible = penSettingsOpen,
+        )
         val showDock = viewMode == NoteViewMode.Ink || ocrAvailable
         Box(
             modifier = Modifier

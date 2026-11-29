@@ -1,5 +1,6 @@
 package org.basnalcorp.shared.ui.component.notebook
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,8 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,13 +20,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import org.basnalcorp.shared.systems.handwritten.DrawingTool
 import org.basnalcorp.shared.systems.handwritten.PenConfig
 import org.basnalcorp.shared.systems.handwritten.toComposeColor
@@ -34,6 +40,23 @@ import org.basnalcorp.shared.ui.theme.inkWiseChrome
 enum class NotebookPageViewMode {
     Ink,
     Text,
+}
+
+/** Stroke widths (px) for the four pen size presets. */
+val PenWidthPresets: List<Float> = listOf(2f, 5f, 10f, 18f)
+
+internal fun nearestPenWidthPreset(width: Float): Float =
+    PenWidthPresets.minByOrNull { abs(it - width) } ?: width
+
+/** Top padding for page content below the overlay [WritingToolDock]. */
+fun writingToolDockTopInset(
+    compact: Boolean,
+    penSettingsVisible: Boolean,
+): Dp {
+    val dock = if (compact) 48.dp else FigmaChromeTokens.toolDockHeight
+    val outerPad = if (compact) 12.dp else 20.dp
+    val penBar = if (penSettingsVisible && compact) 52.dp else 0.dp
+    return dock + outerPad + penBar
 }
 
 @Composable
@@ -64,26 +87,19 @@ fun WritingToolDock(
 ) {
     val chrome = inkWiseChrome()
     val dockHeight = if (compact) 48.dp else FigmaChromeTokens.toolDockHeight
+    val penPanelVisible = showInkTools &&
+        showPenSettings &&
+        viewMode == NotebookPageViewMode.Ink &&
+        currentTool == DrawingTool.Pen
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = if (compact) 4.dp else 8.dp, vertical = 4.dp),
     ) {
-        if (showInkTools && showPenSettings && viewMode == NotebookPageViewMode.Ink && currentTool == DrawingTool.Pen) {
-            PenSettingsPopover(
-                penConfig = penConfig,
-                penColorSwatches = penColorSwatches,
-                onWidthChange = onPenWidthChange,
-                onColorChange = onPenColorChange,
-                modifier = Modifier
-                    .padding(bottom = 6.dp)
-                    .align(Alignment.CenterHorizontally),
-            )
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dockHeight)
+                .heightIn(min = dockHeight)
                 .clip(RoundedCornerShape(15.dp))
                 .background(chrome.dockBackground)
                 .border(1.dp, chrome.line, RoundedCornerShape(15.dp))
@@ -126,11 +142,20 @@ fun WritingToolDock(
                         onClick = onSelectEraser,
                         compact = compact,
                     )
+                    if (!compact && penPanelVisible) {
+                        DockDivider(compact = compact)
+                        PenSettingsInlineRow(
+                            penConfig = penConfig,
+                            penColorSwatches = penColorSwatches,
+                            onWidthChange = onPenWidthChange,
+                            onColorChange = onPenColorChange,
+                        )
+                    }
                     DockDivider(compact = compact)
                     DockIconAction(label = "−", onClick = onZoomOut, compact = compact)
                     Text(
                         text = "${(userZoom * 100).toInt()}%",
-                        style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = chrome.ink,
                         modifier = Modifier.padding(horizontal = if (compact) 2.dp else 4.dp),
                     )
@@ -157,11 +182,23 @@ fun WritingToolDock(
                 NotebookPagePagerControls(state = pager, compact = compact)
             }
         }
+        if (compact && penPanelVisible) {
+            PenSettingsBar(
+                penConfig = penConfig,
+                penColorSwatches = penColorSwatches,
+                onWidthChange = onPenWidthChange,
+                onColorChange = onPenColorChange,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth(),
+            )
+        }
     }
 }
 
+/** Second row under the dock on narrow screens. */
 @Composable
-private fun PenSettingsPopover(
+private fun PenSettingsBar(
     penConfig: PenConfig,
     penColorSwatches: List<Long>,
     onWidthChange: (Float) -> Unit,
@@ -169,37 +206,137 @@ private fun PenSettingsPopover(
     modifier: Modifier = Modifier,
 ) {
     val chrome = inkWiseChrome()
-    Column(
+    Row(
         modifier = modifier
-            .clip(RoundedCornerShape(DesignRadius.card))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
-            .padding(12.dp),
+            .heightIn(min = 44.dp)
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .clip(RoundedCornerShape(12.dp))
+            .background(chrome.dockBackground)
+            .border(1.dp, chrome.line, RoundedCornerShape(12.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Pen width", style = MaterialTheme.typography.labelMedium)
-        Slider(
-            value = penConfig.width,
-            onValueChange = onWidthChange,
-            valueRange = 1f..24f,
+        PenWidthPicker(
+            currentWidth = penConfig.width,
+            strokeColor = penConfig.toComposeColor(),
+            onSelect = onWidthChange,
+            compact = true,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            penColorSwatches.forEach { argb ->
-                val selected = penConfig.color == argb
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(argb.toComposeColor())
-                        .border(
-                            width = if (selected) 2.dp else 1.dp,
-                            color = if (selected) MaterialTheme.colorScheme.primary
-                            else chrome.line,
-                            shape = CircleShape,
-                        )
-                        .clickable { onColorChange(argb) },
-                )
+        Box(
+            modifier = Modifier
+                .width(1.dp)
+                .height(28.dp)
+                .background(chrome.line),
+        )
+        penColorSwatches.forEach { argb ->
+            PenColorSwatch(
+                argb = argb,
+                selected = penConfig.color == argb,
+                size = 26.dp,
+                onClick = { onColorChange(argb) },
+            )
+        }
+    }
+}
+
+/** Inline pen width + colors inside the main dock on wide screens. */
+@Composable
+private fun PenSettingsInlineRow(
+    penConfig: PenConfig,
+    penColorSwatches: List<Long>,
+    onWidthChange: (Float) -> Unit,
+    onColorChange: (Long) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        PenWidthPicker(
+            currentWidth = penConfig.width,
+            strokeColor = penConfig.toComposeColor(),
+            onSelect = onWidthChange,
+            compact = false,
+        )
+        DockDivider(compact = false)
+        penColorSwatches.forEach { argb ->
+            PenColorSwatch(
+                argb = argb,
+                selected = penConfig.color == argb,
+                size = 24.dp,
+                onClick = { onColorChange(argb) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PenWidthPicker(
+    currentWidth: Float,
+    strokeColor: Color,
+    onSelect: (Float) -> Unit,
+    compact: Boolean,
+) {
+    val activePreset = nearestPenWidthPreset(currentWidth)
+    val maxPreset = PenWidthPresets.last()
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PenWidthPresets.forEach { width ->
+            val selected = width == activePreset
+            val chipSize = if (compact) 32.dp else 28.dp
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(chipSize)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primaryContainer
+                        else Color.Transparent,
+                    )
+                    .border(
+                        width = if (selected) 1.dp else 0.dp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shape = RoundedCornerShape(8.dp),
+                    )
+                    .clickable { onSelect(width) },
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize().padding(5.dp)) {
+                    val maxR = size.minDimension * 0.38f
+                    val r = maxR * (width / maxPreset).coerceIn(0.35f, 1f)
+                    drawCircle(
+                        color = strokeColor,
+                        radius = r,
+                        center = Offset(size.width / 2f, size.height / 2f),
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun PenColorSwatch(
+    argb: Long,
+    selected: Boolean,
+    size: Dp,
+    onClick: () -> Unit,
+) {
+    val chrome = inkWiseChrome()
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(argb.toComposeColor())
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary else chrome.line,
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick),
+    )
 }
 
 @Composable

@@ -81,6 +81,7 @@ import org.basnalcorp.shared.ui.component.notebook.NotebookWorkspaceTopBar
 import org.basnalcorp.shared.ui.component.notebook.NotebookPageViewMode
 import org.basnalcorp.shared.ui.component.notebook.NotebookPagerUiState
 import org.basnalcorp.shared.ui.component.notebook.WritingToolDock
+import org.basnalcorp.shared.ui.component.notebook.writingToolDockTopInset
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignColors
@@ -204,7 +205,7 @@ private fun ChronicleNotebookHorizontalLayout(
     val panY by controller.panY.collectAsState()
     val notebookId by controller.notebookId.collectAsState()
     var viewMode by remember { mutableStateOf(NotebookPageViewMode.Ink) }
-    var showPenSettings by remember { mutableStateOf(false) }
+    var showPenSettings by remember { mutableStateOf(true) }
     var ocrText by remember { mutableStateOf<String?>(null) }
     var ocrBusy by remember { mutableStateOf(false) }
     var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
@@ -455,7 +456,14 @@ private fun ChronicleNotebookHorizontalLayout(
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 val pagePeek = if (isCompact) 0.dp else 16.dp
                 val showTopToolStrip = !isLoading || notes.isNotEmpty()
-                val dockTopInset = FigmaChromeTokens.toolDockHeight + 28.dp
+                val penSettingsOpen = showPenSettings &&
+                    viewMode == NotebookPageViewMode.Ink &&
+                    currentTool == DrawingTool.Pen &&
+                    editingPage
+                val dockTopInset = writingToolDockTopInset(
+                    compact = compactToolDock,
+                    penSettingsVisible = penSettingsOpen,
+                )
 
                 HorizontalPager(
                     state = pagerState,
