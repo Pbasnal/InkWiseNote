@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.basnalcorp.shared.ui.resources.ArchivalImageResources
 import org.basnalcorp.shared.ui.theme.DesignComponents
@@ -35,29 +36,28 @@ fun DesignTopAppBar(
     navigationIcon: @Composable (() -> Unit)? = null,
     showArchivalBrandMark: Boolean = false,
     showInkwiseEyebrow: Boolean = true,
+    dense: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val chrome = inkWiseChrome()
-    DesignTopAppBar(
+  DesignTopAppBar(
         title = {
-            Column {
-                if (showInkwiseEyebrow) {
-                    Text(
-                        text = "INKWISE",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = chrome.marigoldDeep,
-                    )
-                }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
+            Text(
+                text = title,
+                style = if (dense) {
+                    MaterialTheme.typography.titleMedium
+                } else {
+                    MaterialTheme.typography.headlineMedium
+                },
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         },
         modifier = modifier,
         navigationIcon = navigationIcon,
         showArchivalBrandMark = showArchivalBrandMark,
+        showInkwiseEyebrow = showInkwiseEyebrow,
+        dense = dense,
         actions = actions,
     )
 }
@@ -70,19 +70,26 @@ fun DesignTopAppBar(
     navigationIcon: @Composable (() -> Unit)? = null,
     showArchivalBrandMark: Boolean = false,
     showInkwiseEyebrow: Boolean = false,
+    dense: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val chrome = inkWiseChrome()
+    val brandIconSize = if (dense) 22.dp else 28.dp
+    val minBarHeight = if (dense && showArchivalBrandMark && showInkwiseEyebrow) {
+        64.dp
+    } else {
+        DesignComponents.topBarHeight
+    }
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (showArchivalBrandMark) {
                     Image(
                         painter = painterResource(ArchivalImageResources.AppIcon),
-                        contentDescription = null,
+                        contentDescription = "InkWise",
                         modifier = Modifier
-                            .size(28.dp)
-                            .padding(end = 10.dp),
+                            .size(brandIconSize)
+                            .padding(end = if (dense) 8.dp else 10.dp),
                     )
                 }
                 Column {
@@ -97,7 +104,7 @@ fun DesignTopAppBar(
                 }
             }
         },
-        modifier = modifier.height(DesignComponents.topBarHeight),
+        modifier = modifier.heightIn(min = minBarHeight),
         navigationIcon = { navigationIcon?.invoke() },
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,7 @@ data class NotebookPagerUiState(
 fun NotebookPagePagerControls(
     state: NotebookPagerUiState,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val chrome = inkWiseChrome()
     val pageLabel = when {
@@ -41,23 +43,26 @@ fun NotebookPagePagerControls(
         state.isOnAddPageSlot -> "New"
         else -> "—"
     }
+    val barHeight = if (compact) 36.dp else 44.dp
+    val iconSize = if (compact) 14.dp else 17.dp
+    val iconButtonSize = if (compact) 30.dp else 36.dp
     Row(
         modifier = modifier
-            .height(44.dp)
+            .height(barHeight)
             .clip(RoundedCornerShape(9.dp))
             .background(chrome.panel.copy(alpha = 0.9f))
-            .padding(horizontal = 3.dp),
+            .padding(horizontal = if (compact) 1.dp else 3.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 2.dp),
     ) {
         IconButton(
             onClick = state.onPrev,
             enabled = state.canGoPrev,
-            modifier = Modifier.height(36.dp),
+            modifier = Modifier.size(iconButtonSize),
         ) {
             InkWiseIcon(
                 name = InkWiseIconName.Chevron,
-                size = 17.dp,
+                size = iconSize,
                 modifier = Modifier.graphicsLayer { rotationZ = 180f },
                 contentDescription = "Previous page",
             )
@@ -66,16 +71,16 @@ fun NotebookPagePagerControls(
             text = pageLabel,
             style = MaterialTheme.typography.labelSmall,
             color = chrome.muted,
-            modifier = Modifier.padding(horizontal = 6.dp),
+            modifier = Modifier.padding(horizontal = if (compact) 3.dp else 6.dp),
         )
         IconButton(
             onClick = state.onNext,
             enabled = state.canGoNext,
-            modifier = Modifier.height(36.dp),
+            modifier = Modifier.size(iconButtonSize),
         ) {
             InkWiseIcon(
                 name = InkWiseIconName.Chevron,
-                size = 17.dp,
+                size = iconSize,
                 contentDescription = "Next page",
             )
         }

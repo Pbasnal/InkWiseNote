@@ -152,6 +152,7 @@ fun ChronicleNotebookScreen(
     }
 
     val isCompact = context.windowSizeClass == WindowSizeClass.Compact
+    val compactToolDock = context.windowSizeClass != WindowSizeClass.Expanded
 
     ChronicleNotebookHorizontalLayout(
         controller = activeController,
@@ -165,6 +166,7 @@ fun ChronicleNotebookScreen(
         relationDiscoverySystem = relationDiscoverySystem,
         pageSurfaceSystem = pageSurfaceSystem,
         isCompact = isCompact,
+        compactToolDock = compactToolDock,
         onBack = onBack,
         onNavigate = onNavigate,
         onShowToast = onShowToast,
@@ -185,6 +187,7 @@ private fun ChronicleNotebookHorizontalLayout(
     relationDiscoverySystem: IRelationDiscoverySystem?,
     pageSurfaceSystem: IPageSurfaceSystem?,
     isCompact: Boolean,
+    compactToolDock: Boolean,
     onBack: () -> Unit,
     onNavigate: (Route) -> Unit,
     onShowToast: ((String) -> Unit)?,
@@ -568,6 +571,7 @@ private fun ChronicleNotebookHorizontalLayout(
                                 }
                             },
                             onRunOcr = { runOcrForActivePage() },
+                            compact = compactToolDock,
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .zIndex(2f)

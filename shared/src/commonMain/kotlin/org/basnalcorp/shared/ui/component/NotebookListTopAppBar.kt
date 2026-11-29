@@ -19,32 +19,52 @@ fun NotebookListTopAppBar(
     title: String = "Notebooks",
     onThemeToggle: (() -> Unit)? = null,
     showInkwiseEyebrow: Boolean = true,
+    dense: Boolean = false,
+    showLibraryMenuButton: Boolean = false,
+    onOpenLibraryDrawer: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val useDrawer = onOpenLibraryDrawer != null
     Box {
         DesignTopAppBar(
             title = title,
             modifier = modifier,
             showArchivalBrandMark = true,
             showInkwiseEyebrow = showInkwiseEyebrow,
+            dense = dense,
+            navigationIcon = if (showLibraryMenuButton) {
+                {
+                    TopBarIconButton(
+                        icon = InkWiseIconName.Menu,
+                        onClick = { onOpenLibraryDrawer?.invoke() },
+                        contentDescription = "Library navigation",
+                    )
+                }
+            } else {
+                null
+            },
             actions = {
                 TopBarIconButton(
                     icon = InkWiseIconName.Search,
                     onClick = { onNavigate(Route.Search) },
                     contentDescription = "Search",
                 )
-                TopBarIconButton(
-                    icon = InkWiseIconName.More,
-                    onClick = { menuOpen = true },
-                    contentDescription = "Library menu",
-                )
+                if (!useDrawer) {
+                    TopBarIconButton(
+                        icon = InkWiseIconName.More,
+                        onClick = { menuOpen = true },
+                        contentDescription = "Library menu",
+                    )
+                }
             },
         )
-        InkWiseLibraryOverflowDropdown(
-            expanded = menuOpen,
-            onDismiss = { menuOpen = false },
-            onNavigate = onNavigate,
-            onThemeToggle = onThemeToggle,
-        )
+        if (!useDrawer) {
+            InkWiseLibraryOverflowDropdown(
+                expanded = menuOpen,
+                onDismiss = { menuOpen = false },
+                onNavigate = onNavigate,
+                onThemeToggle = onThemeToggle,
+            )
+        }
     }
 }

@@ -49,6 +49,7 @@ import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
 import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
 import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 import org.basnalcorp.shared.ui.LayoutContext
+import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.PageSurfaceEditor
 import org.basnalcorp.shared.ui.component.TopBarIconButton
@@ -351,6 +352,7 @@ fun ChronicleHandwrittenNoteScreen(
                         }
                     }
                 },
+                    compact = context.windowSizeClass != WindowSizeClass.Expanded,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 8.dp, start = 8.dp, end = 8.dp),

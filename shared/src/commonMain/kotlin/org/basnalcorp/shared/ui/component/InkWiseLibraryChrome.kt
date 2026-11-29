@@ -21,8 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DrawerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -107,6 +110,7 @@ fun LibraryNavigationSidebar(
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
     onToggleExpanded: (() -> Unit)? = null,
+    headerDismissAsClose: Boolean = false,
 ) {
     val chrome = inkWiseChrome()
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -142,11 +146,19 @@ fun LibraryNavigationSidebar(
             if (onToggleExpanded != null) {
                 IconButton(onClick = onToggleExpanded) {
                     InkWiseIcon(
-                        name = InkWiseIconName.Chevron,
+                        name = if (headerDismissAsClose) InkWiseIconName.Close else InkWiseIconName.Chevron,
                         size = 18.dp,
-                        contentDescription = if (expanded) "Collapse sidebar" else "Expand sidebar",
-                        modifier = Modifier.graphicsLayer {
-                            rotationZ = if (expanded) 180f else 0f
+                        contentDescription = when {
+                            headerDismissAsClose -> "Close library menu"
+                            expanded -> "Collapse sidebar"
+                            else -> "Expand sidebar"
+                        },
+                        modifier = if (headerDismissAsClose) {
+                            Modifier
+                        } else {
+                            Modifier.graphicsLayer {
+                                rotationZ = if (expanded) 180f else 0f
+                            }
                         },
                     )
                 }
@@ -245,6 +257,40 @@ private fun SidebarRow(
             }
         }
     }
+}
+
+/**
+ * Phone layout: same [LibraryNavigationSidebar] as tablet, sliding in from the left.
+ */
+@Composable
+fun InkWiseLibraryNavigationDrawer(
+    drawerState: DrawerState,
+    onNavigate: (Route) -> Unit,
+    onThemeToggle: (() -> Unit)?,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = inkWiseChrome().panel,
+            ) {
+                LibraryNavigationSidebar(
+                    onNavigate = { route ->
+                        onDismiss()
+                        onNavigate(route)
+                    },
+                    onThemeToggle = onThemeToggle,
+                    modifier = Modifier.fillMaxHeight(),
+                    expanded = true,
+                    onToggleExpanded = onDismiss,
+                    headerDismissAsClose = true,
+                )
+            }
+        },
+        content = content,
+    )
 }
 
 @Composable

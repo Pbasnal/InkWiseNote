@@ -1,11 +1,16 @@
 package org.basnalcorp.shared.ui.screen
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberDrawerState
+import kotlinx.coroutines.launch
+import org.basnalcorp.shared.ui.component.InkWiseLibraryNavigationDrawer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -29,13 +34,13 @@ import org.basnalcorp.shared.ui.WindowSizeClass
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import org.basnalcorp.shared.ui.component.ChronicleNotebookGrid
-import org.basnalcorp.shared.ui.component.ChronicleNotebookListColumn
 import org.basnalcorp.shared.ui.component.LibrarySectionHeader
 import org.basnalcorp.shared.ui.component.DesignFloatingActionButton
 import org.basnalcorp.shared.ui.component.EmptyStateView
 import org.basnalcorp.shared.ui.component.LibraryNavigationSidebar
 import org.basnalcorp.shared.ui.component.NotebookListTopAppBar
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.theme.DesignSpacing
 import org.basnalcorp.shared.ui.theme.draftingMatSurface
 
 /**
@@ -121,13 +126,14 @@ fun NotebookListScreen(
 
     // 3. UI Layout per WindowSizeClass (Scaffold never re-runs when notebooks update!)
     when (context.windowSizeClass) {
-        WindowSizeClass.Compact -> NotebookListCompactLayout(
+        // Phones (including large devices < 840dp): grid without sidebar so covers stay multi-column.
+        WindowSizeClass.Compact,
+        WindowSizeClass.Medium -> NotebookListCompactLayout(
             controller = activeController,
             libraryGridMinDp = libraryGridMinDp,
             onNavigate = onNavigate,
             onThemeToggle = onThemeToggle
         )
-        WindowSizeClass.Medium,
         WindowSizeClass.Expanded -> NotebookListExpandedLayout(
             controller = activeController,
             libraryGridMinDp = libraryGridMinDp,
@@ -138,7 +144,7 @@ fun NotebookListScreen(
 }
 
 /**
- * Compact layout for single-column displays (phones).
+ * Phone / narrow layout: top bar + adaptive notebook grid (no side rail).
  */
 @Composable
 internal fun NotebookListCompactLayout(
@@ -148,27 +154,43 @@ internal fun NotebookListCompactLayout(
     onThemeToggle: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            NotebookListTopAppBar(
-                onNavigate = onNavigate,
-                onThemeToggle = onThemeToggle
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val openDrawer: () -> Unit = { scope.launch { drawerState.open() } }
+    val closeDrawer: () -> Unit = { scope.launch { drawerState.close() } }
+
+    InkWiseLibraryNavigationDrawer(
+        drawerState = drawerState,
+        onNavigate = onNavigate,
+        onThemeToggle = onThemeToggle,
+        onDismiss = closeDrawer,
+    ) {
+        Scaffold(
+            modifier = modifier,
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                NotebookListTopAppBar(
+                    onNavigate = onNavigate,
+                    onThemeToggle = onThemeToggle,
+                    dense = true,
+                    showLibraryMenuButton = true,
+                    onOpenLibraryDrawer = openDrawer,
+                )
+            },
+            floatingActionButton = {
+                DesignFloatingActionButton(onClick = controller::createNotebook)
+            }
+        ) { padding ->
+            NotebookListContent(
+                controller = controller,
+                isCompact = true,
+                compactChrome = true,
+                libraryGridMinDp = libraryGridMinDp,
+                modifier = Modifier
+                    .padding(padding)
+                    .draftingMatSurface(),
             )
-        },
-        floatingActionButton = {
-            DesignFloatingActionButton(onClick = controller::createNotebook)
         }
-    ) { padding ->
-        NotebookListContent(
-            controller = controller,
-            isCompact = true,
-            libraryGridMinDp = libraryGridMinDp,
-            modifier = Modifier
-                .padding(padding)
-                .draftingMatSurface(),
-        )
     }
 }
 
@@ -229,6 +251,7 @@ internal fun NotebookListContent(
     controller: NotebookListController,
     isCompact: Boolean,
     libraryGridMinDp: Int = 185,
+    compactChrome: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val isEmpty by controller.isEmpty.collectAsState()
@@ -240,31 +263,28 @@ internal fun NotebookListContent(
         )
     } else if (controller.isChronicle) {
         val notebooks by controller.chronicleNotebooks.collectAsState()
-        if (isCompact) {
-            Column(modifier = modifier) {
-                LibrarySectionHeader()
-                ChronicleNotebookListColumn(
-                    notebooks = notebooks,
-                    onNotebookClick = controller::openChronicleNotebook,
-                    onNotebookRename = controller::renameChronicleNotebook,
-                    onNotebookRelatedClick = controller::openRelatedNotes,
-                    onNotebookDeleteClick = controller::deleteChronicleNotebook,
-                    modifier = Modifier.weight(1f, fill = true),
-                )
-            }
+        val gridMinDp = if (isCompact) {
+            minOf(libraryGridMinDp, 118)
         } else {
-            Column(modifier = modifier) {
-                LibrarySectionHeader()
-                ChronicleNotebookGrid(
-                    notebooks = notebooks,
-                    onNotebookClick = controller::openChronicleNotebook,
-                    onNotebookRename = controller::renameChronicleNotebook,
-                    onNotebookRelatedClick = controller::openRelatedNotes,
-                    onNotebookDeleteClick = controller::deleteChronicleNotebook,
-                    minColumnSize = libraryGridMinDp.dp,
-                    modifier = Modifier.weight(1f, fill = true),
-                )
-            }
+            libraryGridMinDp
+        }
+        Column(modifier = modifier) {
+            LibrarySectionHeader(compact = compactChrome)
+            ChronicleNotebookGrid(
+                notebooks = notebooks,
+                onNotebookClick = controller::openChronicleNotebook,
+                onNotebookRename = controller::renameChronicleNotebook,
+                onNotebookRelatedClick = controller::openRelatedNotes,
+                onNotebookDeleteClick = controller::deleteChronicleNotebook,
+                minColumnSize = gridMinDp.dp,
+                gridSpacing = if (compactChrome) 12.dp else 20.dp,
+                contentPadding = if (compactChrome) {
+                    PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                } else {
+                    PaddingValues(DesignSpacing.layoutPaddingMobile)
+                },
+                modifier = Modifier.weight(1f, fill = true),
+            )
         }
     } else {
         // Chronicle-only happy path: legacy SmartNotebook list is no longer shown.

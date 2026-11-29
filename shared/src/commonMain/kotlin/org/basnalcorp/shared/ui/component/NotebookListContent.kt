@@ -70,13 +70,14 @@ fun ChronicleNotebookGrid(
     onNotebookRename: ((ChronicleNotebook, String) -> Unit)? = null,
     onNotebookRelatedClick: ((ChronicleNotebook) -> Unit)? = null,
     onNotebookDeleteClick: ((ChronicleNotebook) -> Unit)? = null,
+    gridSpacing: Dp = 20.dp,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = minColumnSize),
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(gridSpacing),
+        verticalArrangement = Arrangement.spacedBy(gridSpacing),
     ) {
         items(notebooks, key = { nb -> nb.notebookId }) { notebook ->
             val title = notebook.notebookId.ifBlank { "Untitled" }

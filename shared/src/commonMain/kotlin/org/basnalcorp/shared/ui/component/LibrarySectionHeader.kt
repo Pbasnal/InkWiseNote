@@ -14,23 +14,26 @@ fun LibrarySectionHeader(
     modifier: Modifier = Modifier,
     title: String = "Your notebooks",
     subtitle: String = "Pick up where you left off",
+    compact: Boolean = false,
 ) {
     val chrome = inkWiseChrome()
     Column(
         modifier = modifier.padding(
             horizontal = DesignSpacing.layoutPaddingMobile,
-            vertical = DesignSpacing.scale12,
+            vertical = if (compact) DesignSpacing.scale8 else DesignSpacing.scale12,
         ),
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
             color = chrome.ink,
         )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = chrome.muted,
-        )
+        if (!compact) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = chrome.muted,
+            )
+        }
     }
 }
