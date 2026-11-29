@@ -2,6 +2,7 @@ package org.basnalcorp.shared.ui.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
@@ -20,8 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import org.basnalcorp.shared.ui.resources.ArchivalImageResources
-import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignComponents
+import org.basnalcorp.shared.ui.theme.inkWiseChrome
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -33,19 +34,26 @@ fun DesignTopAppBar(
     modifier: Modifier = Modifier,
     navigationIcon: @Composable (() -> Unit)? = null,
     showArchivalBrandMark: Boolean = false,
+    showInkwiseEyebrow: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val chrome = inkWiseChrome()
     DesignTopAppBar(
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineMedium,
-                color = if (showArchivalBrandMark) {
-                    ArchivalStudioPalette.IronGallInk
-                } else {
-                    MaterialTheme.colorScheme.onBackground
-                },
-            )
+            Column {
+                if (showInkwiseEyebrow) {
+                    Text(
+                        text = "INKWISE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = chrome.marigoldDeep,
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            }
         },
         modifier = modifier,
         navigationIcon = navigationIcon,
@@ -61,8 +69,10 @@ fun DesignTopAppBar(
     modifier: Modifier = Modifier,
     navigationIcon: @Composable (() -> Unit)? = null,
     showArchivalBrandMark: Boolean = false,
-    actions: @Composable RowScope.() -> Unit = {}
+    showInkwiseEyebrow: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val chrome = inkWiseChrome()
     TopAppBar(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -75,7 +85,16 @@ fun DesignTopAppBar(
                             .padding(end = 10.dp),
                     )
                 }
-                title()
+                Column {
+                    if (showInkwiseEyebrow) {
+                        Text(
+                            text = "INKWISE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = chrome.marigoldDeep,
+                        )
+                    }
+                    title()
+                }
             }
         },
         modifier = modifier.height(DesignComponents.topBarHeight),
@@ -99,14 +118,30 @@ fun TopBarIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-    contentDescription: String? = null
+    contentDescription: String? = null,
 ) {
     IconButton(onClick = onClick, modifier = modifier) {
         Box(
             modifier = Modifier.size(DesignComponents.topBarIconSize),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Text(text = iconText, style = textStyle)
         }
+    }
+}
+
+@Composable
+fun TopBarIconButton(
+    icon: InkWiseIconName,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+) {
+    IconButton(onClick = onClick, modifier = modifier) {
+        InkWiseIcon(
+            name = icon,
+            size = DesignComponents.topBarIconSize,
+            contentDescription = contentDescription,
+        )
     }
 }

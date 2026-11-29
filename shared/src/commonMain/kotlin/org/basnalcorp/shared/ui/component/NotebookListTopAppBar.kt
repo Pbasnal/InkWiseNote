@@ -1,99 +1,50 @@
 package org.basnalcorp.shared.ui.component
 
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.basnalcorp.shared.ui.nav.Route
 
 /**
- * Reusable TopAppBar for Notebook List screen with navigation action buttons.
- */
-@Composable
-fun NotebookListTopAppBar(
-    onSearchClick: () -> Unit,
-    onQueryListClick: () -> Unit,
-    onFileExplorerClick: () -> Unit,
-    onNotebookAppearanceClick: () -> Unit,
-    onPageSurfaceClick: () -> Unit,
-    onAdminClick: () -> Unit,
-    onChronicleTestClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    title: String = "Notebooks",
-    onThemeToggle: (() -> Unit)? = null
-) {
-    DesignTopAppBar(
-        title = title,
-        modifier = modifier,
-        showArchivalBrandMark = true,
-        actions = {
-            TopBarIconButton(
-                iconText = "🔍",
-                onClick = onSearchClick,
-                contentDescription = "Search"
-            )
-            TopBarIconButton(
-                iconText = "Q",
-                onClick = onQueryListClick,
-                textStyle = MaterialTheme.typography.titleMedium,
-                contentDescription = "Queries"
-            )
-            TopBarIconButton(
-                iconText = "📁",
-                onClick = onFileExplorerClick,
-                contentDescription = "File Explorer"
-            )
-            TopBarIconButton(
-                iconText = "📔",
-                onClick = onNotebookAppearanceClick,
-                contentDescription = "Notebook cover defaults"
-            )
-            TopBarIconButton(
-                iconText = "▦",
-                onClick = onPageSurfaceClick,
-                contentDescription = "Default page surface"
-            )
-            TopBarIconButton(
-                iconText = "⚙",
-                onClick = onAdminClick,
-                contentDescription = "Admin"
-            )
-            TopBarIconButton(
-                iconText = "C",
-                onClick = onChronicleTestClick,
-                textStyle = MaterialTheme.typography.titleMedium,
-                contentDescription = "Chronicle Test"
-            )
-            if (onThemeToggle != null) {
-                TopBarIconButton(
-                    iconText = "🌓",
-                    onClick = onThemeToggle,
-                    contentDescription = "Toggle Theme"
-                )
-            }
-        }
-    )
-}
-
-/**
- * Convenience overload accepting [onNavigate].
+ * Notebook library top bar: minimal chrome with search shortcut and overflow navigation.
  */
 @Composable
 fun NotebookListTopAppBar(
     onNavigate: (Route) -> Unit,
     modifier: Modifier = Modifier,
     title: String = "Notebooks",
-    onThemeToggle: (() -> Unit)? = null
+    onThemeToggle: (() -> Unit)? = null,
+    showInkwiseEyebrow: Boolean = true,
 ) {
-    NotebookListTopAppBar(
-        title = title,
-        modifier = modifier,
-        onSearchClick = { onNavigate(Route.Search) },
-        onQueryListClick = { onNavigate(Route.QueryList) },
-        onFileExplorerClick = { onNavigate(Route.FileExplorer(initialPath = null)) },
-        onNotebookAppearanceClick = { onNavigate(Route.NotebookLibraryAppearance) },
-        onPageSurfaceClick = { onNavigate(Route.NotebookLibraryPageSurface) },
-        onAdminClick = { onNavigate(Route.Admin) },
-        onChronicleTestClick = { onNavigate(Route.ChronicleTest) },
-        onThemeToggle = onThemeToggle
-    )
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        DesignTopAppBar(
+            title = title,
+            modifier = modifier,
+            showArchivalBrandMark = true,
+            showInkwiseEyebrow = showInkwiseEyebrow,
+            actions = {
+                TopBarIconButton(
+                    icon = InkWiseIconName.Search,
+                    onClick = { onNavigate(Route.Search) },
+                    contentDescription = "Search",
+                )
+                TopBarIconButton(
+                    icon = InkWiseIconName.More,
+                    onClick = { menuOpen = true },
+                    contentDescription = "Library menu",
+                )
+            },
+        )
+        InkWiseLibraryOverflowDropdown(
+            expanded = menuOpen,
+            onDismiss = { menuOpen = false },
+            onNavigate = onNavigate,
+            onThemeToggle = onThemeToggle,
+        )
+    }
 }

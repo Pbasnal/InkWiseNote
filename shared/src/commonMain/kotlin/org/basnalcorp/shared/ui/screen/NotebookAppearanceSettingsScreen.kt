@@ -50,6 +50,7 @@ import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.archival.BoundNotebookCoverCard
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignSpacing
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 
 private val pagesColorOptions = listOf(
     DEFAULT_PAGES_COLOR,
@@ -112,6 +113,7 @@ fun NotebookAppearanceSettingsScreen(
     val title = if (controller.isPerNotebook) "Notebook cover" else "Default notebook cover"
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = title,

@@ -1,6 +1,10 @@
 package org.basnalcorp.shared.ui.screen
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.Dispatchers
@@ -21,10 +26,14 @@ import org.basnalcorp.shared.systems.configurations.readIntOrDefault
 import androidx.compose.ui.unit.dp
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import org.basnalcorp.shared.ui.component.ChronicleNotebookGrid
 import org.basnalcorp.shared.ui.component.ChronicleNotebookListColumn
+import org.basnalcorp.shared.ui.component.LibrarySectionHeader
 import org.basnalcorp.shared.ui.component.DesignFloatingActionButton
 import org.basnalcorp.shared.ui.component.EmptyStateView
+import org.basnalcorp.shared.ui.component.LibraryNavigationSidebar
 import org.basnalcorp.shared.ui.component.NotebookListTopAppBar
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.draftingMatSurface
@@ -141,7 +150,7 @@ internal fun NotebookListCompactLayout(
 ) {
     Scaffold(
         modifier = modifier,
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             NotebookListTopAppBar(
                 onNavigate = onNavigate,
@@ -174,9 +183,10 @@ internal fun NotebookListExpandedLayout(
     onThemeToggle: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    var sidebarExpanded by remember { mutableStateOf(true) }
     Scaffold(
         modifier = modifier,
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             NotebookListTopAppBar(
                 onNavigate = onNavigate,
@@ -187,14 +197,27 @@ internal fun NotebookListExpandedLayout(
             DesignFloatingActionButton(onClick = controller::createNotebook)
         }
     ) { padding ->
-        NotebookListContent(
-            controller = controller,
-            isCompact = false,
-            libraryGridMinDp = libraryGridMinDp,
+        Row(
             modifier = Modifier
-                .padding(padding)
-                .draftingMatSurface(),
-        )
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            LibraryNavigationSidebar(
+                onNavigate = onNavigate,
+                onThemeToggle = onThemeToggle,
+                modifier = Modifier.fillMaxHeight(),
+                expanded = sidebarExpanded,
+                onToggleExpanded = { sidebarExpanded = !sidebarExpanded },
+            )
+            NotebookListContent(
+                controller = controller,
+                isCompact = false,
+                libraryGridMinDp = libraryGridMinDp,
+                modifier = Modifier
+                    .weight(1f)
+                    .draftingMatSurface(),
+            )
+        }
     }
 }
 
@@ -218,24 +241,30 @@ internal fun NotebookListContent(
     } else if (controller.isChronicle) {
         val notebooks by controller.chronicleNotebooks.collectAsState()
         if (isCompact) {
-            ChronicleNotebookListColumn(
-                notebooks = notebooks,
-                onNotebookClick = controller::openChronicleNotebook,
-                onNotebookRename = controller::renameChronicleNotebook,
-                onNotebookRelatedClick = controller::openRelatedNotes,
-                onNotebookDeleteClick = controller::deleteChronicleNotebook,
-                modifier = modifier
-            )
+            Column(modifier = modifier) {
+                LibrarySectionHeader()
+                ChronicleNotebookListColumn(
+                    notebooks = notebooks,
+                    onNotebookClick = controller::openChronicleNotebook,
+                    onNotebookRename = controller::renameChronicleNotebook,
+                    onNotebookRelatedClick = controller::openRelatedNotes,
+                    onNotebookDeleteClick = controller::deleteChronicleNotebook,
+                    modifier = Modifier.weight(1f, fill = true),
+                )
+            }
         } else {
-            ChronicleNotebookGrid(
-                notebooks = notebooks,
-                onNotebookClick = controller::openChronicleNotebook,
-                onNotebookRename = controller::renameChronicleNotebook,
-                onNotebookRelatedClick = controller::openRelatedNotes,
-                onNotebookDeleteClick = controller::deleteChronicleNotebook,
-                minColumnSize = libraryGridMinDp.dp,
-                modifier = modifier
-            )
+            Column(modifier = modifier) {
+                LibrarySectionHeader()
+                ChronicleNotebookGrid(
+                    notebooks = notebooks,
+                    onNotebookClick = controller::openChronicleNotebook,
+                    onNotebookRename = controller::renameChronicleNotebook,
+                    onNotebookRelatedClick = controller::openRelatedNotes,
+                    onNotebookDeleteClick = controller::deleteChronicleNotebook,
+                    minColumnSize = libraryGridMinDp.dp,
+                    modifier = Modifier.weight(1f, fill = true),
+                )
+            }
         }
     } else {
         // Chronicle-only happy path: legacy SmartNotebook list is no longer shown.

@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignComponents
 import org.basnalcorp.shared.ui.theme.DesignRadius
 
@@ -31,10 +30,10 @@ fun PrimaryButton(
         modifier = modifier.height(DesignComponents.primaryButtonHeight),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
-            containerColor = DesignColors.primaryBase,
-            contentColor = DesignColors.textInverse,
-            disabledContainerColor = DesignColors.primaryBase.copy(alpha = 0.5f),
-            disabledContentColor = DesignColors.textInverse.copy(alpha = 0.7f)
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
         ),
         shape = RoundedCornerShape(DesignRadius.button)
     ) {
@@ -61,10 +60,10 @@ fun SecondaryButton(
         modifier = modifier.height(DesignComponents.secondaryButtonHeight),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
-            containerColor = DesignColors.surfaceCardTinted,
-            contentColor = DesignColors.primaryBase,
-            disabledContainerColor = DesignColors.surfaceCardTinted.copy(alpha = 0.6f),
-            disabledContentColor = DesignColors.primaryBase.copy(alpha = 0.6f)
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+            disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f)
         ),
         shape = RoundedCornerShape(DesignRadius.button)
     ) {
@@ -90,8 +89,8 @@ fun GhostButton(
         modifier = modifier.height(DesignComponents.ghostButtonHeight),
         enabled = enabled,
         colors = ButtonDefaults.textButtonColors(
-            contentColor = DesignColors.primaryBase,
-            disabledContentColor = DesignColors.primaryBase.copy(alpha = 0.5f)
+            contentColor = MaterialTheme.colorScheme.primary,
+            disabledContentColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
         )
     ) {
         Text(
@@ -114,8 +113,8 @@ fun DesignFloatingActionButton(
 ) {
     FloatingActionButton(
         onClick = onClick,
-        containerColor = DesignColors.primaryBase,
-        contentColor = DesignColors.textInverse,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         modifier = modifier.sizeIn(
             minWidth = DesignComponents.touchTargetMin,
             minHeight = DesignComponents.touchTargetMin
@@ -124,4 +123,3 @@ fun DesignFloatingActionButton(
         content()
     }
 }
-

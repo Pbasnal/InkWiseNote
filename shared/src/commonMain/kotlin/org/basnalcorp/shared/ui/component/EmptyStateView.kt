@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.basnalcorp.shared.ui.resources.ArchivalImageResources
-import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignSpacing
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.unit.dp
@@ -53,7 +52,7 @@ fun EmptyStateView(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyLarge,
-                color = DesignColors.textMuted
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (action != null) {
                 Box(modifier = Modifier.padding(top = DesignSpacing.scale8)) {

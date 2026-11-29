@@ -99,6 +99,8 @@ kotlin {
         androidMain {
             dependencies {
                 implementation("app.cash.sqldelight:android-driver:2.0.2")
+                // Dispatchers.Main for HandwrittenNoteController.toast() and UI callbacks from background work
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
                 // Pin Compose runtime so compiler-generated APIs (shouldExecute, getCurrentCompositeKeyHashCode) exist
                 implementation("androidx.compose.runtime:runtime:1.10.2")
                 implementation("androidx.compose.runtime:runtime-saveable:1.10.2")
@@ -127,6 +129,7 @@ kotlin {
         jvmMain {
             dependencies {
                 implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
                 implementation("org.jetbrains.compose.ui:ui-tooling:1.10.1")
             }
         }

@@ -55,6 +55,7 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.component.DesignCard
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.DesignSpacing
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 import androidx.compose.runtime.rememberCoroutineScope
 
 // Design tokens from pagespec/new_note_page_spec.json (NotebookDetailScreen)
@@ -144,7 +145,7 @@ fun InitNoteScreen(
     }
 
     Scaffold(
-        containerColor = t.background
+        containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(
             modifier = Modifier

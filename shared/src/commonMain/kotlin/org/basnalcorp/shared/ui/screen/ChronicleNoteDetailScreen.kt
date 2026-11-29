@@ -1,6 +1,5 @@
 package org.basnalcorp.shared.ui.screen
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,9 +27,12 @@ import org.basnalcorp.shared.systems.markdownnote.MarkdownBody
 import org.basnalcorp.shared.systems.markdownnote.MarkdownNoteSystem
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
+import org.basnalcorp.shared.ui.component.GhostButton
+import org.basnalcorp.shared.ui.component.InkWiseGlyphs
+import org.basnalcorp.shared.ui.component.InkWiseSegmentedControl
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.DesignColors
-import org.basnalcorp.shared.ui.theme.DesignComponents
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 import org.basnalcorp.shared.debug.reportComposerDebug
 
 /**
@@ -99,51 +101,37 @@ fun ChronicleNoteDetailScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "Note",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("←", style = MaterialTheme.typography.bodyLarge)
+                        Text(InkWiseGlyphs.Back, style = MaterialTheme.typography.bodyLarge)
                     }
                 },
                 actions = {
+                    InkWiseSegmentedControl(
+                        options = listOf("Raw", "Preview"),
+                        selectedIndex = if (viewMode == ViewMode.Raw) 0 else 1,
+                        onSelected = { viewMode = if (it == 0) ViewMode.Raw else ViewMode.Preview },
+                    )
                     if (viewMode == ViewMode.Raw) {
-                        Text(
-                            text = "Preview",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = DesignColors.primaryBase,
-                            modifier = Modifier
-                                .padding(DesignComponents.touchTargetMin / 2)
-                                .clickable { viewMode = ViewMode.Preview }
-                        )
-                        Text(
-                            text = "Save",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = DesignColors.primaryBase,
-                            modifier = Modifier
-                                .padding(DesignComponents.touchTargetMin / 2)
-                                .clickable { save() }
-                        )
-                    } else {
-                        Text(
-                            text = "Raw",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = DesignColors.primaryBase,
-                            modifier = Modifier
-                                .padding(DesignComponents.touchTargetMin / 2)
-                                .clickable { viewMode = ViewMode.Raw }
+                        GhostButton(
+                            text = InkWiseGlyphs.Save,
+                            onClick = ::save,
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         if (!loaded && markdownNoteSystem != null) {
             Text(
                 "Loading…",
                 style = MaterialTheme.typography.bodyLarge,
-                color = DesignColors.textMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
@@ -152,7 +140,7 @@ fun ChronicleNoteDetailScreen(
             Text(
                 "MarkdownNoteSystem not available",
                 style = MaterialTheme.typography.bodyLarge,
-                color = DesignColors.textMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
@@ -171,11 +159,11 @@ fun ChronicleNoteDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        textStyle = MaterialTheme.typography.titleLarge.copy(color = DesignColors.textPrimary),
+                        textStyle = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onBackground),
                         singleLine = true,
                         decorationBox = { inner ->
                             Column {
-                                Text("Title", style = MaterialTheme.typography.labelMedium, color = DesignColors.textMuted)
+                                Text("Title", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 inner()
                             }
                         }
@@ -187,12 +175,12 @@ fun ChronicleNoteDetailScreen(
                             .fillMaxWidth()
                             .weight(1f)
                             .verticalScroll(rememberScrollState()),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = DesignColors.textPrimary),
-                        cursorBrush = SolidColor(DesignColors.primaryBase),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         singleLine = false,
                         decorationBox = { inner ->
                             Column(modifier = Modifier.fillMaxSize()) {
-                                Text("Body", style = MaterialTheme.typography.labelMedium, color = DesignColors.textMuted)
+                                Text("Body", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 inner()
                             }
                         }
@@ -207,7 +195,7 @@ fun ChronicleNoteDetailScreen(
                     Text(
                         text = title.ifBlank { "Untitled" },
                         style = MaterialTheme.typography.titleLarge,
-                        color = DesignColors.textPrimary,
+                        color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)

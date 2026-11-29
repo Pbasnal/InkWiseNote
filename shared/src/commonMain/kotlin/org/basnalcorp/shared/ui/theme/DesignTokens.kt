@@ -12,13 +12,13 @@ import androidx.compose.ui.unit.dp
 // ---------- Colors (light theme as default refs; dark uses same names, different values in ThemeRegistry) ----------
 
 object DesignColors {
-    // Background
-    val backgroundPrimary = Color(0xFFF5EFE6)
-    val backgroundSecondary = Color(0xFFFFFFFF)
+    // Background (Figma mat + paper; legacy design.json #F5EFE6 retained via surface tints)
+    val backgroundPrimary = Color(0xFFE7E4DA)
+    val backgroundSecondary = Color(0xFFF6F1E5)
     val darkModeBase = Color(0xFF0F2B2C)
 
     // Primary
-    val primaryBase = Color(0xFF2E7D4F)
+    val primaryBase = Color(0xFF4E8F5B)
     val primaryHover = Color(0xFF276B43)
     val primaryLight = Color(0xFF4FA36E)
     val primaryContrastText = Color(0xFFFFFFFF)

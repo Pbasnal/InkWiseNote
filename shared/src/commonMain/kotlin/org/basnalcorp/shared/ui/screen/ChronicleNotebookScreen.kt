@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,9 +24,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -34,7 +32,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,10 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -81,20 +74,19 @@ import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
 import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
-import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
+import org.basnalcorp.shared.ui.component.InkWiseConfirmDialog
 import org.basnalcorp.shared.ui.component.PageSurfaceEditor
-import org.basnalcorp.shared.ui.component.TopBarIconButton
+import org.basnalcorp.shared.ui.component.notebook.NotebookWorkspaceTopBar
+import org.basnalcorp.shared.ui.component.notebook.NotebookPageViewMode
+import org.basnalcorp.shared.ui.component.notebook.NotebookPagerUiState
+import org.basnalcorp.shared.ui.component.notebook.WritingToolDock
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignRadius
 import org.basnalcorp.shared.ui.theme.DesignSpacing
-
-private enum class NotebookPageViewMode {
-    Ink,
-    Text,
-}
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 
 private val PenColorSwatches = listOf(
     0xFF000000L,
@@ -316,292 +308,132 @@ private fun ChronicleNotebookHorizontalLayout(
         }
     }
 
+    fun runOcrForActivePage() {
+        if (ocrBusy) return
+        val root = notesRoot
+        val system = ocrSystem
+        val noteId = activeNote?.noteId
+        if (root == null || system == null || noteId == null) {
+            onShowToast?.invoke("OCR not available")
+            return
+        }
+        scope.launch {
+            ocrBusy = true
+            try {
+                when (
+                    val result = system.processHandwrittenNote(
+                        root,
+                        notebookId,
+                        noteId,
+                    )
+                ) {
+                    is OcrProcessResult.Written -> {
+                        ocrText = result.sidecar.text
+                        val indexMsg = tfIdfSystem?.let { tf ->
+                            when (
+                                val indexed = tf.indexDocument(
+                                    TfIdfDocument(
+                                        noteId = noteId,
+                                        text = result.sidecar.text,
+                                        contentHash = result.sidecar.strokesHash,
+                                        source = TfIdfSource.OcrSidecar,
+                                    )
+                                )
+                            ) {
+                                is TfIdfIndexResult.Indexed -> {
+                                    refreshTfIdfTerms(noteId)
+                                    relationDiscoverySystem?.discoverForNote(
+                                        notebookId,
+                                        noteId,
+                                    )
+                                    "Indexed ${indexed.termCount} terms"
+                                }
+                                is TfIdfIndexResult.SkippedUnchanged -> {
+                                    refreshTfIdfTerms(noteId)
+                                    "TF-IDF already up to date"
+                                }
+                                is TfIdfIndexResult.Failed ->
+                                    "TF-IDF failed: ${indexed.message}"
+                                is TfIdfIndexResult.Removed -> null
+                            }
+                        }
+                        onShowToast?.invoke(
+                            if (indexMsg != null) "OCR updated · $indexMsg"
+                            else "OCR updated"
+                        )
+                    }
+                    is OcrProcessResult.SkippedUnchanged -> {
+                        ocrText = result.sidecar.text
+                        refreshTfIdfTerms(noteId)
+                        onShowToast?.invoke("OCR already up to date")
+                    }
+                    is OcrProcessResult.SkippedEmptyStrokes -> {
+                        ocrText = null
+                        onShowToast?.invoke("No strokes to recognize")
+                    }
+                    is OcrProcessResult.Failed -> {
+                        onShowToast?.invoke(result.message)
+                    }
+                }
+            } finally {
+                ocrBusy = false
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            DesignTopAppBar(
-                title = {
-                    if (editingTitle) {
-                        BasicTextField(
-                            value = draftTitle,
-                            onValueChange = { draftTitle = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(titleFocusRequester)
-                                .onFocusChanged { state ->
-                                    if (state.isFocused) {
-                                        titleHadFocus = true
-                                    } else if (titleHadFocus) {
-                                        commitTitleEdit()
-                                    }
-                                },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.headlineMedium.copy(
-                                color = MaterialTheme.colorScheme.onBackground,
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { commitTitleEdit() }),
-                        )
-                    } else {
-                        Text(
-                            text = notebookId + (pageSuffix ?: ""),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.clickable {
-                                draftTitle = notebookId
-                                editingTitle = true
-                            },
-                            maxLines = 1,
-                        )
-                    }
+            NotebookWorkspaceTopBar(
+                editingTitle = editingTitle,
+                draftTitle = draftTitle,
+                onDraftTitleChange = { draftTitle = it },
+                titleFocusRequester = titleFocusRequester,
+                titleHadFocus = titleHadFocus,
+                onTitleHadFocus = { titleHadFocus = true },
+                onCommitTitleEdit = ::commitTitleEdit,
+                notebookId = notebookId,
+                pageSuffix = pageSuffix,
+                onStartTitleEdit = {
+                    draftTitle = notebookId
+                    editingTitle = true
                 },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Text("←", style = MaterialTheme.typography.bodyLarge)
-                    }
-                },
-                actions = {
-                    if (editingPage) {
-                        if (viewMode == NotebookPageViewMode.Ink) {
-                            NotebookToolAction(
-                                label = "Pen",
-                                isSelected = currentTool == DrawingTool.Pen,
-                                onClick = {
-                                    controller.selectTool(DrawingTool.Pen)
-                                    showPenSettings = !showPenSettings
-                                }
-                            )
-                            NotebookToolAction(
-                                label = "Eraser",
-                                isSelected = currentTool == DrawingTool.Eraser,
-                                onClick = {
-                                    showPenSettings = false
-                                    controller.selectTool(DrawingTool.Eraser)
-                                }
-                            )
-                            NotebookToolAction(
-                                label = "−",
-                                isSelected = false,
-                                onClick = {
-                                    controller.setUserZoom(userZoom - 0.25f)
-                                }
-                            )
-                            NotebookToolAction(
-                                label = "+",
-                                isSelected = false,
-                                onClick = {
-                                    controller.setUserZoom(userZoom + 0.25f)
-                                }
-                            )
-                            NotebookToolAction(
-                                label = "Fit",
-                                isSelected = userZoom <= 1.01f,
-                                onClick = { controller.resetZoom() }
-                            )
-                        } else if (ocrAvailable) {
-                            NotebookToolAction(
-                                label = "Refresh",
-                                isSelected = false,
-                                onClick = {
-                                    activeNote?.noteId?.let {
-                                        refreshOcrText(it)
-                                        refreshTfIdfTerms(it)
-                                    }
-                                },
-                            )
-                            NotebookToolAction(
-                                label = if (ocrBusy) "OCR…" else "Run OCR",
-                                isSelected = false,
-                                onClick = {
-                                    if (ocrBusy) return@NotebookToolAction
-                                    val root = notesRoot
-                                    val system = ocrSystem
-                                    val noteId = activeNote?.noteId
-                                    if (root == null || system == null || noteId == null) {
-                                        onShowToast?.invoke("OCR not available")
-                                        return@NotebookToolAction
-                                    }
-                                    scope.launch {
-                                        ocrBusy = true
-                                        try {
-                                            when (
-                                                val result = system.processHandwrittenNote(
-                                                    root,
-                                                    notebookId,
-                                                    noteId,
-                                                )
-                                            ) {
-                                                is OcrProcessResult.Written -> {
-                                                    ocrText = result.sidecar.text
-                                                    val indexMsg = tfIdfSystem?.let { tf ->
-                                                        when (
-                                                            val indexed = tf.indexDocument(
-                                                                TfIdfDocument(
-                                                                    noteId = noteId,
-                                                                    text = result.sidecar.text,
-                                                                    contentHash = result.sidecar.strokesHash,
-                                                                    source = TfIdfSource.OcrSidecar,
-                                                                )
-                                                            )
-                                                        ) {
-                                                            is TfIdfIndexResult.Indexed -> {
-                                                                refreshTfIdfTerms(noteId)
-                                                                relationDiscoverySystem?.discoverForNote(
-                                                                    notebookId,
-                                                                    noteId,
-                                                                )
-                                                                "Indexed ${indexed.termCount} terms"
-                                                            }
-                                                            is TfIdfIndexResult.SkippedUnchanged -> {
-                                                                refreshTfIdfTerms(noteId)
-                                                                "TF-IDF already up to date"
-                                                            }
-                                                            is TfIdfIndexResult.Failed ->
-                                                                "TF-IDF failed: ${indexed.message}"
-                                                            is TfIdfIndexResult.Removed -> null
-                                                        }
-                                                    }
-                                                    onShowToast?.invoke(
-                                                        if (indexMsg != null) "OCR updated · $indexMsg"
-                                                        else "OCR updated"
-                                                    )
-                                                }
-                                                is OcrProcessResult.SkippedUnchanged -> {
-                                                    ocrText = result.sidecar.text
-                                                    refreshTfIdfTerms(noteId)
-                                                    onShowToast?.invoke("OCR already up to date")
-                                                }
-                                                is OcrProcessResult.SkippedEmptyStrokes -> {
-                                                    ocrText = null
-                                                    onShowToast?.invoke("No strokes to recognize")
-                                                }
-                                                is OcrProcessResult.Failed -> {
-                                                    onShowToast?.invoke(result.message)
-                                                }
-                                            }
-                                        } finally {
-                                            ocrBusy = false
-                                        }
-                                    }
-                                },
-                            )
-                        }
-                        if (ocrAvailable) {
-                            NotebookToolAction(
-                                label = if (viewMode == NotebookPageViewMode.Ink) "Text" else "Ink",
-                                isSelected = viewMode == NotebookPageViewMode.Text,
-                                onClick = {
-                                    viewMode = if (viewMode == NotebookPageViewMode.Ink) {
-                                        NotebookPageViewMode.Text
-                                    } else {
-                                        NotebookPageViewMode.Ink
-                                    }
-                                },
-                            )
-                        }
-                    }
-                    TopBarIconButton(
-                        iconText = "🔗",
-                        onClick = {
-                            onNavigate(Route.RelatedNotes(notebookId = notebookId))
-                        },
-                        contentDescription = "Related notebooks"
-                    )
-                    TopBarIconButton(
-                        iconText = "📔",
-                        onClick = {
-                            onNavigate(Route.ChronicleNotebookAppearance(notebookId = notebookId))
-                        },
-                        contentDescription = "Notebook cover"
-                    )
-                    TopBarIconButton(
-                        iconText = "▦",
-                        onClick = {
-                            onNavigate(Route.ChronicleNotebookPageSurface(notebookId = notebookId))
-                        },
-                        contentDescription = "Notebook page style"
-                    )
-                    TopBarIconButton(
-                        iconText = "📄",
-                        onClick = { editPageSurface = true },
-                        contentDescription = "This page style"
-                    )
-                    if (editingPage) {
-                        TopBarIconButton(
-                            iconText = "📄🗑",
-                            onClick = { confirmDeletePage = true },
-                            contentDescription = "Delete page"
-                        )
-                    }
-                    TopBarIconButton(
-                        iconText = "🗑",
-                        onClick = { confirmDelete = true },
-                        contentDescription = "Delete notebook"
-                    )
-                    TopBarIconButton(
-                        iconText = "+",
-                        onClick = controller::addNewHandwrittenPage,
-                        textStyle = MaterialTheme.typography.titleLarge,
-                        contentDescription = "Add Page"
-                    )
-                }
+                onBack = onBack,
+                editingPage = editingPage,
+                onDeletePageClick = { confirmDeletePage = true },
+                onNavigate = onNavigate,
+                onAddPage = controller::addNewHandwrittenPage,
+                onEditPageStyle = { editPageSurface = true },
+                onDeleteNotebook = { confirmDelete = true },
             )
-        }
+        },
+        bottomBar = {},
     ) { padding ->
         if (confirmDelete) {
-            AlertDialog(
-                onDismissRequest = { confirmDelete = false },
-                title = { Text("Delete notebook?") },
-                text = {
-                    Text(
-                        "This permanently deletes \"$notebookId\" and all pages, OCR text, " +
-                            "strokes, and search index data."
-                    )
+            InkWiseConfirmDialog(
+                title = "Delete notebook?",
+                message = "This permanently deletes \"$notebookId\" and all pages, OCR text, " +
+                    "strokes, and search index data.",
+                confirmLabel = "Delete",
+                onConfirm = {
+                    confirmDelete = false
+                    controller.deleteNotebook()
                 },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            confirmDelete = false
-                            controller.deleteNotebook()
-                        },
-                    ) {
-                        Text("Delete")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmDelete = false }) {
-                        Text("Cancel")
-                    }
-                },
+                onDismiss = { confirmDelete = false },
             )
         }
         if (confirmDeletePage) {
             val pageLabel = activeNote?.title ?: "this page"
-            AlertDialog(
-                onDismissRequest = { confirmDeletePage = false },
-                title = { Text("Delete page?") },
-                text = {
-                    Text(
-                        "This permanently deletes \"$pageLabel\" and its ink, OCR text, " +
-                            "and search index data. Other pages in the notebook are kept."
-                    )
+            InkWiseConfirmDialog(
+                title = "Delete page?",
+                message = "This permanently deletes \"$pageLabel\" and its ink, OCR text, " +
+                    "and search index data. Other pages in the notebook are kept.",
+                confirmLabel = "Delete page",
+                onConfirm = {
+                    confirmDeletePage = false
+                    controller.deleteCurrentPage()
                 },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            confirmDeletePage = false
-                            controller.deleteCurrentPage()
-                        },
-                    ) {
-                        Text("Delete page")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmDeletePage = false }) {
-                        Text("Cancel")
-                    }
-                },
+                onDismiss = { confirmDeletePage = false },
             )
         }
         if (isLoading && notes.isEmpty()) {
@@ -617,30 +449,16 @@ private fun ChronicleNotebookHorizontalLayout(
                     .fillMaxSize()
                     .padding(padding)
             ) {
-                if (showPenSettings &&
-                    viewMode == NotebookPageViewMode.Ink &&
-                    currentTool == DrawingTool.Pen &&
-                    editingPage
-                ) {
-                    PenSettingsBar(
-                        penConfig = penConfig,
-                        onWidthChange = { width ->
-                            controller.setPenConfig(penConfig.copy(width = width))
-                        },
-                        onColorChange = { color ->
-                            controller.setPenConfig(penConfig.copy(color = color))
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = DesignSpacing.layoutPaddingMobile, vertical = 4.dp),
-                    )
-                }
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val pagePeek = if (isCompact) 20.dp else 32.dp
+                val pagePeek = if (isCompact) 0.dp else 16.dp
+                val showTopToolStrip = !isLoading || notes.isNotEmpty()
+                val dockTopInset = FigmaChromeTokens.toolDockHeight + 28.dp
 
                 HorizontalPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = if (showTopToolStrip) dockTopInset else 0.dp),
                     contentPadding = PaddingValues(horizontal = pagePeek),
                     pageSpacing = 8.dp,
                     beyondViewportPageCount = 1,
@@ -689,55 +507,73 @@ private fun ChronicleNotebookHorizontalLayout(
                         )
                     }
                 }
-
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
-                        .padding(horizontal = DesignSpacing.layoutPaddingMobile, vertical = 8.dp)
-                        .clip(RoundedCornerShape(DesignRadius.card))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GhostButton(
-                        text = "← Prev",
-                        onClick = {
-                            scope.launch {
-                                if (pagerState.currentPage > 0) {
-                                    pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                    if (showTopToolStrip) {
+                        WritingToolDock(
+                            viewMode = viewMode,
+                            onViewModeChange = { viewMode = it },
+                            showInkTools = editingPage,
+                            pager = NotebookPagerUiState(
+                                currentPage = pagerState.currentPage,
+                                pageCount = notes.size,
+                                isOnAddPageSlot = !editingPage,
+                                canGoPrev = pagerState.currentPage > 0,
+                                canGoNext = pagerState.currentPage < totalPages - 1,
+                                onPrev = {
+                                    scope.launch {
+                                        if (pagerState.currentPage > 0) {
+                                            pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                        }
+                                    }
+                                },
+                                onNext = {
+                                    scope.launch {
+                                        if (pagerState.currentPage < totalPages - 1) {
+                                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                        }
+                                    }
+                                },
+                            ),
+                            currentTool = currentTool,
+                            onSelectPen = {
+                                controller.selectTool(DrawingTool.Pen)
+                                showPenSettings = true
+                            },
+                            onSelectEraser = {
+                                showPenSettings = false
+                                controller.selectTool(DrawingTool.Eraser)
+                            },
+                            penConfig = penConfig,
+                            showPenSettings = showPenSettings,
+                            onTogglePenSettings = {
+                                controller.selectTool(DrawingTool.Pen)
+                                showPenSettings = !showPenSettings
+                            },
+                            onPenWidthChange = { width ->
+                                controller.setPenConfig(penConfig.copy(width = width))
+                            },
+                            onPenColorChange = { color ->
+                                controller.setPenConfig(penConfig.copy(color = color))
+                            },
+                            penColorSwatches = PenColorSwatches,
+                            userZoom = userZoom,
+                            onZoomOut = { controller.setUserZoom(userZoom - 0.25f) },
+                            onZoomIn = { controller.setUserZoom(userZoom + 0.25f) },
+                            onZoomFit = { controller.resetZoom() },
+                            ocrAvailable = ocrAvailable,
+                            ocrBusy = ocrBusy,
+                            onRefreshOcr = {
+                                activeNote?.noteId?.let {
+                                    refreshOcrText(it)
+                                    refreshTfIdfTerms(it)
                                 }
-                            }
-                        },
-                        enabled = pagerState.currentPage > 0,
-                    )
-
-                    val pageLabel = if (pagerState.currentPage < notes.size) {
-                        "Swipe for pages"
-                    } else {
-                        "+ Add page"
+                            },
+                            onRunOcr = { runOcrForActivePage() },
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .zIndex(2f)
+                                .padding(top = 8.dp, start = 8.dp, end = 8.dp),
+                        )
                     }
-
-                    Text(
-                        text = pageLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    GhostButton(
-                        text = "Next →",
-                        onClick = {
-                            scope.launch {
-                                if (pagerState.currentPage < totalPages - 1) {
-                                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                                }
-                            }
-                        },
-                        enabled = pagerState.currentPage < totalPages - 1,
-                    )
-                }
                 } // Box
             } // Column
         }
@@ -990,73 +826,6 @@ private fun NotebookOcrTextPane(
 }
 
 @Composable
-private fun NotebookToolAction(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (isSelected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier
-            .padding(8.dp)
-            .clickable(onClick = onClick),
-    )
-}
-
-@Composable
-private fun PenSettingsBar(
-    penConfig: PenConfig,
-    onWidthChange: (Float) -> Unit,
-    onColorChange: (Long) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(DesignRadius.card))
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Text(
-            text = "Width ${penConfig.width.toInt()}",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Slider(
-            value = penConfig.width,
-            onValueChange = onWidthChange,
-            valueRange = 1f..12f,
-            steps = 10,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            for (color in PenColorSwatches) {
-                val selected = penConfig.color == color
-                val borderMod = if (selected) {
-                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                } else {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                }
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(color.toComposeColor())
-                        .then(borderMod)
-                        .clickable { onColorChange(color) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun AddPagePaperSheet(
     notebookId: String,
     nextNumber: Int,
@@ -1071,7 +840,7 @@ private fun AddPagePaperSheet(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
         ),
-        border = BorderStroke(1.5.dp, DesignColors.primaryBase.copy(alpha = 0.4f))
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
     ) {
         Column(
             modifier = Modifier
@@ -1084,13 +853,13 @@ private fun AddPagePaperSheet(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(DesignColors.primaryBase.copy(alpha = 0.12f)),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "+",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = DesignColors.primaryBase
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             Box(modifier = Modifier.height(16.dp))

@@ -12,7 +12,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.basnalcorp.shared.ui.theme.loadThemeId
+import org.basnalcorp.shared.ui.theme.saveThemeId
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +78,9 @@ class ComposeHostActivity : ComponentActivity() {
         val restored = RouteStackCodec.restoreStack(savedInstanceState)
         backStack = restored ?: intentToRouteStack(intent)
         themeId = RouteStackCodec.restoreTheme(savedInstanceState) ?: ThemeId.Light
+        if (savedInstanceState == null) {
+            themeId = shell.configurationSystem.loadThemeId(themeId)
+        }
         // #region agent log
         val tBeforeSetContent = SystemClock.elapsedRealtime()
         BootPerfLog.log(
@@ -120,6 +128,7 @@ class ComposeHostActivity : ComponentActivity() {
                 }
             }
             val androidContext = LocalContext.current
+            val scope = rememberCoroutineScope()
             val currentRoute = backStack.last()
             BackHandler(enabled = backStack.size > 1) {
                 backStack = backStack.dropLast(1)
@@ -144,7 +153,13 @@ class ComposeHostActivity : ComponentActivity() {
                     queryListStateHolder = shell.queryListStateHolder,
                     fileExplorerStateHolder = shell.fileExplorerStateHolder,
                     relatedNotesStateHolder = shell.relatedNotesStateHolder,
-                    onThemeToggle = { themeId = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light },
+                    onThemeToggle = {
+                        val next = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light
+                        themeId = next
+                        scope.launch(Dispatchers.Default) {
+                            shell.configurationSystem.saveThemeId(next)
+                        }
+                    },
                     onShowToast = { msg ->
                         runOnUiThread {
                             Toast.makeText(androidContext, msg, Toast.LENGTH_SHORT).show()
