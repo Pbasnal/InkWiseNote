@@ -20,8 +20,8 @@ data class Theme(
 )
 
 /**
- * Registry of theme id → Theme (ColorScheme + Typography from design.json).
- * Light: background #F5EFE6, primary #2E7D4F, surface card_light/card_tinted.
+ * Registry of theme id → Theme (ColorScheme + Typography).
+ * Light chrome aligns with Figma mat/paper via [DesignColors]; archival palette covers paper areas.
  * Dark: background dark_mode_base #0F2B2C, surface card_dark #1E3A3B, text inverse.
  */
 object ThemeRegistry {
@@ -35,7 +35,7 @@ object ThemeRegistry {
         secondary = DesignColors.surfaceCardTinted,
         onSecondary = DesignColors.primaryBase,
         secondaryContainer = DesignColors.surfaceCardTinted,
-        onSecondaryContainer = DesignColors.primaryBase,
+        onSecondaryContainer = DesignColors.primaryHover,
         tertiary = DesignColors.accentSoftOrange,
         onTertiary = DesignColors.textPrimary,
         background = DesignColors.backgroundPrimary,
@@ -54,13 +54,13 @@ object ThemeRegistry {
 
     private val darkScheme: ColorScheme = darkColorScheme(
         primary = DesignColors.primaryLight,
-        onPrimary = DesignColors.darkModeBase,
+        onPrimary = DesignColors.textInverse,
         primaryContainer = DesignColors.primaryBase,
         onPrimaryContainer = DesignColors.primaryContrastText,
         secondary = DesignColors.surfaceCardDark,
         onSecondary = DesignColors.textInverse,
-        secondaryContainer = DesignColors.primaryBase.copy(alpha = 0.3f),
-        onSecondaryContainer = DesignColors.primaryContrastText,
+        secondaryContainer = DesignColors.surfaceCardDark,
+        onSecondaryContainer = DesignColors.textInverse,
         tertiary = DesignColors.accentWarm,
         onTertiary = DesignColors.textPrimary,
         background = DesignColors.darkModeBase,

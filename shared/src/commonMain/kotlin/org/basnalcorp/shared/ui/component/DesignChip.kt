@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignComponents
 import org.basnalcorp.shared.ui.theme.DesignRadius
 import org.basnalcorp.shared.ui.theme.DesignSpacing
@@ -30,8 +29,9 @@ fun DesignChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val backgroundColor = if (selected) DesignColors.primaryBase else DesignColors.surfaceCardTinted
-    val textColor = if (selected) DesignColors.textInverse else DesignColors.textPrimary
+    val scheme = MaterialTheme.colorScheme
+    val backgroundColor = if (selected) scheme.primary else scheme.surfaceVariant
+    val textColor = if (selected) scheme.onPrimary else scheme.onSurface
     val shape = RoundedCornerShape(DesignRadius.pill)
 
     Box(

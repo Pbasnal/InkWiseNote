@@ -27,6 +27,8 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.DesignCard
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
+import org.basnalcorp.shared.ui.component.InkWiseGlyphs
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.DesignSpacing
 
@@ -54,17 +56,18 @@ private fun QueryListCompactLayout(
     onNavigate: (Route) -> Unit
 ) {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "Saved queries",
-                navigationIcon = { IconButton(onClick = onBack) { Text("←") } },
+                navigationIcon = { IconButton(onClick = onBack) { Text(InkWiseGlyphs.Back) } },
                 actions = {
                     IconButton(onClick = { onNavigate(Route.QueryCreation) }) {
-                        Text("+", style = MaterialTheme.typography.titleLarge)
+                        Text(InkWiseGlyphs.Add, style = MaterialTheme.typography.titleLarge)
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         if (queries.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -96,17 +99,18 @@ private fun QueryListExpandedLayout(
     onNavigate: (Route) -> Unit
 ) {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "Saved queries",
-                navigationIcon = { IconButton(onClick = onBack) { Text("←") } },
+                navigationIcon = { IconButton(onClick = onBack) { Text(InkWiseGlyphs.Back) } },
                 actions = {
                     IconButton(onClick = { onNavigate(Route.QueryCreation) }) {
-                        Text("+", style = MaterialTheme.typography.titleLarge)
+                        Text(InkWiseGlyphs.Add, style = MaterialTheme.typography.titleLarge)
                     }
                 },
             )
-        }
+        },
     ) { padding ->
         if (queries.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {

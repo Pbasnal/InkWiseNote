@@ -50,7 +50,7 @@ fun InteractivePreviewContainer(
 }
 
 /**
- * JVM Desktop Preview: Compact layout (Phone size, single column) with theme toggle enabled.
+ * JVM Desktop Preview: Compact layout (phone-sized two-column grid) with theme toggle enabled.
  */
 @Preview
 @Composable

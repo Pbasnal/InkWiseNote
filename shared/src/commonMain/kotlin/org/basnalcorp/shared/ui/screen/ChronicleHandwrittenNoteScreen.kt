@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -48,10 +49,16 @@ import org.basnalcorp.shared.systems.tfidf.TfIdfDocument
 import org.basnalcorp.shared.systems.tfidf.TfIdfIndexResult
 import org.basnalcorp.shared.systems.tfidf.TfIdfSource
 import org.basnalcorp.shared.ui.LayoutContext
+import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.PageSurfaceEditor
+import org.basnalcorp.shared.ui.component.TopBarIconButton
+import org.basnalcorp.shared.ui.component.notebook.NotebookPageViewMode
+import org.basnalcorp.shared.ui.component.notebook.WritingToolDock
+import org.basnalcorp.shared.ui.component.notebook.writingToolDockTopInset
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.ArchivalStudioPalette
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 
 private enum class NoteViewMode {
     Ink,
@@ -102,7 +109,15 @@ fun ChronicleHandwrittenNoteScreen(
     var ocrBusy by remember { mutableStateOf(false) }
     var topTfIdfTerms by remember { mutableStateOf<List<Pair<String, Double>>>(emptyList()) }
     var editPageSurface by remember { mutableStateOf(false) }
+    var showPenSettings by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
+    val penColorSwatches = listOf(
+        0xFF000000L,
+        0xFF0000FFL,
+        0xFFFF0000L,
+        0xFF008000L,
+        0xFF6B7280L,
+    )
 
     val pageEditorController = remember(controller, pageSurfaceSystem, notebookId) {
         pageSurfaceSystem?.let {
@@ -211,30 +226,108 @@ fun ChronicleHandwrittenNoteScreen(
         )
     }
 
+    val penConfig by controller.penConfig.collectAsState()
+    val currentTool by controller.currentTool.collectAsState()
+    val ocrAvailable = ocrSystem != null && notesRoot != null
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             NoteEditorTopBar(
                 controller = controller,
-                viewMode = viewMode,
-                ocrAvailable = ocrSystem != null && notesRoot != null,
-                ocrBusy = ocrBusy,
                 onBack = onBack,
                 onPageStyleClick = { editPageSurface = true },
-                onToggleViewMode = {
-                    viewMode = if (viewMode == NoteViewMode.Ink) NoteViewMode.Text else NoteViewMode.Ink
-                },
-                onRefreshOcr = {
-                    refreshOcrText()
-                    refreshTfIdfTerms()
-                },
-                onRunOcrNow = {
+            )
+        },
+        bottomBar = {},
+    ) { padding: PaddingValues ->
+        val dockMode = if (viewMode == NoteViewMode.Ink) {
+            NotebookPageViewMode.Ink
+        } else {
+            NotebookPageViewMode.Text
+        }
+        val compactToolDock = context.windowSizeClass != WindowSizeClass.Expanded
+        val penSettingsOpen = showPenSettings &&
+            dockMode == NotebookPageViewMode.Ink &&
+            currentTool == DrawingTool.Pen
+        val dockTopInset = writingToolDockTopInset(
+            compact = compactToolDock,
+            penSettingsVisible = penSettingsOpen,
+        )
+        val showDock = viewMode == NoteViewMode.Ink || ocrAvailable
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            when (viewMode) {
+                NoteViewMode.Ink -> NoteEditorContent(
+                    controller = controller,
+                    notebookId = notebookId,
+                    notesRoot = notesRoot,
+                    storageRoot = storageRoot,
+                    pageSurfaceSystem = pageSurfaceSystem,
+                    onShowToast = onShowToast,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = if (showDock) dockTopInset else 0.dp),
+                )
+                NoteViewMode.Text -> OcrTextPane(
+                    text = ocrText,
+                    busy = ocrBusy,
+                    topTfIdfTerms = topTfIdfTerms,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = if (showDock) dockTopInset else 0.dp),
+                )
+            }
+            if (showDock) {
+                WritingToolDock(
+                    viewMode = dockMode,
+                    onViewModeChange = {
+                        viewMode = when (it) {
+                            NotebookPageViewMode.Ink -> NoteViewMode.Ink
+                            NotebookPageViewMode.Text -> NoteViewMode.Text
+                        }
+                    },
+                    currentTool = currentTool,
+                    onSelectPen = {
+                        controller.selectTool(DrawingTool.Pen)
+                        showPenSettings = true
+                    },
+                    onSelectEraser = {
+                        showPenSettings = false
+                        controller.selectTool(DrawingTool.Eraser)
+                    },
+                    penConfig = penConfig,
+                    showPenSettings = showPenSettings,
+                    onTogglePenSettings = {
+                        controller.selectTool(DrawingTool.Pen)
+                        showPenSettings = !showPenSettings
+                    },
+                    onPenWidthChange = { width ->
+                        controller.setPenConfig(penConfig.copy(width = width))
+                    },
+                    onPenColorChange = { color ->
+                        controller.setPenConfig(penConfig.copy(color = color))
+                    },
+                    penColorSwatches = penColorSwatches,
+                    userZoom = 1f,
+                    onZoomOut = {},
+                    onZoomIn = {},
+                    onZoomFit = {},
+                    ocrAvailable = ocrAvailable,
+                    ocrBusy = ocrBusy,
+                    onRefreshOcr = {
+                        refreshOcrText()
+                        refreshTfIdfTerms()
+                    },
+                    onRunOcr = {
                     val root = notesRoot
                     val system = ocrSystem
                     if (root == null || system == null) {
                         onShowToast?.invoke("OCR not available")
-                        return@NoteEditorTopBar
-                    }
-                    scope.launch {
+                    } else scope.launch {
                         ocrBusy = true
                         try {
                             when (val result = system.processHandwrittenNote(root, notebookId, noteId)) {
@@ -267,29 +360,12 @@ fun ChronicleHandwrittenNoteScreen(
                         }
                     }
                 },
-            )
-        }
-    ) { padding: PaddingValues ->
-        when (viewMode) {
-            NoteViewMode.Ink -> NoteEditorContent(
-                controller = controller,
-                notebookId = notebookId,
-                notesRoot = notesRoot,
-                storageRoot = storageRoot,
-                pageSurfaceSystem = pageSurfaceSystem,
-                onShowToast = onShowToast,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            )
-            NoteViewMode.Text -> OcrTextPane(
-                text = ocrText,
-                busy = ocrBusy,
-                topTfIdfTerms = topTfIdfTerms,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            )
+                    compact = context.windowSizeClass != WindowSizeClass.Expanded,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 8.dp, start = 8.dp, end = 8.dp),
+                )
+            }
         }
     }
 }
@@ -297,17 +373,10 @@ fun ChronicleHandwrittenNoteScreen(
 @Composable
 private fun NoteEditorTopBar(
     controller: HandwrittenNoteController,
-    viewMode: NoteViewMode,
-    ocrAvailable: Boolean,
-    ocrBusy: Boolean,
     onBack: () -> Unit,
     onPageStyleClick: () -> Unit,
-    onToggleViewMode: () -> Unit,
-    onRefreshOcr: () -> Unit,
-    onRunOcrNow: () -> Unit,
 ) {
     val title by controller.title.collectAsState()
-    val currentTool by controller.currentTool.collectAsState()
 
     DesignTopAppBar(
         title = title.ifBlank { "Note" },
@@ -317,41 +386,11 @@ private fun NoteEditorTopBar(
             }
         },
         actions = {
-            if (viewMode == NoteViewMode.Ink) {
-                ToolActionText(
-                    label = "Pen",
-                    isSelected = currentTool == DrawingTool.Pen,
-                    onClick = { controller.selectTool(DrawingTool.Pen) },
-                )
-                ToolActionText(
-                    label = "Eraser",
-                    isSelected = currentTool == DrawingTool.Eraser,
-                    onClick = { controller.selectTool(DrawingTool.Eraser) },
-                )
-            } else if (ocrAvailable) {
-                ToolActionText(
-                    label = "Refresh",
-                    isSelected = false,
-                    onClick = onRefreshOcr,
-                )
-                ToolActionText(
-                    label = if (ocrBusy) "OCR…" else "Run OCR",
-                    isSelected = false,
-                    onClick = { if (!ocrBusy) onRunOcrNow() },
-                )
-            }
-            ToolActionText(
-                label = "Style",
-                isSelected = false,
+            TopBarIconButton(
+                iconText = "Style",
                 onClick = onPageStyleClick,
+                contentDescription = "This page style",
             )
-            if (ocrAvailable) {
-                ToolActionText(
-                    label = if (viewMode == NoteViewMode.Ink) "Text" else "Ink",
-                    isSelected = viewMode == NoteViewMode.Text,
-                    onClick = onToggleViewMode,
-                )
-            }
         },
     )
 }

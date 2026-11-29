@@ -31,8 +31,10 @@ import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.SecondaryButton
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.component.InkWiseGlyphs
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignSpacing
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 
 @Composable
 fun FileExplorerScreen(
@@ -85,10 +87,15 @@ private fun FileExplorerLayout(
     canGoBack: Boolean
 ) {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "File explorer",
-                navigationIcon = { IconButton(onClick = onBack) { Text("←", style = MaterialTheme.typography.bodyLarge) } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Text(InkWiseGlyphs.Back, style = MaterialTheme.typography.bodyLarge)
+                    }
+                },
                 actions = {
                     GhostButton(
                         text = "Refresh",
@@ -108,7 +115,7 @@ private fun FileExplorerLayout(
                 Text(
                     text = path,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = DesignColors.textMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(DesignSpacing.layoutPaddingMobile)
@@ -134,7 +141,7 @@ private fun FileExplorerLayout(
                         Text(
                             text = "No files",
                             style = MaterialTheme.typography.bodySmall,
-                            color = DesignColors.textMuted
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         SecondaryButton(
                             text = "Refresh",

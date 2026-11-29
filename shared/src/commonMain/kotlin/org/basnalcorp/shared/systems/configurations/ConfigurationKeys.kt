@@ -1,6 +1,7 @@
 package org.basnalcorp.shared.systems.configurations
 
 object ConfigurationKeys {
+    const val UI_THEME_ID = "ui.theme.id"
     const val NOTEBOOK_LIBRARY_GRID_MIN_DP = "notebook.library.gridMinDp"
     const val HANDWRITTEN_CANVAS_WIDTH = "handwritten.canvas.width"
     const val HANDWRITTEN_CANVAS_HEIGHT = "handwritten.canvas.height"

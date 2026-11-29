@@ -1,10 +1,17 @@
 package com.originb.inkwisenote2.desktop
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.basnalcorp.shared.ui.theme.loadThemeId
+import org.basnalcorp.shared.ui.theme.saveThemeId
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import org.basnalcorp.shared.bootstrap.AppShellDependencies
@@ -38,6 +45,13 @@ fun main() {
             var backStack by remember { mutableStateOf(listOf<Route>(Route.Home)) }
             val currentRoute = backStack.last()
             var themeId by remember { mutableStateOf(ThemeId.Light) }
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(shell.configurationSystem) {
+                val loaded = withContext(Dispatchers.Default) {
+                    shell.configurationSystem.loadThemeId()
+                }
+                themeId = loaded
+            }
             BoxWithConstraints {
                 val context = LayoutContext(
                     platform = Platform.Desktop,
@@ -53,7 +67,13 @@ fun main() {
                     queryListStateHolder = shell.queryListStateHolder,
                     fileExplorerStateHolder = shell.fileExplorerStateHolder,
                     relatedNotesStateHolder = shell.relatedNotesStateHolder,
-                    onThemeToggle = { themeId = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light },
+                    onThemeToggle = {
+                        val next = if (themeId == ThemeId.Light) ThemeId.Dark else ThemeId.Light
+                        themeId = next
+                        scope.launch(Dispatchers.Default) {
+                            shell.configurationSystem.saveThemeId(next)
+                        }
+                    },
                     onShowToast = { msg -> println(msg) },
                     chronicleCore = shell.chronicleCore,
                     markdownNoteSystem = shell.markdownNoteSystem,

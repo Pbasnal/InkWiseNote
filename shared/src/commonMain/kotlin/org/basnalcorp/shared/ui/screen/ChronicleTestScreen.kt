@@ -4,12 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -19,14 +18,16 @@ import kotlinx.coroutines.launch
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCommandResult
 import org.basnalcorp.shared.systems.chroniclecore.ChronicleCore
 import org.basnalcorp.shared.ui.LayoutContext
+import org.basnalcorp.shared.ui.component.DesignTopAppBar
+import org.basnalcorp.shared.ui.component.PrimaryButton
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.theme.inkWiseChrome
 import kotlin.time.Clock
 
 /**
  * Minimal test UI for ChronicleCore: add notebook and add note.
  * Verify by opening File explorer (defaults to app storage / notes) to see notebooks on disk.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChronicleTestScreen(
     context: LayoutContext,
@@ -36,14 +37,20 @@ fun ChronicleTestScreen(
     onShowToast: ((String) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
+    val chrome = inkWiseChrome()
     val show = { msg: String -> onShowToast?.invoke(msg) ?: println(msg) }
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Chronicle Test") },
-                navigationIcon = { IconButton(onClick = onBack) { Text("←") } }
+            DesignTopAppBar(
+                title = "Chronicle test",
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Text("←", style = MaterialTheme.typography.bodyLarge)
+                    }
+                },
             )
-        }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -57,7 +64,13 @@ fun ChronicleTestScreen(
                 Text("Chronicle not available on this platform.")
                 return@Column
             }
-            Button(
+            Text(
+                text = "INTERNAL UTILITY",
+                style = MaterialTheme.typography.labelSmall,
+                color = chrome.marigoldDeep,
+            )
+            PrimaryButton(
+                text = "Add test notebook",
                 onClick = {
                     scope.launch {
                         val name = "test-notebook-${Clock.System.now().toEpochMilliseconds()}"
@@ -70,11 +83,10 @@ fun ChronicleTestScreen(
                                 show("Retry: ${r.message}")
                         }
                     }
-                }
-            ) {
-                Text("Add notebook")
-            }
-            Button(
+                },
+            )
+            PrimaryButton(
+                text = "Add test note",
                 onClick = {
                     scope.launch {
                         val notebooks = chronicleCore.listNotebooks()
@@ -92,15 +104,11 @@ fun ChronicleTestScreen(
                                 show("Retry: ${r.message}")
                         }
                     }
-                }
-            ) {
-                Text("Add note (in first notebook)")
-            }
+                },
+            )
             if (onNavigate != null) {
-                Button(
-                    onClick = { onNavigate(Route.FileExplorer(initialPath = null)) }
-                ) {
-                    Text("Open in File explorer")
+                TextButton(onClick = { onNavigate(Route.FileExplorer(initialPath = null)) }) {
+                    Text("Open file explorer")
                 }
             }
         }

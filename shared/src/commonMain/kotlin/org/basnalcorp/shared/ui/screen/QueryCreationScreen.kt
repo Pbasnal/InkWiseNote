@@ -32,6 +32,8 @@ import org.basnalcorp.shared.systems.query.StandingQuery
 import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.component.DesignTextField
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
+import org.basnalcorp.shared.ui.component.InkWiseGlyphs
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 import org.basnalcorp.shared.ui.component.GhostButton
 import org.basnalcorp.shared.ui.component.PrimaryButton
 import org.basnalcorp.shared.ui.nav.Route
@@ -76,12 +78,13 @@ private fun QueryCreationLayout(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "New query",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("←", style = MaterialTheme.typography.bodyLarge)
+                        Text(InkWiseGlyphs.Back, style = MaterialTheme.typography.bodyLarge)
                     }
                 },
             )

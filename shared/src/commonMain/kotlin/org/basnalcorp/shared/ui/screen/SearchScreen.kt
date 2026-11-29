@@ -31,8 +31,10 @@ import org.basnalcorp.shared.ui.component.DesignCard
 import org.basnalcorp.shared.ui.component.DesignTextField
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
 import org.basnalcorp.shared.ui.nav.Route
+import org.basnalcorp.shared.ui.component.InkWiseGlyphs
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignSpacing
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 
 @Composable
 fun SearchScreen(
@@ -70,12 +72,13 @@ fun SearchScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "Search",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("←", style = MaterialTheme.typography.bodyLarge)
+                        Text(InkWiseGlyphs.Back, style = MaterialTheme.typography.bodyLarge)
                     }
                 },
             )
@@ -97,7 +100,7 @@ fun SearchScreen(
             when {
                 hint != null -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(hint!!, color = DesignColors.textMuted, style = MaterialTheme.typography.bodyLarge)
+                        Text(hint!!, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
                 result != null -> {
@@ -138,7 +141,7 @@ fun SearchScreen(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             "Type to search indexed notes and notebook names",
-                            color = DesignColors.textMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     }
@@ -175,7 +178,7 @@ private fun NoteSearchCard(hit: SearchNoteHit, onClick: () -> Unit) {
             Text(
                 "${hit.matchedTermCount} matched term(s)",
                 style = MaterialTheme.typography.bodySmall,
-                color = DesignColors.textMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

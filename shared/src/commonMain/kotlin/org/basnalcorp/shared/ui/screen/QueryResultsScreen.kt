@@ -23,6 +23,8 @@ import org.basnalcorp.shared.ui.LayoutContext
 import org.basnalcorp.shared.ui.WindowSizeClass
 import org.basnalcorp.shared.ui.component.DesignCard
 import org.basnalcorp.shared.ui.component.DesignTopAppBar
+import org.basnalcorp.shared.ui.component.InkWiseGlyphs
+import org.basnalcorp.shared.ui.theme.FigmaChromeTokens
 import org.basnalcorp.shared.ui.nav.Route
 import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignSpacing
@@ -58,12 +60,13 @@ private fun QueryResultsLayout(
     onBack: () -> Unit,
 ) {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             DesignTopAppBar(
                 title = "Results: $queryName",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text("←", style = MaterialTheme.typography.bodyLarge)
+                        Text(InkWiseGlyphs.Back, style = MaterialTheme.typography.bodyLarge)
                     }
                 },
             )
@@ -77,7 +80,7 @@ private fun QueryResultsLayout(
                 Text(
                     text = "No matching notes",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = DesignColors.textMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {
@@ -112,7 +115,7 @@ private fun QueryResultsLayout(
                             Text(
                                 text = "${hit.matchedTermCount} matched term(s)",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = DesignColors.textMuted,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
-import org.basnalcorp.shared.ui.theme.DesignColors
 import org.basnalcorp.shared.ui.theme.DesignComponents
 import org.basnalcorp.shared.ui.theme.DesignRadius
 import org.basnalcorp.shared.ui.theme.DesignSpacing
@@ -33,7 +32,8 @@ fun DesignTextField(
     focused: Boolean = false
 ) {
     val shape = RoundedCornerShape(DesignRadius.input)
-    val borderColor = if (focused) DesignColors.primaryBase else DesignColors.borderLight
+    val scheme = MaterialTheme.colorScheme
+    val borderColor = if (focused) scheme.primary else scheme.outline
 
     BasicTextField(
         value = value,
@@ -42,7 +42,7 @@ fun DesignTextField(
             .height(DesignComponents.inputHeight)
             .fillMaxWidth()
             .clip(shape)
-            .background(DesignColors.inputBackground)
+            .background(scheme.surfaceVariant)
             .border(1.dp, borderColor, shape),
         singleLine = singleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
