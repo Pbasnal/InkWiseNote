@@ -65,7 +65,7 @@ android {
         applicationId = "com.originb.inkwisenote2"
         minSdk = 26
         targetSdk = 36
-        versionCode = 129
+        versionCode = 130
         versionName = "Release v2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
